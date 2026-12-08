@@ -61,8 +61,20 @@ Gespeicherte Einheiten behalten einen Snapshot ihrer Trainingsvorgaben. Beim Öf
 
 ### Architektur und Migration
 
-`coaching.js` enthält die reinen Regeln und Validierung, `ui-v3.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `training-plan.js` behält die ursprüngliche Definition; `app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
+`coaching.js` enthält die reinen Regeln und Validierung, `ui.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `training-plan.js` behält die ursprüngliche Definition; `app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
 
 V3 nutzt weiterhin den Schlüssel `calisthenics-training-v1` und liest V1/V2/V3. Die V3-Datenstruktur ergänzt `planOverrides`, `settings`, `readiness` und `planSnapshot` pro gespeicherter Einheit. Bei Alt-Einträgen ohne Snapshot wird die unveränderte Standardvorgabe rekonstruiert. Selbst geänderte V2-Quelldateien sind daher nicht automatisch rekonstruierbar. V2 kann das neue Datenformat nicht lesen. Vor dem Austausch der Dateien ein V2-JSON-Backup herunterladen. Gleiche Domain, Protokoll und Port behalten; andernfalls die Sicherung importieren. V3-Export enthält auch Planänderungen und Einstellungen.
 
 Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-Schnittstelle, da Datei- und Netzwerkaufrufe der Testumgebung blockiert waren. Echte Browser-LocalStorage-Persistenz, iOS/Safari und Android/Chrome auf physischen Geräten wurden nicht getestet.
+
+
+## Version 4 – Auswertungen
+
+- Verlauf: Übung, Kraftart und Zeitraum (1, 3 oder 12 Kalendermonate bis zum gewählten Monat bzw. heute) auswählen. Nur abgeschlossene Einheiten, keine Aufwärmsätze.
+- MK: höchstes dokumentiertes Zusatz-/Trainingsgewicht pro Einheit bei gleicher Wiederholungszahl, RIR und Planvorgabe. Andere Kraftarten: Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last, vorgegebener Satzanzahl und Planvorgabe. Unterschiedliche Vergleichsgruppen sind getrennt auswählbar. Bei explosiven Hauptübungen keine künstliche Leistungskennzahl.
+- Rekorde: strikt höherer Wert gegenüber allen früheren Einheiten derselben Vergleichsgruppe, nicht nur innerhalb des sichtbaren Zeitraums.
+- Trainingshäufigkeit: Ist/Soll pro Split im gewählten Monat. Muskelgruppen: dokumentierte Arbeitssätze im siebentägigen Fenster bis zum Ende des ausgewählten Monats bzw. heute; Haupt- und Nebenbeanspruchung getrennt. Zuordnungen für eigene Übungen sind unter Verlauf bearbeitbar. Geänderte Zuordnungen gelten rückwirkend. Keine Messung der tatsächlichen Muskelbelastung; Gewicht, Technik, Bandunterstützung und tatsächliche Pausendauer können Vergleiche beeinflussen.
+- `analytics.js` enthält die reine Auswertungslogik, `analytics-ui.js` die Darstellung. `ui-v3.js` wurde in `ui.js` umbenannt.
+- Datenformat 4, alter LocalStorage-Key unverändert. V1–V3 werden weiterhin gelesen; V3 kann V4-Sicherungen nicht lesen. Vor dem Update JSON exportieren.
+- Ressourcen-URLs mit `?v=4.0.0` für Cache Busting. Bei jedem Release die Versionskennung in `index.html` aktualisieren.
+- Tests: `node --test tests/*.cjs` (keine npm-Abhängigkeiten).

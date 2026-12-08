@@ -11,7 +11,7 @@ function monthKey(date) {return dateKey(date).slice(0,7);}
 function daysInMonth(date) {return new Date(date.getFullYear(),date.getMonth()+1,0).getDate();}
 function monthDate(day) {return new Date(selectedMonth.getFullYear(),selectedMonth.getMonth(),day);}
 function validDate(key) {return /^\d{4}-\d{2}-\d{2}$/.test(key) && dateKey(parseDate(key)) === key;}
-function emptyState() {return {version:3,sessions:{},tests:{},planOverrides:{},settings:{theme:'system'},readiness:{}};}
+function emptyState() {return {version:4,sessions:{},tests:{},planOverrides:{},settings:{theme:'system',muscleAssignments:{}},readiness:{}};}
 // Alte Sicherungen (v1: Wiederholungen als Strings und gemeinsame Last) bleiben importierbar.
 function numericText(value,max,decimals=false) {
   const pattern=decimals?/^\d{1,5}(\.\d{1,2})?$/:/^\d{1,5}$/;
@@ -23,13 +23,14 @@ function normalizeSet(savedSet,legacyWeight='') {
 }
 function emptySet(type='work') {return {type,repetitions:'',weight:'',rir:''};}
 function sanitizeState(candidate) {
-  if (!candidate || ![1,2,3].includes(candidate.version) || !candidate.sessions || !candidate.tests || typeof candidate.sessions !== 'object' || typeof candidate.tests !== 'object') throw new Error('Das Dateiformat wird nicht unterstützt.');
+  if (!candidate || ![1,2,3,4].includes(candidate.version) || !candidate.sessions || !candidate.tests || typeof candidate.sessions !== 'object' || typeof candidate.tests !== 'object') throw new Error('Das Dateiformat wird nicht unterstützt.');
   const sanitized = emptyState();
-  if(candidate.version===3){
+  if(candidate.version>=3){
     for(const split of TRAINING_PLAN.splits)for(const phase of TRAINING_PLAN.phases){
       const key=PLAN_KEY(split.id,phase.id);
       if(Object.hasOwn(candidate.planOverrides??{},key))sanitized.planOverrides[key]=validateExerciseList(candidate.planOverrides[key]);
     }
+    sanitized.settings.muscleAssignments=sanitizeMuscleAssignments(candidate.settings?.muscleAssignments);
     if(['light','dark','system'].includes(candidate.settings?.theme))sanitized.settings.theme=candidate.settings.theme;
     for(const [key,value] of Object.entries(candidate.readiness??{}))if(validDate(key)&&['fit','tired','pain'].includes(value))sanitized.readiness[key]=value;
   }
@@ -126,7 +127,7 @@ function renderProgress() {
   const entries=monthEntries().filter(([,session])=>session.status==='done').reverse();
   byId('session-log').innerHTML=entries.length?entries.map(([key,session])=>`<button class="log-item" data-date="${key}"><div><strong>${getSplit(session.split).name} · ${getPhase(session.phase).name}</strong><span>${new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit'}).format(parseDate(key))} · ${Object.values(session.exercises).some(record=>record.sets.some(setRecord=>setRecord.repetitions!==''||setRecord.weight!==''||setRecord.rir!==''))?'Leistungswerte vorhanden':'Abgehakt'}</span></div><span aria-hidden="true">›</span></button>`).join(''):'<p class="small muted">Noch keine abgeschlossenen Einheiten in diesem Monat.</p>';
 }
-function renderAll() {renderCalendar();renderRotation();renderRecommendation();renderProgress();renderPlanProgression();}
+function renderAll() {renderCalendar();renderRotation();renderRecommendation();renderProgress();renderAnalytics();renderPlanProgression();}
 function selectMonth(offset) {selectedMonth=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()+offset,1);renderAll();}
 function chooseDefaultSplit(key) {
   const ranked=rankTrainingOptions(TRAINING_PLAN.splits,completedSessions(key),key,state.readiness[key]);
@@ -260,4 +261,4 @@ byId('baseline-table').addEventListener('change',event=>{const input=event.targe
 byId('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`training-backup-${dateKey(new Date())}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;planEditorRows=null;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
 byId('print-plan').addEventListener('click',()=>window.print());
-initializeV3();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}
+initializeTrainingUI();initializeAnalytics();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}
