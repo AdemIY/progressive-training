@@ -40,3 +40,29 @@ Die Trainingswerte entsprechen den besprochenen Startvorgaben. Lasten und Wieder
 - Je Satz: Wiederholungen (bei Schlitten Distanz), Last in kg und optional RIR (bei Arbeitssätzen mit Wiederholungen). Für reines Körpergewicht 0 kg Zusatzlast eintragen; bei Geräten die verwendete Last. RIR = geschätzte Wiederholungen in Reserve, 0 bedeutet keine.
 - Aufwärmsätze werden separat erfasst. Die Übersicht zählt nur Arbeitssätze mit ausgefülltem gültigem Wiederholungs-/Distanzwert und summiert deren Wiederholungen bzw. Meter. Leere Eingabefelder zählen nicht als absolviert.
 - Datenformat v2: `sets` enthält Objekte mit `type`, `repetitions`, `weight`, `rir`. Alte v1-Daten werden beim Laden oder Import übernommen; die bisherige gemeinsame Last wird pro Satz übernommen. Die alte Version kann v2-Sicherungen nicht lesen. Vor dem Wechsel JSON exportieren und bei Bedarf in die neue Version importieren (vor allem bei geänderter Datei-URL).
+
+## Version 3
+
+Die Standardvorgaben aus V2 (Übungen, Sätze, Wiederholungen, Pausen, Ziele) sind unverändert. Geplante Änderungen am persönlichen Trainingsplan sind ausdrücklich nicht Bestandteil dieses Releases.
+
+### Trainingsplan bearbeiten
+
+Im jeweiligen Split und der Kraftart auf „Trainingsplan bearbeiten“ klicken. Übungen hinzufügen, entfernen, umsortieren, Name, Satzanzahl, Wiederholungsbereich, Einheit (Wdh./m/s), Pause oder Hinweis ändern. Nur die aktuelle Kraftart oder alle Kraftarten des Splits auswählen. Bei gemeinsamer Übernahme werden Änderungen an vorhandenen Übungen feldweise angewandt; reine Phasenübungen bleiben erhalten. Zur Wiederherstellung „Standard wiederherstellen“ wählen. Die speziellen Standardhinweise (z. B. Dips als Alternative) bleiben Teil der ursprünglichen Trainingsdaten.
+
+Gespeicherte Einheiten behalten einen Snapshot ihrer Trainingsvorgaben. Beim Öffnen historischer Einheiten wird dieser Snapshot geladen; auch inzwischen entfernte Übungen sind weiterhin sichtbar. Automatisch vorgeplante, noch leere Tage nutzen den aktuellen Plan. Manuell gespeicherte Einheiten behalten ihren Snapshot.
+
+### Empfehlung und Progression
+
+- Die Tagesempfehlung berücksichtigt den Abstand seit der letzten abgeschlossenen Einheit pro Split, den Fortschritt zum Monatsziel und die dokumentierten Arbeitssätze der vergangenen sieben Tage. Die Last der letzten sieben Tage wirkt nur schwach auf die Rangfolge. Unter zwei Kalendertagen Abstand wird ein Split zurückgestellt. Bei fehlenden Daten kann die Empfehlung nicht auf tatsächliche Erholung schließen.
+- Optional die heutige Trainingsbereitschaft angeben. Bei Müdigkeit oder Schmerzen wird keine schwere Einheit empfohlen; die manuelle Wahl bleibt möglich. Es gibt keinen Schlaftracker und keine physiologische Regenerationsmessung. Überschneidungen zwischen Splits werden nicht modelliert. Die unabhängige Kraftrotation und der unverbindliche Monatsvorschlag aus V2 bleiben bestehen.
+- Letzte Arbeitssätze erscheinen in der Trainingseinheit und im Leistungsvergleich unter dem Plan. Vergleiche erfolgen pro Übungs-ID, Variante und Kraftart. Automatische Last-/Wiederholungsvorschläge setzen vergleichbare Vorgaben, explizite Lasten (0 für Körpergewicht) und gleiche Satzanzahl voraus. Laststeigerungen nur bei erreichter Obergrenze und dokumentierter Reserve von mindestens einer Wiederholung in jedem Arbeitssatz; Technik und Schmerzfreiheit müssen selbst geprüft werden. Keine automatische Laststeigerung für Distanz- oder Explosivübungen. Geschwindigkeit wird nicht gemessen.
+- Ein Wiederholungsrekord wird nur bei höherer Gesamtzahl unter gleichen dokumentierten Bedingungen erkannt. Drei vergleichbare Einheiten mit gleicher Gesamtwiederholungszahl gelten als Hinweis auf mögliche Stagnation, nicht als Diagnose. Gewichte und Pläne werden durch Empfehlungen niemals automatisch geändert.
+- Hell, Dunkel und Systemeinstellung im Abschnitt Einstellungen & Daten. Die Präferenz wird lokal gespeichert. Die mobile Trainingskarte zeigt Ausführungshinweise unter dem Übungsnamen statt in einer zusätzlichen scrollbaren Spalte. Der breite Monatsraster bleibt bewusst horizontal scrollbar.
+
+### Architektur und Migration
+
+`coaching.js` enthält die reinen Regeln und Validierung, `ui-v3.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `training-plan.js` behält die ursprüngliche Definition; `app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
+
+V3 nutzt weiterhin den Schlüssel `calisthenics-training-v1` und liest V1/V2/V3. Die V3-Datenstruktur ergänzt `planOverrides`, `settings`, `readiness` und `planSnapshot` pro gespeicherter Einheit. Bei Alt-Einträgen ohne Snapshot wird die unveränderte Standardvorgabe rekonstruiert. Selbst geänderte V2-Quelldateien sind daher nicht automatisch rekonstruierbar. V2 kann das neue Datenformat nicht lesen. Vor dem Austausch der Dateien ein V2-JSON-Backup herunterladen. Gleiche Domain, Protokoll und Port behalten; andernfalls die Sicherung importieren. V3-Export enthält auch Planänderungen und Einstellungen.
+
+Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-Schnittstelle, da Datei- und Netzwerkaufrufe der Testumgebung blockiert waren. Echte Browser-LocalStorage-Persistenz, iOS/Safari und Android/Chrome auf physischen Geräten wurden nicht getestet.
