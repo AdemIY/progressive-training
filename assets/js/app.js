@@ -56,7 +56,7 @@ function sanitizeState(candidate) {
 let storageWarning = '';
 let storageReadFailed=false;
 function loadState(){
-  try{const result=readTrainingStorage(localStorage,sanitizeState,emptyState);storageWarning=result.warning;return result.state;}
+  try{return readTrainingStorage(localStorage,sanitizeState,emptyState);}
   catch(error){storageReadFailed=true;storageWarning='Lokale Daten konnten nicht gelesen werden. Keine Daten werden überschrieben. Bitte eine Sicherung importieren.';return emptyState();}
 }
 let state = loadState();
