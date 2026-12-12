@@ -43,5 +43,5 @@ function getDefaultExercises(splitId, phaseId) {
 }
 // A separate persisted override per split and phase leaves the original plan intact.
 function getExercises(splitId, phaseId) {
-  return state.planOverrides[`${splitId}:${phaseId}`] ?? getDefaultExercises(splitId,phaseId);
+  return (state.planOverrides[`${splitId}:${phaseId}`] ?? getDefaultExercises(splitId,phaseId)).filter(exercise=>!state.exerciseCatalog?.[exercise.id]?.archived).map(exercise=>catalogResolveExercise(exercise,state.exerciseCatalog));
 }

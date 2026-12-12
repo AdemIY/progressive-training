@@ -20,7 +20,7 @@ function applySharedEdits(original,edited,target) {
   const removed=new Set(original.filter(exercise=>!edited.some(item=>item.id===exercise.id)).map(exercise=>exercise.id));
   const shared=edited.flatMap(exercise=>{
     const previous=originalById.get(exercise.id), other=targetById.get(exercise.id);
-    if(!previous)return [{...exercise}]; // new exercise across all phases
+    if(!previous)return [other?{...other}:{...exercise}]; // new exercise across all phases
     if(!other)return []; // don't introduce a pre-existing phase-specific exercise into another phase
     const result={...other};
     for(const field of ['name','sets','repetitions','rest','guidance','unit']) if(previous[field]!==exercise[field])result[field]=exercise[field];
@@ -55,7 +55,7 @@ function comparableExerciseHistory(history,splitId,phaseId,exercise,variant) {
     const record=session.exercises?.[exercise.id];
     if(!prior||!record||(exercise.id==='decline'&&record.variant!==variant))return [];
     // A changed prescription or exercise name may represent a different movement or protocol.
-    const fields=['name','sets','repetitions','unit','rest','guidance'];
+    const fields=['sets','repetitions','unit','rest','guidance'];if(typeof catalogRenamedExercise!=='function'||!catalogRenamedExercise(exercise.id))fields.push('name');
     const matches=fields.every(field=>prior[field]===exercise[field]);
     const sets=record.sets.filter(set=>set.type==='work'&&set.repetitions!==''&&Number(set.repetitions)>0);
     return sets.length?[{date,sets,matches}]:[];

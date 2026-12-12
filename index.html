@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafaf8">
   <title>Training · Calisthenics</title>
-  <link rel="stylesheet" href="styles.css?v=4.0.0">
-  <script src="training-plan.js?v=4.0.0" defer></script>
-  <script src="coaching.js?v=4.0.0" defer></script>
-  <script src="ui.js?v=4.0.0" defer></script>
-  <script src="analytics.js?v=4.0.0" defer></script>
-  <script src="analytics-ui.js?v=4.0.0" defer></script>
-  <script src="app.js?v=4.0.0" defer></script>
+  <link rel="stylesheet" href="styles.css?v=5.0.0">
+  <script src="training-plan.js?v=5.0.0" defer></script>
+  <script src="coaching.js?v=5.0.0" defer></script>
+  <script src="ui.js?v=5.0.0" defer></script>
+  <script src="analytics.js?v=5.0.0" defer></script>
+  <script src="analytics-ui.js?v=5.0.0" defer></script>
+  <script src="storage.js?v=5.0.0" defer></script>
+  <script src="dialog-manager.js?v=5.0.0" defer></script>
+  <script src="exercise-catalog.js?v=5.0.0" defer></script>
+  <script src="exercise-catalog-ui.js?v=5.0.0" defer></script>
+  <script src="app.js?v=5.0.0" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="#overview">Training<span>.</span></a><nav aria-label="Hauptnavigation"><a href="#overview">Übersicht</a><a href="#plan">Trainingsplan</a><a href="#progress">Verlauf</a></nav></div></header>
@@ -30,12 +34,15 @@
         <label id="analytics-protocol-label">Vergleichsbasis<select id="analytics-protocol"></select></label><div id="analytics-performance" aria-live="polite"></div>
       </article>
       <div class="analytics-grid"><article class="plan-card analytics-card"><h3>Trainingshäufigkeit</h3><p class="small muted" id="analytics-frequency-period"></p><div id="analytics-frequency"></div></article>
-      <article class="plan-card analytics-card"><h3>Muskelgruppen · 7 Tage</h3><p class="small muted" id="analytics-muscle-period"></p><div id="analytics-muscles"></div><details id="analytics-muscle-editor"><summary>Muskelgruppen zuordnen</summary><label>Übung<select id="analytics-muscle-exercise"></select></label><div id="analytics-muscle-fields"></div><div class="button-row"><button type="button" class="secondary-button" id="analytics-muscle-save">Zuordnung speichern</button><button type="button" class="text-button" id="analytics-muscle-reset">Standard verwenden</button></div><p class="small muted">Zuordnungen gelten auch für frühere Einheiten derselben Übung.</p></details></article></div>
+      <article class="plan-card analytics-card"><h3>Muskelgruppen · 7 Tage</h3><p class="small muted" id="analytics-muscle-period"></p><div id="analytics-muscles"></div><button type="button" class="secondary-button" id="analytics-muscle-open">Muskelgruppen zuordnen</button></article></div>
     </div><div class="progress-grid"><article><h3>Ausgangswerte &amp; Monatstest</h3><p class="small muted">Maximale saubere Wiederholungen, etwa alle vier Wochen. Der ausgewählte Monat gilt auch hier.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Übung</th><th>Start</th><th id="test-month-label">Monat</th></tr></thead><tbody id="baseline-table"></tbody></table></div><p id="test-status" role="status" class="small muted"></p></article><article><h3>Verlauf der Einheiten</h3><p class="small muted">Abgeschlossene Trainings pro Monat.</p><div id="history-chart" class="history-chart"></div><h3 class="log-heading">Trainingsprotokoll</h3><div id="session-log"></div></article></div></section>
     <section class="section data-section"><h2>Einstellungen &amp; Daten.</h2><label class="theme-setting">Darstellung<select id="theme-setting"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><p class="muted">Alles bleibt in diesem Browser. Sichere deine Einträge regelmäßig als JSON-Datei. Ein Wechsel des Geräts erfolgt über Export und Import.</p><div class="button-row"><button id="export-data" class="secondary-button">Daten exportieren</button><button id="import-data" class="secondary-button">Daten importieren</button><button id="print-plan" class="secondary-button">Heftansicht drucken</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="storage-status" role="status" class="small muted"></p></section>
   </main>
-  <footer class="shell footer">Calisthenics · Version 4 <span>Offline nutzbar · Keine Anmeldung</span></footer>
+  <footer class="shell footer">Calisthenics · Version 5 <span>Offline nutzbar · Keine Anmeldung</span></footer>
   <dialog id="session-dialog" aria-labelledby="dialog-title"><form id="session-form"><div class="dialog-header"><div><p class="eyebrow">TRAININGSEINHEIT</p><h2 id="dialog-title"></h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Schließen">×</button></div><div class="dialog-body"><div class="form-grid"><label>Split<select id="session-split" name="split"></select></label><label>Kraftart<select id="session-phase" name="phase"></select></label></div><p id="session-recommendation" class="small muted"></p><p id="session-snapshot-note" class="small muted"></p><p class="small muted">Last: bei reinem Körpergewicht 0 kg, bei unbekannter Last leer lassen. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p><div id="session-exercises"></div><label class="notes-label">Notizen (optional)<textarea id="session-notes" rows="3" placeholder="Energie, Technik, Beschwerden …"></textarea></label><p class="small muted">Du kannst die Einheit auch ohne Leistungswerte abhaken. Leere Felder bleiben leer.</p></div><div class="dialog-footer"><button type="button" id="delete-session" class="text-button">Eintrag löschen</button><div class="button-row"><button type="button" id="save-planned" class="secondary-button">Planen</button><button type="submit" class="primary-button">Als erledigt speichern</button></div></div></form></dialog>
+  <dialog id="plan-editor-dialog" aria-labelledby="plan-editor-title"></dialog>
+  <dialog id="exercise-catalog-dialog" aria-labelledby="catalog-title"><form id="exercise-catalog-form"><div class="dialog-header"><div><p class="eyebrow">ÜBUNGSVERWALTUNG</p><h2 id="catalog-title">Übungskatalog</h2></div><button type="button" class="icon-button" data-catalog-action="close" aria-label="Schließen">×</button></div><div class="dialog-body"><label>Übung suchen<input id="catalog-search" type="search" placeholder="Name eingeben"></label><div id="catalog-list" class="catalog-list"></div><button type="button" class="secondary-button" data-catalog-action="new">+ Eigene Übung erstellen</button><div id="catalog-detail"></div><p id="catalog-error" class="small warning" role="alert"></p></div><div class="dialog-footer"><button type="button" class="secondary-button" data-catalog-action="close">Abbrechen</button><button type="submit" class="primary-button" id="catalog-save" disabled>Speichern</button></div></form></dialog>
+  <dialog id="analytics-muscle-editor" aria-labelledby="analytics-muscle-title"><form><div class="dialog-header"><h2 id="analytics-muscle-title">Muskelgruppen zuordnen</h2><button type="button" class="icon-button" id="analytics-muscle-close" aria-label="Schließen">×</button></div><div class="dialog-body"><label>Übung<select id="analytics-muscle-exercise"></select></label><div id="analytics-muscle-fields"></div><p class="small muted">Zuordnungen gelten auch für frühere Einheiten derselben Übung.</p></div><div class="dialog-footer"><button type="button" class="text-button" id="analytics-muscle-reset">Standard verwenden</button><button type="button" class="primary-button" id="analytics-muscle-save">Zuordnung speichern</button></div></form></dialog>
   <noscript>Bitte aktiviere JavaScript, um den Trainingskalender zu verwenden.</noscript>
 </body>
 </html>
