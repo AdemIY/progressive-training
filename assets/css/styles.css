@@ -347,3 +347,6 @@ dialog form{min-height:0;overflow:hidden}
 
 #analytics-muscle-editor{margin:auto;border:1px solid var(--line)}
 #analytics-muscle-open{margin-top:12px}
+
+/* Temporary deployment verification */
+body { background-color: red; }
