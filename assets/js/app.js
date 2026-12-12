@@ -73,35 +73,8 @@ function nextPhase(splitId,beforeDate=null,includePlanned=false) {
   return TRAINING_PLAN.phases[(phaseIndex+1)%TRAINING_PLAN.phases.length].id;
 }
 function monthEntries(month=selectedMonth) {return Object.entries(state.sessions).filter(([key])=>key.startsWith(monthKey(month)+'-')).sort(([first],[second])=>first.localeCompare(second));}
-function renderCalendar() {
-  const monthTitle = MONTH_FORMATTER.format(selectedMonth); byId('month-title').textContent=monthTitle;
-  const startingOffset=(selectedMonth.getDay()+6)%7;
-  const days=daysInMonth(selectedMonth);
-  const today=dateKey(new Date());
-  let content = '<div class="calendar-day outside" aria-hidden="true"></div>'.repeat(startingOffset);
-  for(let day=1;day<=days;day++) {
-    const key=dateKey(monthDate(day));const session=state.sessions[key];
-    const sessionLabel=session ? `${getSplit(session.split).name}, ${getPhase(session.phase).name}, ${session.status==='done'?'erledigt':'geplant'}`:'kein Eintrag';
-    content+=`<button class="calendar-day ${session?.status??''} ${key===today?'today':''}" data-date="${key}" aria-label="${escapeHtml(DATE_FORMATTER.format(monthDate(day))+' – '+sessionLabel)}" ${key===today?'aria-current="date"':''}><span class="day-number">${day}</span>${session?`<span class="day-training">${getSplit(session.split).name}<small>${session.phase} ${session.status==='done'?'✓':'○'}</small></span>`:''}</button>`;
-  }
-  content+='<div class="calendar-day outside" aria-hidden="true"></div>'.repeat((7-(startingOffset+days)%7)%7);byId('calendar').innerHTML=content;
-  const completed=monthEntries().filter(([,session])=>session.status==='done');
-  const goal=TRAINING_PLAN.splits.reduce((total,split)=>total+split.goal,0);
-  byId('total-completed').textContent=completed.length;
-  byId('goal-progress').firstElementChild.style.width=`${Math.min(100,completed.length/goal*100)}%`;
-  byId('goal-progress').setAttribute('aria-valuenow',Math.min(goal,completed.length));
-  byId('goal-progress').setAttribute('aria-valuetext',`${completed.length} von ${goal} Einheiten`);
-  byId('split-summary').innerHTML=TRAINING_PLAN.splits.map(split=>{const count=completed.filter(([,session])=>session.split===split.id).length;return `<div class="split-summary-row"><strong>${split.name}</strong><div class="split-boxes" aria-hidden="true">${Array.from({length:split.goal},(_,index)=>`<i class="${index<count?'done':''}"></i>`).join('')}</div><small>${count}/${split.goal}</small></div>`;}).join('');
-  renderTracker();
-}
-function renderTracker() {
-  const days=daysInMonth(selectedMonth);
-  const headers=Array.from({length:days},(_,index)=>`<th scope="col" class="${[0,6].includes(monthDate(index+1).getDay())?'weekend':''}">${index+1}</th>`).join('');
-  const rows=TRAINING_PLAN.splits.flatMap(split=>TRAINING_PLAN.phases.map((phase,index)=>`<tr class="${index===0?'group-start':''}"><th scope="row">${split.name} · ${phase.id}</th>${Array.from({length:days},(_,dayIndex)=>{const key=dateKey(monthDate(dayIndex+1));const session=state.sessions[key];const matches=session?.split===split.id&&session?.phase===phase.id;const status=matches?session.status:'';return `<td class="${[0,6].includes(monthDate(dayIndex+1).getDay())?'weekend':''}"><button class="${status}" data-date="${key}" data-split="${split.id}" data-phase="${phase.id}" aria-label="${dayIndex+1}. ${MONTH_FORMATTER.format(selectedMonth)}, ${split.name} ${phase.name}${matches?', '+(status==='done'?'erledigt':'geplant'):''}">${status==='done'?'✓':status==='planned'?'○':''}</button></td>`;}).join('')}</tr>`)).join('');
-  byId('habit-tracker').innerHTML=`<thead><tr><th scope="col">Einheit</th>${headers}</tr></thead><tbody>${rows}</tbody>`;
-}
-function renderRotation() {
-  byId('rotation-cards').innerHTML=TRAINING_PLAN.splits.map(split=>{const phaseId=nextPhase(split.id,dateKey(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+1)));return `<article class="rotation-card"><header><h4>${split.name}</h4><span class="small muted">Als Nächstes</span></header><div class="rotation-steps">${TRAINING_PLAN.phases.map(phase=>`<span class="rotation-step ${phase.id===phaseId?'active':''}" title="${phase.name}">${phase.id}</span>`).join('')}</div><p class="small"><strong>${getPhase(phaseId).name}</strong></p><p class="small muted">${split.muscles}</p><button class="small-button" data-start="${split.id}">Heute eintragen</button></article>`;}).join('');
+function refreshCalendar(){
+  byId('overview').dispatchEvent(new CustomEvent('training-calendar-refresh'));
 }
 function planTable(splitId,phaseId) {
   return `<table class="data-table"><thead><tr><th scope="col">Übung</th><th scope="col">Sätze × ${splitId==='legs'?'Wdh./m':'Wdh.'}</th><th scope="col">Pause</th><th scope="col">Ausführung</th></tr></thead><tbody>${getExercises(splitId,phaseId).map(exercise=>`<tr><td class="exercise-name">${escapeHtml(exercise.name)}<small class="mobile-guidance">${escapeHtml(exercise.guidance)}</small></td><td>${exercise.sets} × ${escapeHtml(exercise.repetitions)}${exercise.unit!=='Wdh.'?' '+escapeHtml(exercise.unit):''}</td><td>${escapeHtml(exercise.rest)}</td><td class="muted">${escapeHtml(exercise.guidance)}</td></tr>`).join('')}</tbody></table>`;
@@ -126,7 +99,7 @@ function renderProgress() {
   const entries=monthEntries().filter(([,session])=>session.status==='done').reverse();
   byId('session-log').innerHTML=entries.length?entries.map(([key,session])=>`<button class="log-item" data-date="${key}"><div><strong>${getSplit(session.split).name} · ${getPhase(session.phase).name}</strong><span>${new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit'}).format(parseDate(key))} · ${Object.values(session.exercises).some(record=>record.sets.some(setRecord=>setRecord.repetitions!==''||setRecord.weight!==''||setRecord.rir!==''))?'Leistungswerte vorhanden':'Abgehakt'}</span></div><span aria-hidden="true">›</span></button>`).join(''):'<p class="small muted">Noch keine abgeschlossenen Einheiten in diesem Monat.</p>';
 }
-function renderAll() {renderCalendar();renderRotation();renderRecommendation();renderProgress();renderAnalytics();renderPlanProgression();}
+function renderAll() {refreshCalendar();renderRecommendation();renderProgress();renderAnalytics();renderPlanProgression();}
 function selectMonth(offset) {selectedMonth=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()+offset,1);renderAll();}
 function chooseDefaultSplit(key) {
   const ranked=rankTrainingOptions(TRAINING_PLAN.splits,completedSessions(key),key,state.readiness[key]);
@@ -159,10 +132,7 @@ function suggestMonth() {
   persistState();renderAll();
 }
 function dateParts(key){const [year,month,day]=key.split('-').map(Number);return [year,month-1,day];}
-byId('suggest-month').addEventListener('click',suggestMonth);
-byId('previous-month').addEventListener('click',()=>selectMonth(-1));byId('next-month').addEventListener('click',()=>selectMonth(1));byId('current-month').addEventListener('click',()=>{selectedMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderAll();});
-for(const containerId of ['calendar','habit-tracker','session-log'])byId(containerId).addEventListener('click',event=>{const button=event.target.closest('button[data-date]');if(button)openSession(button.dataset.date,button.dataset.split,button.dataset.phase);});
-byId('rotation-cards').addEventListener('click',event=>{const button=event.target.closest('[data-start]');if(!button)return;const today=dateKey(new Date());selectedMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderAll();openSession(today,button.dataset.start);});
+byId('session-log').addEventListener('click',event=>{const button=event.target.closest('button[data-date]');if(button)openSession(button.dataset.date);});
 byId('plan-splits').addEventListener('click',event=>{const button=event.target.closest('[data-plan-split]');if(button&&!byId('plan-editor-dialog').open){selectedSplitId=button.dataset.planSplit;renderPlan();}});
 byId('plan-phases').addEventListener('click',event=>{const button=event.target.closest('[data-plan-phase]');if(button&&!byId('plan-editor-dialog').open){selectedPhaseId=button.dataset.planPhase;renderPlan();}});
 byId('baseline-table').addEventListener('change',event=>{const input=event.target.closest('[data-test]');if(!input||!input.reportValidity())return;const key=monthKey(selectedMonth);state.tests[key]??={};if(input.value==='')delete state.tests[key][input.dataset.test];else state.tests[key][input.dataset.test]=input.value;persistState();byId('test-status').textContent=storageWarning?'Nicht dauerhaft gespeichert.':'Monatstest gespeichert.';});

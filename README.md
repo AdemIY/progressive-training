@@ -44,7 +44,8 @@ progressive-training/
 │       ├── components/
 │       │   ├── exercise-catalog.js
 │       │   ├── plan-editor.js
-│       │   └── training-session.js
+│       │   ├── training-session.js
+│       │   └── training-calendar.js
 │       └── vendor/
 │           ├── alpine.min.js
 │           ├── alpine-license.md
@@ -58,9 +59,9 @@ progressive-training/
 
 - `assets/js/domain/`: Trainingsvorgaben, fachliche Regeln, Statistik und Übungskatalog.
 - `assets/js/ui/`: bisherige Vanilla-Ansichten und gemeinsame Dialogverwaltung.
-- `assets/js/components/`: reaktive Alpine-Komponenten für Planeditor, Übungskatalog und Trainingseinheiten.
+- `assets/js/components/`: reaktive Alpine-Komponenten für Planeditor, Übungskatalog, Trainingseinheiten und Monatsübersicht.
 - `assets/js/vendor/`: fest eingebundene, offizielle Alpine-CSP-Distribution inklusive MIT-Lizenz und SHA-256-Prüfsumme.
-- `assets/js/app.js`: Einstiegspunkt, Kalender, Trainingsprotokoll und Anwendungszustand.
+- `assets/js/app.js`: Einstiegspunkt, Monatsauswahl, Trainingsprotokoll und Anwendungszustand.
 - `assets/js/storage.js`: LocalStorage-Zugriff.
 - `assets/css/`: Stylesheet für Layout, Themes und Druck.
 - `tests/`: automatisierte Fachlogik- und Browsertests.
@@ -123,4 +124,4 @@ Dateinamen bleiben versionsunabhängig. Commit-Nachrichten folgen Conventional C
 
 ## Alpine.js
 
-Der Planeditor, Übungskatalog und Trainingsdialog nutzen deklarative Templates in `index.html` und `Alpine.data()`-Komponenten. Die bestehende Fachlogik, LocalStorage-Struktur und native Dialogsteuerung bleiben unverändert. Alpine CSP 3.17.5 liegt lokal im Repository, benötigt kein `unsafe-eval`, kein CDN und keinen Build auf dem Server. Die Distribution stammt aus `@alpinejs/csp@3.17.5` (`dist/cdn.min.js`). Bei Updates die offizielle npm-Distribution und Lizenz übernehmen, Prüfsumme (`sha256sum assets/js/vendor/alpine.min.js > assets/js/vendor/alpine.sha256`) und Ressourcenkennung erneuern und den Browsertest ausführen. Andere Bereiche bleiben zunächst Vanilla JavaScript. Keine Tailwind-Migration.
+Der Planeditor, Übungskatalog, Trainingsdialog und Kalender mit Monatsübersicht, Monatstracker und Rotationskarten nutzen deklarative Templates in `index.html` und `Alpine.data()`-Komponenten. Die bestehende Fachlogik, LocalStorage-Struktur und native Dialogsteuerung bleiben unverändert. Alpine CSP 3.17.5 liegt lokal im Repository, benötigt kein `unsafe-eval`, kein CDN und keinen Build auf dem Server. Die Distribution stammt aus `@alpinejs/csp@3.17.5` (`dist/cdn.min.js`). Bei Updates die offizielle npm-Distribution und Lizenz übernehmen, Prüfsumme (`sha256sum assets/js/vendor/alpine.min.js > assets/js/vendor/alpine.sha256`) und Ressourcenkennung erneuern und den Browsertest ausführen. Andere Bereiche bleiben zunächst Vanilla JavaScript. Keine Tailwind-Migration.

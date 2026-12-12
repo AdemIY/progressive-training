@@ -347,3 +347,6 @@ dialog form{min-height:0;overflow:hidden}
 
 #analytics-muscle-editor{margin:auto;border:1px solid var(--line)}
 #analytics-muscle-open{margin-top:12px}
+
+/* Calendar template wrapper must not change the grid layout. */
+.calendar-cell{display:contents}
