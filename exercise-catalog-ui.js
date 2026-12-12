@@ -3,6 +3,7 @@ let catalogSelectedId='';
 let catalogMode='add';
 let catalogAssignmentDraft={};
 let catalogActiveVariant='decline';
+let catalogDirtyVariants=new Set();
 function initializeExerciseCatalogUI(){
   byId('plan-detail').addEventListener('click',event=>{
     if(event.target.closest('#add-catalog-exercise'))openExerciseCatalog('add');
@@ -22,8 +23,9 @@ function initializeExerciseCatalogUI(){
     if(event.target.id==='catalog-name')renderCatalogSimilar();
   });
   dialog.addEventListener('change',event=>{
+    if(event.target.matches('[data-catalog-muscle]'))catalogDirtyVariants.add(catalogActiveVariant);
     if(event.target.id==='catalog-variant'){collectCatalogMuscles();catalogActiveVariant=event.target.value;renderCatalogMuscles();}
-    if(event.target.matches('[data-catalog-target]'))event.target.closest('fieldset').querySelector('[data-target-parameters]').hidden=!event.target.checked;
+    if(event.target.matches('[data-catalog-target]'))setCatalogTargetEnabled(event.target.closest('fieldset'),event.target.checked);
   });
   dialog.addEventListener('submit',saveCatalogExercise);
 }
@@ -46,10 +48,14 @@ function renderCatalogList(){
   }
   if(!entries.length)target.textContent='Keine passende Übung gefunden.';
 }
+function setCatalogTargetEnabled(fieldset,enabled){
+  const parameters=fieldset.querySelector('[data-target-parameters]');parameters.hidden=!enabled;
+  for(const input of parameters.querySelectorAll('input'))input.disabled=!enabled;
+}
 function renderCatalogDetail(isNew=false){
   const definition=isNew?{name:'',unit:'Wdh.',archived:false}:state.exerciseCatalog[catalogSelectedId];
   if(!definition)return;
-  catalogAssignmentDraft={};catalogActiveVariant='decline';
+  catalogAssignmentDraft={};catalogActiveVariant='decline';catalogDirtyVariants=new Set();
   byId('catalog-error').textContent='';byId('catalog-save').disabled=false;renderCatalogList();
   const detail=byId('catalog-detail');
   detail.innerHTML='<div class="editor-row"><label>Übungsname<input id="catalog-name" maxlength="150" required></label><p id="catalog-similar" class="small muted"></p><label>Standard-Messgröße<select id="catalog-unit"><option>Wdh.</option><option>m</option><option>s</option></select></label><p class="small muted">Messgröße gilt für neue Planzuordnungen; bestehende Vorgaben bleiben unverändert.</p><div id="catalog-variant-container"></div><div id="catalog-muscle-fields"></div></div><div id="catalog-targets"></div>';
@@ -67,9 +73,9 @@ function renderCatalogDetail(isNew=false){
       const checkbox=fieldset.querySelector('input[type=checkbox]');
       checkbox.checked=Boolean(existing)||catalogMode==='add'&&split.id===selectedSplitId&&phase.id===selectedPhaseId;
       checkbox.disabled=Boolean(existing);
-      if(existing){fieldset.querySelector('[data-target-parameters]').hidden=true;fieldset.querySelector('label').append(' · Bereits enthalten (im Trainingsplan bearbeiten)');}
+      if(existing){setCatalogTargetEnabled(fieldset,false);fieldset.querySelector('label').append(' · Bereits enthalten (im Trainingsplan bearbeiten)');}
       else{
-        fieldset.querySelector('[data-target-parameters]').hidden=!checkbox.checked;
+        setCatalogTargetEnabled(fieldset,checkbox.checked);
         if(phase.id==='MK'){fieldset.querySelector('[data-target-field="repetitions"]').value='3–5';fieldset.querySelector('[data-target-field="rest"]').value='3 min';}
         if(phase.id==='EK'){fieldset.querySelector('[data-target-field="repetitions"]').value='3';fieldset.querySelector('[data-target-field="rest"]').value='3 min';}
       }
@@ -126,7 +132,7 @@ function saveCatalogExercise(event){
     const nextOverrides=catalogAddToPlans(state.planOverrides,definition,targets,getExercises);
     collectCatalogMuscles();
     state.exerciseCatalog[id]=definition;state.planOverrides=nextOverrides;
-    for(const [variant,assignment] of Object.entries(catalogAssignmentDraft))state.settings.muscleAssignments[catalogMuscleKey(definition,variant)]=assignment;
+    for(const [variant,assignment] of Object.entries(catalogAssignmentDraft))if(!previous||catalogDirtyVariants.has(variant))state.settings.muscleAssignments[catalogMuscleKey(definition,variant)]=assignment;
     persistState();byId('exercise-catalog-dialog').close();renderPlan();renderPrintPlan();renderAll();
   }catch(error){byId('catalog-error').textContent=error.message;}
 }

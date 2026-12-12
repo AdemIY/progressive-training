@@ -18,12 +18,15 @@ function initializeAnalytics(){
   analyticsOptions(byId('analytics-phase'),TRAINING_PLAN.phases.map(phase=>({value:phase.id,label:phase.name})), 'MK');
   for(const id of ['analytics-exercise','analytics-phase','analytics-range'])byId(id).addEventListener('change',renderAnalyticsPerformance);
   byId('analytics-protocol').addEventListener('change',renderAnalyticsChart);
+  byId('analytics-muscle-open').addEventListener('click',()=>{renderMuscleEditor();openManagedDialog(byId('analytics-muscle-editor'));});
+  byId('analytics-muscle-close').addEventListener('click',()=>byId('analytics-muscle-editor').close());
+  byId('analytics-muscle-editor').querySelector('form').addEventListener('submit',event=>event.preventDefault());
   byId('analytics-muscle-exercise').addEventListener('change',renderMuscleEditor);
   byId('analytics-muscle-save').addEventListener('click',()=>{
     const key=byId('analytics-muscle-exercise').value;if(!key)return;
     const primary=[],secondary=[];
     for(const select of byId('analytics-muscle-fields').querySelectorAll('select')){if(select.value==='primary')primary.push(select.dataset.muscle);if(select.value==='secondary')secondary.push(select.dataset.muscle);}
-    const item=analyticsView.catalog.find(exercise=>exercise.key===key);if(!item)return;state.settings.muscleAssignments[catalogMuscleKey(item.exercise,item.variant)]={primary,secondary};persistState();renderAnalyticsMuscles();renderMuscleEditor();
+    const item=analyticsView.catalog.find(exercise=>exercise.key===key);if(!item)return;state.settings.muscleAssignments[catalogMuscleKey(item.exercise,item.variant)]={primary,secondary};persistState();renderAnalyticsMuscles();renderMuscleEditor();byId('analytics-muscle-editor').close();
   });
   byId('analytics-muscle-reset').addEventListener('click',()=>{const key=byId('analytics-muscle-exercise').value,item=analyticsView.catalog.find(exercise=>exercise.key===key);if(!item)return;delete state.settings.muscleAssignments[catalogMuscleKey(item.exercise,item.variant)];delete state.settings.muscleAssignments[key];persistState();renderAnalyticsMuscles();renderMuscleEditor();});
 }

@@ -344,3 +344,6 @@ dialog form{min-height:0;overflow:hidden}
 .catalog-target-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .catalog-target-label input[type=checkbox]{width:20px;min-height:20px;margin:0;accent-color:var(--ink)}
 [data-target-parameters][hidden]{display:none!important}
+
+#analytics-muscle-editor{margin:auto;border:1px solid var(--line)}
+#analytics-muscle-open{margin-top:12px}
