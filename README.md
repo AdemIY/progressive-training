@@ -74,7 +74,11 @@ Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-S
 - MK: höchstes dokumentiertes Zusatz-/Trainingsgewicht pro Einheit bei gleicher Wiederholungszahl, RIR und Planvorgabe. Andere Kraftarten: Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last, vorgegebener Satzanzahl und Planvorgabe. Unterschiedliche Vergleichsgruppen sind getrennt auswählbar. Bei explosiven Hauptübungen keine künstliche Leistungskennzahl.
 - Rekorde: strikt höherer Wert gegenüber allen früheren Einheiten derselben Vergleichsgruppe, nicht nur innerhalb des sichtbaren Zeitraums.
 - Trainingshäufigkeit: Ist/Soll pro Split im gewählten Monat. Muskelgruppen: dokumentierte Arbeitssätze im siebentägigen Fenster bis zum Ende des ausgewählten Monats bzw. heute; Haupt- und Nebenbeanspruchung getrennt. Zuordnungen für eigene Übungen sind unter Verlauf bearbeitbar. Geänderte Zuordnungen gelten rückwirkend. Keine Messung der tatsächlichen Muskelbelastung; Gewicht, Technik, Bandunterstützung und tatsächliche Pausendauer können Vergleiche beeinflussen.
-- `analytics.js` enthält die reine Auswertungslogik, `analytics-ui.js` die Darstellung. `ui-v3.js` wurde in `ui.js` umbenannt.
+- `analytics.js` enthält die reine Auswertungslogik, `analytics-ui.js` die Darstellung. Die allgemeine UI liegt in `ui.js`.
 - Datenformat 4, alter LocalStorage-Key unverändert. V1–V3 werden weiterhin gelesen; V3 kann V4-Sicherungen nicht lesen. Vor dem Update JSON exportieren.
 - Ressourcen-URLs mit `?v=4.0.0` für Cache Busting. Bei jedem Release die Versionskennung in `index.html` aktualisieren.
 - Tests: `node --test tests/*.cjs` (keine npm-Abhängigkeiten).
+
+## Entwicklungskonventionen
+
+Dateinamen bleiben versionsunabhängig. Commit-Nachrichten folgen Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `test`, `ci`, `chore` usw.). Verbindliche Regeln und Beispiele stehen in [AGENTS.md](AGENTS.md).

@@ -1,0 +1,30 @@
+# Repository conventions
+
+Apply these rules to all future changes in Progressive Training.
+
+## File names
+
+- Use descriptive, stable names without application release numbers, e.g. `exercise-catalog.js`, `catalog-migration.test.cjs` and `verification.yml`.
+- Use lowercase kebab-case for source, test and workflow files; conventional documentation files such as README.md and AGENTS.md are exceptions.
+- Modify existing modules instead of creating versioned copies. Remove obsolete copies after checking references.
+- Keep the LocalStorage key `progressive-training` stable. Keep schema versions in the data, release versions in Git tags or release metadata, and cache-busting versions in resource query strings when needed.
+- Never commit personal training data or JSON backups.
+
+## Commit messages
+
+Use Conventional Commits: `type(scope): concise description` (scope optional). Write clear English descriptions, in imperative mood. Do not use generic messages or release numbers as the sole description.
+
+- `feat`: new functionality
+- `fix`: bug fixes (do not use a separate bug type)
+- `refactor`: internal restructuring without behavioral changes
+- `perf`: performance improvements
+- `docs`: documentation
+- `test`: tests
+- `style`: formatting-only changes
+- `ci`: CI/workflows
+- `build`: build/dependency changes
+- `chore`: maintenance
+
+Examples: `feat(catalog): add exercise search`, `fix(dialog): prevent background scrolling`, `test(storage): cover legacy data migration`.
+
+Use focused commits, preserve existing Git history, and avoid force-pushing main. Before merging functional changes, run `node --test tests/*.test.cjs` and the browser smoke test where applicable. Keep user data backward-compatible.
