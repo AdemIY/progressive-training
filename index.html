@@ -8,14 +8,16 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=5.0.3">
   <script src="assets/js/domain/training-plan.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/coaching.js?v=5.0.1" defer></script>
-  <script src="assets/js/ui/ui.js?v=5.0.4" defer></script>
+  <script src="assets/js/ui/ui.js?v=5.1.0" defer></script>
   <script src="assets/js/domain/analytics.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/analytics-ui.js?v=5.0.1" defer></script>
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/dialog-manager.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/exercise-catalog-ui.js?v=5.0.1" defer></script>
-  <script src="assets/js/app.js?v=5.0.1" defer></script>
+  <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
+  <script src="assets/js/app.js?v=5.1.0" defer></script>
+  <script src="assets/js/vendor/alpine.min.js?v=3.17.5" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="#overview">Training<span>.</span></a><nav aria-label="Hauptnavigation"><a href="#overview">Übersicht</a><a href="#plan">Trainingsplan</a><a href="#progress">Verlauf</a></nav></div></header>
@@ -40,7 +42,52 @@
   </main>
   <footer class="shell footer">Calisthenics · Version 5 <span>Offline nutzbar · Keine Anmeldung</span></footer>
   <dialog id="session-dialog" aria-labelledby="dialog-title"><form id="session-form"><div class="dialog-header"><div><p class="eyebrow">TRAININGSEINHEIT</p><h2 id="dialog-title"></h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Schließen">×</button></div><div class="dialog-body"><div class="form-grid"><label>Split<select id="session-split" name="split"></select></label><label>Kraftart<select id="session-phase" name="phase"></select></label></div><p id="session-recommendation" class="small muted"></p><p id="session-snapshot-note" class="small muted"></p><p class="small muted">Last: bei reinem Körpergewicht 0 kg, bei unbekannter Last leer lassen. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p><div id="session-exercises"></div><label class="notes-label">Notizen (optional)<textarea id="session-notes" rows="3" placeholder="Energie, Technik, Beschwerden …"></textarea></label><p class="small muted">Du kannst die Einheit auch ohne Leistungswerte abhaken. Leere Felder bleiben leer.</p></div><div class="dialog-footer"><button type="button" id="delete-session" class="text-button">Eintrag löschen</button><div class="button-row"><button type="button" id="save-planned" class="secondary-button">Planen</button><button type="submit" class="primary-button">Als erledigt speichern</button></div></div></form></dialog>
-  <dialog id="plan-editor-dialog" aria-labelledby="plan-editor-title"></dialog>
+  <dialog id="plan-editor-dialog" aria-labelledby="plan-editor-title" x-data="planEditor" x-on:training-plan-open="open" x-on:close="clear">
+    <form id="plan-editor-form" x-on:submit.prevent="save">
+      <div class="dialog-header">
+        <div><p class="eyebrow">TRAININGSPLAN BEARBEITEN</p><h2 id="plan-editor-title" x-text="title"></h2></div>
+        <button type="button" class="icon-button" data-editor-action="cancel" aria-label="Schließen" x-on:click="close">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="small muted">Änderungen gelten für neue Einheiten. Gespeicherte Einheiten behalten ihre damaligen Vorgaben.</p>
+        <p class="small muted">Übungsnamen und Muskelgruppen bearbeitest du zentral im Übungskatalog. Hier änderst du nur die Trainingsvorgaben.</p>
+        <div id="editor-rows">
+          <template x-for="(exercise, exerciseIndex) in exercises" x-bind:key="exercise.id">
+            <fieldset class="editor-row" x-bind:data-editor-id="exercise.id">
+              <legend><strong x-text="exercise.name"></strong></legend>
+              <div class="editor-fields">
+                <label>Sätze<input data-field="sets" type="number" min="1" max="30" step="1" required x-model.number="exercise.sets"></label>
+                <label>Wdh. / Bereich<input data-field="repetitions" required maxlength="11" placeholder="10–12" x-model="exercise.repetitions"></label>
+                <label>Einheit<select data-field="unit" x-model="exercise.unit"><option>Wdh.</option><option>m</option><option>s</option></select></label>
+                <label>Pause<input data-field="rest" required maxlength="60" x-model="exercise.rest"></label>
+              </div>
+              <label>Ausführung / Hinweis<input data-field="guidance" maxlength="300" x-model="exercise.guidance"></label>
+              <div class="button-row editor-row-actions">
+                <button type="button" class="small-button" data-editor-action="up" x-bind:disabled="exerciseIndex === 0" x-on:click="moveExercise(exerciseIndex, -1)" aria-label="Übung nach oben">↑ Nach oben</button>
+                <button type="button" class="small-button" data-editor-action="down" x-bind:disabled="exerciseIndex === exercises.length - 1" x-on:click="moveExercise(exerciseIndex, 1)" aria-label="Übung nach unten">↓ Nach unten</button>
+                <button type="button" class="text-button" data-editor-action="remove" x-on:click="removeExercise(exerciseIndex)">Entfernen</button>
+              </div>
+            </fieldset>
+          </template>
+        </div>
+        <label>Vorhandene Übung hinzufügen
+          <select id="editor-add-exercise" x-model="selectedExerciseId">
+            <option value="">Übung wählen</option>
+            <template x-for="entry in availableExercises" x-bind:key="entry.id"><option x-bind:value="entry.id" x-text="entry.name"></option></template>
+          </select>
+        </label>
+        <button type="button" class="secondary-button" data-editor-action="add" x-on:click="addExercise">+ Aus Katalog hinzufügen</button>
+        <p class="small muted">Neue Übungen und Muskelzuordnungen legst du im Übungskatalog an.</p>
+        <label class="editor-scope">Änderungen übernehmen für<select id="editor-scope" x-model="scope"><option value="current" x-text="currentScopeLabel"></option><option value="all" x-text="allScopeLabel"></option></select></label>
+        <p class="small muted">Bei „alle Kraftarten“ werden nur geänderte Felder übertragen. Kraftartspezifische Vorgaben und Übungen bleiben ansonsten erhalten.</p>
+        <p id="editor-error" class="warning small" role="alert" x-text="errorMessage"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="text-button" data-editor-action="reset" x-on:click="reset">Standard wiederherstellen</button>
+        <div class="button-row"><button type="button" class="secondary-button" data-editor-action="cancel" x-on:click="close">Abbrechen</button><button class="primary-button" type="submit">Speichern</button></div>
+      </div>
+    </form>
+  </dialog>
   <dialog id="exercise-catalog-dialog" aria-labelledby="catalog-title"><form id="exercise-catalog-form"><div class="dialog-header"><div><p class="eyebrow">ÜBUNGSVERWALTUNG</p><h2 id="catalog-title">Übungskatalog</h2></div><button type="button" class="icon-button" data-catalog-action="close" aria-label="Schließen">×</button></div><div class="dialog-body"><label>Übung suchen<input id="catalog-search" type="search" placeholder="Name eingeben"></label><div id="catalog-list" class="catalog-list"></div><button type="button" class="secondary-button" data-catalog-action="new">+ Eigene Übung erstellen</button><div id="catalog-detail"></div><p id="catalog-error" class="small warning" role="alert"></p></div><div class="dialog-footer"><button type="button" class="secondary-button" data-catalog-action="close">Abbrechen</button><button type="submit" class="primary-button" id="catalog-save" disabled>Speichern</button></div></form></dialog>
   <dialog id="analytics-muscle-editor" aria-labelledby="analytics-muscle-title"><form><div class="dialog-header"><h2 id="analytics-muscle-title">Muskelgruppen zuordnen</h2><button type="button" class="icon-button" id="analytics-muscle-close" aria-label="Schließen">×</button></div><div class="dialog-body"><label>Übung<select id="analytics-muscle-exercise"></select></label><div id="analytics-muscle-fields"></div><p class="small muted">Zuordnungen gelten auch für frühere Einheiten derselben Übung.</p></div><div class="dialog-footer"><button type="button" class="text-button" id="analytics-muscle-reset">Standard verwenden</button><button type="button" class="primary-button" id="analytics-muscle-save">Zuordnung speichern</button></div></form></dialog>
   <noscript>Bitte aktiviere JavaScript, um den Trainingskalender zu verwenden.</noscript>
