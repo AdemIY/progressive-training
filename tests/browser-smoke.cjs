@@ -12,6 +12,7 @@ const server=http.createServer(async(request,response)=>{
     const filename=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!filename.startsWith(root+path.sep))throw Error('Invalid path');
     response.setHeader('Content-Type',mediaTypes[path.extname(filename)]??'application/octet-stream');
+    if(path.extname(filename)==='.html')response.setHeader('Content-Security-Policy',"script-src 'self'; object-src 'none'; base-uri 'none'");
     response.end(await fs.readFile(filename));
   }catch(error){response.writeHead(404);response.end('Not found');}
 });
@@ -24,6 +25,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(initial=>{if(localStorage.getItem('progressive-training')===null)localStorage.setItem('progressive-training',JSON.stringify(initial));},initialState);
     await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.waitForFunction(()=>window.Alpine?.version==='3.17.5');
     await page.locator('#add-catalog-exercise').waitFor();
     const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('progressive-training')));
     assert.equal((await storage()).version,5);
@@ -33,6 +35,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const scrollPosition=await page.evaluate(()=>window.scrollY);
     await page.locator('#add-catalog-exercise').click();
     const dialog=page.locator('#exercise-catalog-dialog');
+    await dialog.waitFor({state:'visible'});
     assert.equal(await dialog.evaluate(element=>element.open),true);
     assert.equal(await page.evaluate(()=>document.body.style.position),'fixed');
     await dialog.locator('[data-catalog-action="new"]').click();
@@ -64,6 +67,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.locator('#plan-detail').getByText('Test Handgelenkcurls',{exact:true}).waitFor();
     await page.locator('#edit-plan').click();
     const editor=page.locator('#plan-editor-dialog');
+    await editor.waitFor({state:'visible'});
     assert.equal(await editor.evaluate(element=>element.open),true);
     const editedExercise=editor.locator('[data-editor-id="'+exercise.id+'"]');
     assert.equal(await editedExercise.locator('legend').textContent(),'Test Handgelenkcurls');
@@ -78,6 +82,39 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(state.planOverrides['pull:KA'].find(item=>item.id===exercise.id).name,'Test Handgelenkcurls');
     assert.equal(state.planOverrides['pull:MK'].find(item=>item.id===exercise.id).sets,2);
     assert.equal(state.exerciseCatalog[exercise.id].name,'Test Handgelenkcurls');
+    // Reordering and adding/removing exercises must retain draft values without touching saved data on cancel.
+    await page.locator('#edit-plan').click();
+    await editor.waitFor({state:'visible'});
+    await editedExercise.locator('[data-field="sets"]').fill('7');
+    await editedExercise.locator('[data-editor-action="up"]').click();
+    assert.equal(await editedExercise.locator('[data-field="sets"]').inputValue(),'7');
+    assert.notEqual(await editor.locator('[data-editor-id]').last().getAttribute('data-editor-id'),exercise.id);
+    await editor.locator('#editor-add-exercise').selectOption('pushup');
+    await editor.locator('[data-editor-action="add"]').click();
+    const addedExercise=editor.locator('[data-editor-id="pushup"]');
+    await addedExercise.waitFor({state:'visible'});
+    await addedExercise.locator('[data-editor-action="remove"]').click();
+    await addedExercise.waitFor({state:'detached'});
+    await editor.locator('[data-editor-action="cancel"]').first().click();
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    assert.equal((await storage()).planOverrides['pull:KA'].find(item=>item.id===exercise.id).sets,4);
+
+    // Variant assignments remain separate in the central catalog.
+    await page.locator('#manage-exercise-catalog').click();
+    await dialog.waitFor({state:'visible'});
+    await dialog.locator('[data-catalog-action="select"][data-id="decline"]').click();
+    const forearmAssignment=dialog.locator('[data-catalog-muscle="Unterarme"]');
+    await forearmAssignment.selectOption('secondary');
+    await dialog.locator('#catalog-variant').selectOption('dips');
+    await forearmAssignment.selectOption('primary');
+    await dialog.locator('#catalog-variant').selectOption('decline');
+    assert.equal(await forearmAssignment.inputValue(),'secondary');
+    await dialog.locator('#catalog-save').click();
+    await dialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    state=await storage();
+    assert.ok(state.settings.muscleAssignments[JSON.stringify(['decline',''])].secondary.includes('Unterarme'));
+    assert.ok(state.settings.muscleAssignments[JSON.stringify(['decline','dips'])].primary.includes('Unterarme'));
     await page.locator('#analytics-muscle-open').click();
     assert.equal(await page.locator('#analytics-muscle-editor').evaluate(element=>element.open),true);
     await page.locator('#analytics-muscle-close').click();
