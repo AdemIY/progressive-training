@@ -89,7 +89,7 @@ document.addEventListener('alpine:init', () => {
       return Object.fromEntries(this.exercises.map(exercise => [
         exercise.id, {
           variant: exercise.id === 'decline' ? exercise.variant : 'decline',
-          sets: exercise.setRecords.map(set => ({type: set.type, repetitions: set.repetitions, weight: set.weight, rir: set.type === 'work' && exercise.unit === 'Wdh.' ? set.rir : ''}))
+          sets: exercise.setRecords.map(set => normalizeSet({type: set.type, repetitions: set.repetitions, weight: set.weight, rir: set.type === 'work' && exercise.unit === 'Wdh.' ? set.rir : ''}))
         }
       ]));
     },

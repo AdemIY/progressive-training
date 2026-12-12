@@ -131,8 +131,10 @@ document.addEventListener('alpine:init', () => {
       if(!input.reportValidity())return;
       const key=monthKey(selectedMonth);
       state.tests[key]??={};
-      if(input.value==='')delete state.tests[key][row.id];else state.tests[key][row.id]=input.value;
-      row.value=input.value;
+      const value=monthlyTestText(input.value);
+      if(value==='')delete state.tests[key][row.id];else state.tests[key][row.id]=value;
+      input.value=value;
+      row.value=value;
       persistState();
       this.testStatus=storageWarning?'Nicht dauerhaft gespeichert.':'Monatstest gespeichert.';
     },
