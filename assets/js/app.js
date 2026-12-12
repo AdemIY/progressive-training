@@ -90,16 +90,7 @@ function renderPrintPlan() {
   byId('plan').querySelector('.print-plan')?.remove();
   const printPlan=document.createElement('div');printPlan.className='print-plan';printPlan.innerHTML=`<h2>Trainingskarten</h2>${TRAINING_PLAN.splits.map(split=>`<article><h3>${split.name} · ${split.muscles}</h3>${TRAINING_PLAN.phases.map(phase=>`<h4 class="phase-heading">${phase.id} · ${phase.name}</h4>${planTable(split.id,phase.id)}`).join('')}<p class="note">${split.note}</p></article>`).join('')}`;byId('plan').append(printPlan);
 }
-function renderProgress() {
-  const key=monthKey(selectedMonth);byId('test-month-label').textContent=MONTH_FORMATTER.format(selectedMonth);byId('test-status').textContent='';
-  byId('baseline-table').innerHTML=TRAINING_PLAN.baseline.map(([id,name,baseline])=>`<tr><td>${name}</td><td>${baseline}</td><td><input class="test-input" type="number" min="0" max="9999" step="1" inputmode="numeric" aria-label="${name}, Monatstest" data-test="${id}" value="${escapeHtml(state.tests[key]?.[id]??'')}" placeholder="–"></td></tr>`).join('');
-  const history=Array.from({length:6},(_,index)=>{const date=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()+index-5,1);return {label:new Intl.DateTimeFormat('de-DE',{month:'short'}).format(date),count:monthEntries(date).filter(([,session])=>session.status==='done').length};});
-  const scale=Math.max(16,...history.map(month=>month.count));
-  byId('history-chart').innerHTML=history.map(month=>`<div class="history-column"><strong>${month.count}</strong><div class="history-bar" style="height:${Math.round(month.count/scale*130)}px" aria-hidden="true"></div><span>${month.label}</span></div>`).join('');
-  const entries=monthEntries().filter(([,session])=>session.status==='done').reverse();
-  byId('session-log').innerHTML=entries.length?entries.map(([key,session])=>`<button class="log-item" data-date="${key}"><div><strong>${getSplit(session.split).name} · ${getPhase(session.phase).name}</strong><span>${new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit'}).format(parseDate(key))} · ${Object.values(session.exercises).some(record=>record.sets.some(setRecord=>setRecord.repetitions!==''||setRecord.weight!==''||setRecord.rir!==''))?'Leistungswerte vorhanden':'Abgehakt'}</span></div><span aria-hidden="true">›</span></button>`).join(''):'<p class="small muted">Noch keine abgeschlossenen Einheiten in diesem Monat.</p>';
-}
-function renderAll() {refreshCalendar();renderRecommendation();renderProgress();renderAnalytics();renderPlanProgression();}
+function renderAll() {refreshCalendar();renderRecommendation();refreshTrainingAnalytics();renderPlanProgression();}
 function selectMonth(offset) {selectedMonth=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()+offset,1);renderAll();}
 function chooseDefaultSplit(key) {
   const ranked=rankTrainingOptions(TRAINING_PLAN.splits,completedSessions(key),key,state.readiness[key]);
@@ -132,11 +123,9 @@ function suggestMonth() {
   persistState();renderAll();
 }
 function dateParts(key){const [year,month,day]=key.split('-').map(Number);return [year,month-1,day];}
-byId('session-log').addEventListener('click',event=>{const button=event.target.closest('button[data-date]');if(button)openSession(button.dataset.date);});
 byId('plan-splits').addEventListener('click',event=>{const button=event.target.closest('[data-plan-split]');if(button&&!byId('plan-editor-dialog').open){selectedSplitId=button.dataset.planSplit;renderPlan();}});
 byId('plan-phases').addEventListener('click',event=>{const button=event.target.closest('[data-plan-phase]');if(button&&!byId('plan-editor-dialog').open){selectedPhaseId=button.dataset.planPhase;renderPlan();}});
-byId('baseline-table').addEventListener('change',event=>{const input=event.target.closest('[data-test]');if(!input||!input.reportValidity())return;const key=monthKey(selectedMonth);state.tests[key]??={};if(input.value==='')delete state.tests[key][input.dataset.test];else state.tests[key][input.dataset.test]=input.value;persistState();byId('test-status').textContent=storageWarning?'Nicht dauerhaft gespeichert.':'Monatstest gespeichert.';});
 byId('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`training-backup-${dateKey(new Date())}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;storageReadFailed=false;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
 byId('print-plan').addEventListener('click',()=>window.print());
-initializeTrainingUI();initializeExerciseCatalogUI();initializeAnalytics();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}
+initializeTrainingUI();initializeExerciseCatalogUI();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}
