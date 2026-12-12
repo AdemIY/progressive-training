@@ -10,7 +10,7 @@ function monthKey(date) {return dateKey(date).slice(0,7);}
 function daysInMonth(date) {return new Date(date.getFullYear(),date.getMonth()+1,0).getDate();}
 function monthDate(day) {return new Date(selectedMonth.getFullYear(),selectedMonth.getMonth(),day);}
 function validDate(key) {return /^\d{4}-\d{2}-\d{2}$/.test(key) && dateKey(parseDate(key)) === key;}
-function emptyState() {return {version:4,sessions:{},tests:{},planOverrides:{},settings:{theme:'system',muscleAssignments:{}},readiness:{}};}
+function emptyState() {return {version:5,sessions:{},tests:{},planOverrides:{},settings:{theme:'system',muscleAssignments:{}},readiness:{},exerciseCatalog:migrateExerciseCatalog({})};}
 // Alte Sicherungen (v1: Wiederholungen als Strings und gemeinsame Last) bleiben importierbar.
 function numericText(value,max,decimals=false) {
   const pattern=decimals?/^\d{1,5}(\.\d{1,2})?$/:/^\d{1,5}$/;
@@ -22,7 +22,7 @@ function normalizeSet(savedSet,legacyWeight='') {
 }
 function emptySet(type='work') {return {type,repetitions:'',weight:'',rir:''};}
 function sanitizeState(candidate) {
-  if (!candidate || ![1,2,3,4].includes(candidate.version) || !candidate.sessions || !candidate.tests || typeof candidate.sessions !== 'object' || typeof candidate.tests !== 'object') throw new Error('Das Dateiformat wird nicht unterstützt.');
+  if (!candidate || ![1,2,3,4,5].includes(candidate.version) || !candidate.sessions || !candidate.tests || typeof candidate.sessions !== 'object' || typeof candidate.tests !== 'object') throw new Error('Das Dateiformat wird nicht unterstützt.');
   const sanitized = emptyState();
   if(candidate.version>=3){
     for(const split of TRAINING_PLAN.splits)for(const phase of TRAINING_PLAN.phases){
@@ -50,6 +50,7 @@ function sanitizeState(candidate) {
     sanitized.tests[key] = {};
     for (const [id] of TRAINING_PLAN.baseline) if (typeof values[id] === 'string' && /^\d{1,4}$/.test(values[id])) sanitized.tests[key][id] = values[id];
   }
+  sanitized.exerciseCatalog=migrateExerciseCatalog({...sanitized,exerciseCatalog:candidate.version===5?candidate.exerciseCatalog:undefined});
   return sanitized;
 }
 let storageWarning = '';
@@ -114,7 +115,7 @@ function renderPlan() {
   const split=getSplit(selectedSplitId),phase=getPhase(selectedPhaseId);
   byId('plan-splits').innerHTML=TRAINING_PLAN.splits.map(item=>`<button data-plan-split="${item.id}" aria-pressed="${item.id===selectedSplitId}">${item.name}</button>`).join('');
   byId('plan-phases').innerHTML=TRAINING_PLAN.phases.map(item=>`<button data-plan-phase="${item.id}" aria-pressed="${item.id===selectedPhaseId}">${item.name}</button>`).join('');
-  byId('plan-detail').innerHTML=`<article class="plan-card"><p class="eyebrow">${split.muscles}</p><h3>${split.name} · ${phase.name}</h3><p class="muted">${phase.description}</p><div class="table-wrap" tabindex="0" aria-label="Übungstabelle">${planTable(split.id,phase.id)}</div><p class="small muted">${split.note}</p><div class="button-row plan-actions"><button class="secondary-button" id="edit-plan">Trainingsplan bearbeiten</button></div></article>`;
+  byId('plan-detail').innerHTML=`<article class="plan-card"><p class="eyebrow">${split.muscles}</p><h3>${split.name} · ${phase.name}</h3><p class="muted">${phase.description}</p><div class="table-wrap" tabindex="0" aria-label="Übungstabelle">${planTable(split.id,phase.id)}</div><p class="small muted">${split.note}</p><div class="button-row plan-actions"><button class="primary-button" id="add-catalog-exercise">+ Übung hinzufügen</button><button class="secondary-button" id="edit-plan">Trainingsplan bearbeiten</button><button class="secondary-button" id="manage-exercise-catalog">Übungskatalog verwalten</button></div></article>`;
   renderPlanProgression();
 }
 function renderPrintPlan() {
@@ -264,4 +265,4 @@ byId('baseline-table').addEventListener('change',event=>{const input=event.targe
 byId('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`training-backup-${dateKey(new Date())}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;storageReadFailed=false;planEditorRows=null;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
 byId('print-plan').addEventListener('click',()=>window.print());
-initializeTrainingUI();initializeAnalytics();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}
+initializeTrainingUI();initializeExerciseCatalogUI();initializeAnalytics();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}

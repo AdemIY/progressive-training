@@ -23,9 +23,9 @@ function initializeAnalytics(){
     const key=byId('analytics-muscle-exercise').value;if(!key)return;
     const primary=[],secondary=[];
     for(const select of byId('analytics-muscle-fields').querySelectorAll('select')){if(select.value==='primary')primary.push(select.dataset.muscle);if(select.value==='secondary')secondary.push(select.dataset.muscle);}
-    state.settings.muscleAssignments[key]={primary,secondary};persistState();renderAnalyticsMuscles();renderMuscleEditor();
+    const item=analyticsView.catalog.find(exercise=>exercise.key===key);if(!item)return;state.settings.muscleAssignments[catalogMuscleKey(item.exercise,item.variant)]={primary,secondary};persistState();renderAnalyticsMuscles();renderMuscleEditor();
   });
-  byId('analytics-muscle-reset').addEventListener('click',()=>{delete state.settings.muscleAssignments[byId('analytics-muscle-exercise').value];persistState();renderAnalyticsMuscles();renderMuscleEditor();});
+  byId('analytics-muscle-reset').addEventListener('click',()=>{const key=byId('analytics-muscle-exercise').value,item=analyticsView.catalog.find(exercise=>exercise.key===key);if(!item)return;delete state.settings.muscleAssignments[catalogMuscleKey(item.exercise,item.variant)];delete state.settings.muscleAssignments[key];persistState();renderAnalyticsMuscles();renderMuscleEditor();});
 }
 function renderAnalytics(){
   const history=completedSessions();

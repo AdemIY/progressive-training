@@ -17,7 +17,7 @@ const DEFAULT_MUSCLE_ASSIGNMENTS = {
   calf:[['Waden'],[]], back:[['Unterer Rücken'],['Gesäß','Beinbeuger']]
 };
 function analyticsExerciseKey(splitId, exercise, variant) {
-  return JSON.stringify([splitId,exercise.id,exercise.name,exercise.id==='decline'?variant==='dips'?'dips':'decline':'']);
+  return JSON.stringify([splitId,exercise.id,typeof catalogAnalyticsName==='function'?catalogAnalyticsName(exercise):exercise.name,exercise.id==='decline'?variant==='dips'?'dips':'decline':'']);
 }
 function analyticsExerciseName(exercise, variant) {
   return exercise.id==='decline'?(variant==='dips'?'Dips':'Erhöhte Liegestütze'):exercise.name;
@@ -44,7 +44,7 @@ function analyticsCatalog(records, plans) {
     const key=analyticsExerciseKey(splitId,exercise,variant);
     catalog.set(key,{key,name:analyticsExerciseName(exercise,variant),splitId,exercise,variant});
   }
-  for(const record of records)catalog.set(record.key,{key:record.key,name:record.name,splitId:record.splitId,exercise:record.exercise,variant:record.variant});
+  for(const record of records)if(!catalog.has(record.key))catalog.set(record.key,{key:record.key,name:record.name,splitId:record.splitId,exercise:record.exercise,variant:record.variant});
   return [...catalog.values()];
 }
 function analyticsExplosive(record) {
@@ -97,9 +97,13 @@ function sanitizeMuscleAssignments(value) {
   return result;
 }
 function analyticsMuscleAssignment(item,assignments,defaults) {
+  const centralKey=JSON.stringify([item.exercise.id,item.exercise.id==='decline'&&item.variant==='dips'?'dips':'']);
+  if(Object.hasOwn(assignments,centralKey)){const entry=assignments[centralKey];return entry.primary.length||entry.secondary.length?entry:null;}
+  const legacyKey=JSON.stringify([item.splitId,item.exercise.id,item.exercise.name,item.exercise.id==='decline'?item.variant==='dips'?'dips':'decline':'']);
+  if(Object.hasOwn(assignments,legacyKey))return assignments[legacyKey];
   if(Object.hasOwn(assignments,item.key))return assignments[item.key];
   // Renamed/custom exercises must be assigned explicitly rather than guessed.
-  const original=defaults.find(exercise=>exercise.id===item.exercise.id&&exercise.name===item.exercise.name);
+  const original=defaults.find(exercise=>exercise.id===item.exercise.id&&(exercise.name===item.exercise.name||(typeof catalogRenamedExercise==='function'&&catalogRenamedExercise(exercise.id))));
   if(!original)return null;
   const preset=DEFAULT_MUSCLE_ASSIGNMENTS[item.exercise.id==='decline'&&item.variant==='dips'?'dips':item.exercise.id];
   return preset?{primary:preset[0],secondary:preset[1]}:null;
