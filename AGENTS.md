@@ -28,3 +28,7 @@ Use Conventional Commits: `type(scope): concise description` (scope optional). W
 Examples: `feat(catalog): add exercise search`, `fix(dialog): prevent background scrolling`, `test(storage): cover legacy data migration`.
 
 Use focused commits, preserve existing Git history, and avoid force-pushing main. Before merging functional changes, run `node --test tests/*.test.cjs` and the browser smoke test where applicable. Keep user data backward-compatible.
+
+## Project layout
+
+Keep `index.html` in the repository root. Put styles in `assets/css/`, business logic in `assets/js/domain/`, DOM and dialog code in `assets/js/ui/`, and application entry point and persistence in `assets/js/`. Keep tests in `tests/`. Preserve relative asset paths and script loading order; update all test and documentation references when moving files. Do not introduce a build step merely to reorganize files.

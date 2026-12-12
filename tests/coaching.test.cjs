@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const context=vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','coaching.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','assets','js','domain','coaching.js'),'utf8'),context);
 const exercise={id:'pullup',name:'Klimmzüge',sets:4,repetitions:'3–5',rest:'3 min',unit:'Wdh.',guidance:'Mit Zusatzgewicht'};
 const workout=(reps=5,rir='2',weight='5')=>({date:'2026-12-01',matches:true,sets:Array.from({length:4},()=>({type:'work',repetitions:String(reps),rir,weight}))});
 test('Progression only when upper bound and RIR are recorded',()=>{
