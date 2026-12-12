@@ -19,7 +19,7 @@ test('Only the current storage key is read, including for an empty browser',()=>
 });
 test('Stored data is validated without writing or deleting any keys',()=>{
   const storage=mockStorage(JSON.stringify({version:4,sessions:{example:{status:'done'}}}));
-  assert.deepEqual(context.readTrainingStorage(storage,sanitize,createEmpty),{version:5,sessions:{example:{status:'done'}}});
+  assert.deepEqual(structuredClone(context.readTrainingStorage(storage,sanitize,createEmpty)),{version:5,sessions:{example:{status:'done'}}});
   assert.deepEqual(storage.readKeys,['progressive-training']);
 });
 test('Invalid stored data throws instead of silently resetting data',()=>{
