@@ -98,7 +98,7 @@ Gespeicherte Einheiten behalten einen Snapshot ihrer Trainingsvorgaben. Beim Öf
 
 ### Architektur und Migration
 
-`assets/js/domain/coaching.js` enthält die reinen Regeln und Validierung, `assets/js/ui/ui.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `assets/js/domain/training-plan.js` behält die ursprüngliche Definition; `assets/js/app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
+`assets/js/domain/coaching.js` enthält die reinen Regeln und Validierung, `assets/js/ui/ui.js` die Ansichten für Theme, Empfehlung und Progression; der Planeditor befindet sich inzwischen in `assets/js/components/plan-editor.js`. `assets/js/domain/training-plan.js` behält die ursprüngliche Definition; `assets/js/app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
 
 Die Anwendung nutzt ausschließlich den Schlüssel `progressive-training`. Ältere JSON-Sicherungen bleiben importierbar. Die V3-Datenstruktur ergänzt `planOverrides`, `settings`, `readiness` und `planSnapshot` pro gespeicherter Einheit. Bei Alt-Einträgen ohne Snapshot wird die unveränderte Standardvorgabe rekonstruiert. Selbst geänderte V2-Quelldateien sind daher nicht automatisch rekonstruierbar. V2 kann das neue Datenformat nicht lesen. Vor dem Austausch der Dateien ein V2-JSON-Backup herunterladen. Gleiche Domain, Protokoll und Port behalten; andernfalls die Sicherung importieren. V3-Export enthält auch Planänderungen und Einstellungen.
 

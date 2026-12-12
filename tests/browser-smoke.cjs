@@ -82,6 +82,39 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(state.planOverrides['pull:KA'].find(item=>item.id===exercise.id).name,'Test Handgelenkcurls');
     assert.equal(state.planOverrides['pull:MK'].find(item=>item.id===exercise.id).sets,2);
     assert.equal(state.exerciseCatalog[exercise.id].name,'Test Handgelenkcurls');
+    // Reordering and adding/removing exercises must retain draft values without touching saved data on cancel.
+    await page.locator('#edit-plan').click();
+    await editor.waitFor({state:'visible'});
+    await editedExercise.locator('[data-field="sets"]').fill('7');
+    await editedExercise.locator('[data-editor-action="up"]').click();
+    assert.equal(await editedExercise.locator('[data-field="sets"]').inputValue(),'7');
+    assert.notEqual(await editor.locator('[data-editor-id]').last().getAttribute('data-editor-id'),exercise.id);
+    await editor.locator('#editor-add-exercise').selectOption('pushup');
+    await editor.locator('[data-editor-action="add"]').click();
+    const addedExercise=editor.locator('[data-editor-id="pushup"]');
+    await addedExercise.waitFor({state:'visible'});
+    await addedExercise.locator('[data-editor-action="remove"]').click();
+    await addedExercise.waitFor({state:'detached'});
+    await editor.locator('[data-editor-action="cancel"]').first().click();
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    assert.equal((await storage()).planOverrides['pull:KA'].find(item=>item.id===exercise.id).sets,4);
+
+    // Variant assignments remain separate in the central catalog.
+    await page.locator('#manage-exercise-catalog').click();
+    await dialog.waitFor({state:'visible'});
+    await dialog.locator('[data-catalog-action="select"][data-id="decline"]').click();
+    const forearmAssignment=dialog.locator('[data-catalog-muscle="Unterarme"]');
+    await forearmAssignment.selectOption('secondary');
+    await dialog.locator('#catalog-variant').selectOption('dips');
+    await forearmAssignment.selectOption('primary');
+    await dialog.locator('#catalog-variant').selectOption('decline');
+    assert.equal(await forearmAssignment.inputValue(),'secondary');
+    await dialog.locator('#catalog-save').click();
+    await dialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    state=await storage();
+    assert.ok(state.settings.muscleAssignments[JSON.stringify(['decline',''])].secondary.includes('Unterarme'));
+    assert.ok(state.settings.muscleAssignments[JSON.stringify(['decline','dips'])].primary.includes('Unterarme'));
     await page.locator('#analytics-muscle-open').click();
     assert.equal(await page.locator('#analytics-muscle-editor').evaluate(element=>element.open),true);
     await page.locator('#analytics-muscle-close').click();
