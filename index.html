@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=5.0.3">
   <script src="assets/js/domain/training-plan.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/coaching.js?v=5.0.1" defer></script>
-  <script src="assets/js/ui/ui.js?v=5.1.0" defer></script>
+  <script src="assets/js/ui/ui.js?v=5.1.1" defer></script>
   <script src="assets/js/domain/analytics.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/analytics-ui.js?v=5.0.1" defer></script>
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
@@ -16,7 +16,8 @@
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/components/exercise-catalog.js?v=5.1.0" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
-  <script src="assets/js/app.js?v=5.1.0" defer></script>
+  <script src="assets/js/components/training-session.js?v=5.1.1" defer></script>
+  <script src="assets/js/app.js?v=5.1.1" defer></script>
   <script src="assets/js/vendor/alpine.min.js?v=3.17.5" defer></script>
 </head>
 <body>
@@ -41,7 +42,51 @@
     <section class="section data-section"><h2>Einstellungen &amp; Daten.</h2><label class="theme-setting">Darstellung<select id="theme-setting"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><p class="muted">Alles bleibt in diesem Browser. Sichere deine Einträge regelmäßig als JSON-Datei. Ein Wechsel des Geräts erfolgt über Export und Import.</p><div class="button-row"><button id="export-data" class="secondary-button">Daten exportieren</button><button id="import-data" class="secondary-button">Daten importieren</button><button id="print-plan" class="secondary-button">Heftansicht drucken</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="storage-status" role="status" class="small muted"></p></section>
   </main>
   <footer class="shell footer">Calisthenics · Version 5 <span>Offline nutzbar · Keine Anmeldung</span></footer>
-  <dialog id="session-dialog" aria-labelledby="dialog-title"><form id="session-form"><div class="dialog-header"><div><p class="eyebrow">TRAININGSEINHEIT</p><h2 id="dialog-title"></h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Schließen">×</button></div><div class="dialog-body"><div class="form-grid"><label>Split<select id="session-split" name="split"></select></label><label>Kraftart<select id="session-phase" name="phase"></select></label></div><p id="session-recommendation" class="small muted"></p><p id="session-snapshot-note" class="small muted"></p><p class="small muted">Last: bei reinem Körpergewicht 0 kg, bei unbekannter Last leer lassen. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p><div id="session-exercises"></div><label class="notes-label">Notizen (optional)<textarea id="session-notes" rows="3" placeholder="Energie, Technik, Beschwerden …"></textarea></label><p class="small muted">Du kannst die Einheit auch ohne Leistungswerte abhaken. Leere Felder bleiben leer.</p></div><div class="dialog-footer"><button type="button" id="delete-session" class="text-button">Eintrag löschen</button><div class="button-row"><button type="button" id="save-planned" class="secondary-button">Planen</button><button type="submit" class="primary-button">Als erledigt speichern</button></div></div></form></dialog>
+  <dialog id="session-dialog" aria-labelledby="dialog-title" x-data="trainingSession" x-on:training-session-open="open" x-on:close="clear">
+    <form id="session-form" x-on:submit.prevent="saveDone">
+      <div class="dialog-header"><div><p class="eyebrow">TRAININGSEINHEIT</p><h2 id="dialog-title" x-text="title"></h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Schließen" x-on:click="close">×</button></div>
+      <div class="dialog-body">
+        <div class="form-grid">
+          <label>Split<select id="session-split" name="split" x-bind:value="splitId" x-on:change="changeSplit"><template x-for="split in splits" x-bind:key="split.id"><option x-bind:value="split.id" x-text="split.name" x-bind:selected="split.id === splitId"></option></template></select></label>
+          <label>Kraftart<select id="session-phase" name="phase" x-bind:value="phaseId" x-on:change="changePhase"><template x-for="phase in phases" x-bind:key="phase.id"><option x-bind:value="phase.id" x-text="phase.label" x-bind:selected="phase.id === phaseId"></option></template></select></label>
+        </div>
+        <p id="session-recommendation" class="small muted" x-text="recommendation"></p>
+        <p id="session-snapshot-note" class="small muted" x-text="snapshotNote"></p>
+        <p class="small muted">Last: bei reinem Körpergewicht 0 kg, bei unbekannter Last leer lassen. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p>
+        <div id="session-exercises">
+          <template x-for="exercise in exercises" x-bind:key="exercise.id">
+            <article class="session-exercise" x-bind:data-exercise="exercise.id">
+              <h4 x-text="exercise.name"></h4>
+              <p class="small muted" x-text="exercise.prescription"></p>
+              <template x-if="exercise.id === 'decline'"><label class="alternative-select">Variante<select data-variant x-bind:value="exercise.variant" x-on:change="updateVariant(exercise, $event)"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips (5–7 Wdh.)</option></select></label></template>
+              <div class="session-coaching" data-session-coaching>
+                <template x-if="exercise.advice.previousDate"><p class="small previous-performance"><strong x-text="exercise.advice.previousDate"></strong> <span x-text="exercise.advice.previousPerformance"></span></p></template>
+                <p class="small muted" x-text="exercise.advice.message"></p>
+                <template x-if="exercise.advice.record"><p class="small"><strong>Neuer dokumentierter Wiederholungsrekord bei gleicher Last und Satzanzahl.</strong></p></template>
+              </div>
+              <div class="set-list">
+                <template x-for="(set, setIndex) in exercise.setRecords" x-bind:key="set.id">
+                  <div class="set-row" data-set-row x-bind:data-set-type="set.type" x-bind:data-set-id="set.id">
+                    <div class="set-row-heading"><span data-set-label x-text="setLabel(exercise, setIndex)"></span><button type="button" class="remove-set" data-remove-set x-bind:aria-label="removeLabel(exercise, setIndex)" x-on:click="removeSet(exercise, setIndex)">Entfernen</button></div>
+                    <div class="set-fields">
+                      <label><span x-text="exercise.measurementLabel"></span><input class="set-input" data-set type="number" inputmode="numeric" min="0" max="99999" step="1" x-model="set.repetitions" placeholder="–"></label>
+                      <label>Last (kg)<input class="set-input" data-weight type="number" inputmode="decimal" min="0" max="9999" step="0.01" x-model="set.weight" placeholder="–"></label>
+                      <template x-if="set.type === 'work' && exercise.unit === 'Wdh.'"><label>RIR (optional)<input class="set-input" data-rir type="number" inputmode="numeric" min="0" max="10" step="1" x-model="set.rir" placeholder="–"></label></template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+              <div class="set-actions"><button type="button" class="small-button" data-add-set="work" x-on:click="addSet(exercise, 'work')">+ Arbeitssatz</button><button type="button" class="small-button" data-add-set="warmup" x-on:click="addSet(exercise, 'warmup')">+ Aufwärmsatz</button></div>
+              <p class="small muted set-summary" data-set-summary aria-live="polite" x-text="setSummary(exercise)"></p>
+            </article>
+          </template>
+        </div>
+        <label class="notes-label">Notizen (optional)<textarea id="session-notes" rows="3" placeholder="Energie, Technik, Beschwerden …" x-model="notes"></textarea></label>
+        <p class="small muted">Du kannst die Einheit auch ohne Leistungswerte abhaken. Leere Felder bleiben leer.</p>
+      </div>
+      <div class="dialog-footer"><button id="delete-session" type="button" class="text-button" x-bind:hidden="!hasExisting" x-on:click="deleteSession">Eintrag löschen</button><div class="button-row"><button type="button" id="save-planned" class="secondary-button" x-bind:hidden="isCompleted" x-on:click="savePlanned">Planen</button><button type="submit" class="primary-button">Als erledigt speichern</button></div></div>
+    </form>
+  </dialog>
   <dialog id="plan-editor-dialog" aria-labelledby="plan-editor-title" x-data="planEditor" x-on:training-plan-open="open" x-on:close="clear">
     <form id="plan-editor-form" x-on:submit.prevent="save">
       <div class="dialog-header">

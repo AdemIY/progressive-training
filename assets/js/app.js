@@ -63,10 +63,6 @@ let state = loadState();
 let selectedMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedSplitId = 'push';
 let selectedPhaseId = 'MK';
-let editingDate = null;
-let draft = null;
-let draftVariants = {};
-let draftSnapshots = {};
 function persistState() {try {if(storageReadFailed)throw Error('Import erforderlich');localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageWarning='';byId('storage-status').textContent='Lokal gespeichert.';byId('storage-status').classList.remove('warning');} catch(error){storageWarning='Speichern nicht möglich. Exportiere deine Daten vor dem Schließen.';byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}}
 function completedSessions(beforeDate=null) {return Object.entries(state.sessions).filter(([key,session])=>session.status==='done' && (!beforeDate || key<beforeDate)).sort(([first],[second])=>first.localeCompare(second));}
 function nextPhase(splitId,beforeDate=null,includePlanned=false) {
@@ -137,93 +133,7 @@ function chooseDefaultSplit(key) {
   return ranked[0]?.splitId??'pull';
 }
 function openSession(key,requestedSplit,requestedPhase) {
-  const existing=state.sessions[key];editingDate=key;
-  const splitId=existing?.split??requestedSplit??chooseDefaultSplit(key);
-  const phaseId=existing?.phase??requestedPhase??nextPhase(splitId,key,key>dateKey(new Date()));
-  draft={split:splitId,phase:phaseId};draftVariants={};draftSnapshots={};
-  if(existing?.planSnapshot)draftSnapshots[PLAN_KEY(existing.split,existing.phase)]=structuredClone(existing.planSnapshot);
-  if(existing)draftVariants[`${existing.split}:${existing.phase}`]=structuredClone(existing.exercises);
-  byId('dialog-title').textContent=DATE_FORMATTER.format(parseDate(key));
-  byId('session-split').innerHTML=TRAINING_PLAN.splits.map(split=>`<option value="${split.id}">${split.name}</option>`).join('');
-  byId('session-phase').innerHTML=TRAINING_PLAN.phases.map(phase=>`<option value="${phase.id}">${phase.name} (${phase.id})</option>`).join('');
-  byId('session-split').value=splitId;byId('session-phase').value=phaseId;byId('session-notes').value=existing?.notes??'';
-  byId('delete-session').hidden=!existing;byId('save-planned').hidden=existing?.status==='done';
-  renderSessionExercises();openManagedDialog(byId('session-dialog'));
-}
-function collectSetRecord(setRow) {
-  return {type:setRow.dataset.setType,repetitions:setRow.querySelector('[data-set]').value,weight:setRow.querySelector('[data-weight]').value,rir:setRow.querySelector('[data-rir]')?.value??''};
-}
-function getDraftExercises(){return draftSnapshots[PLAN_KEY(draft.split,draft.phase)]??getExercises(draft.split,draft.phase);}
-function collectExerciseRecords() {
-  const records={};
-  for(const exercise of getDraftExercises()){
-    const element=byId('session-exercises').querySelector(`[data-exercise="${exercise.id}"]`);if(!element)continue;
-    records[exercise.id]={sets:[...element.querySelectorAll('[data-set-row]')].map(collectSetRecord),variant:element.querySelector('[data-variant]')?.value??'decline'};
-  }return records;
-}
-function storeDraft() {if(draft)draftVariants[PLAN_KEY(draft.split,draft.phase)]=collectExerciseRecords();}
-function setRowMarkup(setRecord,exercise) {
-  const isWarmup=setRecord.type==='warmup';
-  return `<div class="set-row" data-set-row data-set-type="${isWarmup?'warmup':'work'}">
-    <div class="set-row-heading"><span data-set-label></span><button type="button" class="remove-set" data-remove-set aria-label="Satz entfernen">Entfernen</button></div>
-    <div class="set-fields">
-      <label>${exercise.unit==='m'?'Distanz (m)':exercise.unit==='s'?'Dauer (s)':'Wdh.'}<input class="set-input" data-set type="number" inputmode="numeric" min="0" max="99999" step="1" value="${escapeHtml(setRecord.repetitions)}" placeholder="–"></label>
-      <label>Last (kg)<input class="set-input" data-weight type="number" inputmode="decimal" min="0" max="9999" step="0.01" value="${escapeHtml(setRecord.weight)}" placeholder="–"></label>
-      ${!isWarmup&&exercise.unit==='Wdh.'?`<label>RIR (optional)<input class="set-input" data-rir type="number" inputmode="numeric" min="0" max="10" step="1" value="${escapeHtml(setRecord.rir)}" placeholder="–"></label>`:''}
-    </div></div>`;
-}
-function updateExerciseSummary(exerciseElement) {
-  const exercise=getDraftExercises().find(item=>item.id===exerciseElement.dataset.exercise);
-  const rows=[...exerciseElement.querySelectorAll('[data-set-row]')];
-  let workIndex=0,warmupIndex=0,completedWorkSets=0,totalRepetitions=0,completedWarmupSets=0;
-  for(const row of rows){
-    const setRecord=collectSetRecord(row);const isWarmup=setRecord.type==='warmup';
-    const label=isWarmup?`Aufwärmsatz ${++warmupIndex}`:`Arbeitssatz ${++workIndex}${workIndex>exercise.sets?' · zusätzlich':''}`;
-    row.querySelector('[data-set-label]').textContent=label;
-    row.querySelector('[data-remove-set]').setAttribute('aria-label',`${label} entfernen`);
-    if(setRecord.repetitions!==''&&row.querySelector('[data-set]').validity.valid){
-      if(isWarmup)completedWarmupSets++;else{completedWorkSets++;totalRepetitions+=Number(setRecord.repetitions);}
-    }
-  }
-  const difference=completedWorkSets-exercise.sets;
-  exerciseElement.querySelector('[data-set-summary]').textContent=`${completedWorkSets}/${exercise.sets} Arbeitssätze erfasst · ${totalRepetitions} ${exercise.unit} gesamt${difference>0?` · +${difference} über Plan`:''}${completedWarmupSets?` · ${completedWarmupSets} ${completedWarmupSets===1?'Aufwärmsatz':'Aufwärmsätze'}`:''}`;
-}
-function renderSessionExercises() {
-  const recommended=nextPhase(draft.split,editingDate,editingDate>dateKey(new Date()));byId('session-recommendation').textContent=`Rotation: empfohlen ${getPhase(recommended).name}. Du kannst den Schwerpunkt bei Bedarf ändern.`;
-  byId('session-snapshot-note').textContent=draftSnapshots[PLAN_KEY(draft.split,draft.phase)]?'Gespeicherte Trainingsvorgabe dieser Einheit – unabhängig von späteren Planänderungen.':'';
-  const saved=draftVariants[PLAN_KEY(draft.split,draft.phase)]??{};
-  byId('session-exercises').innerHTML=getDraftExercises().map(exercise=>{
-    const record=saved[exercise.id]??{};
-    const sets=record.sets??Array.from({length:exercise.sets},()=>emptySet());
-    return `<article class="session-exercise" data-exercise="${exercise.id}"><h4>${escapeHtml(exercise.name)}</h4><p class="small muted">Vorgabe: ${exercise.sets} × ${escapeHtml(exercise.repetitions)} ${escapeHtml(exercise.unit)} · ${escapeHtml(exercise.rest)} Pause · ${escapeHtml(exercise.guidance)}</p>${exercise.id==='decline'?`<label class="alternative-select">Variante<select data-variant><option value="decline" ${record.variant!=='dips'?'selected':''}>Erhöhte Liegestütze</option><option value="dips" ${record.variant==='dips'?'selected':''}>Dips (5–7 Wdh.)</option></select></label>`:''}<div class="session-coaching" data-session-coaching>${sessionAdviceMarkup(exercise,record.variant??'decline')}</div><div class="set-list">${sets.map(setRecord=>setRowMarkup(setRecord,exercise)).join('')}</div><div class="set-actions"><button type="button" class="small-button" data-add-set="work">+ Arbeitssatz</button><button type="button" class="small-button" data-add-set="warmup">+ Aufwärmsatz</button></div><p class="small muted set-summary" data-set-summary aria-live="polite"></p></article>`;
-  }).join('');
-  byId('session-exercises').querySelectorAll('[data-exercise]').forEach(updateExerciseSummary);
-}
-byId('session-exercises').addEventListener('click',event=>{
-  const button=event.target.closest('[data-add-set], [data-remove-set]');if(!button)return;
-  const exerciseElement=button.closest('[data-exercise]');
-  if(button.hasAttribute('data-remove-set')){
-    const row=button.closest('[data-set-row]');
-    const record=collectSetRecord(row);
-    if((record.repetitions!==''||record.weight!==''||record.rir!=='')&&!confirm('Diesen erfassten Satz entfernen?'))return;
-    row.remove();exerciseElement.querySelector('[data-add-set="work"]').focus();
-  }else{
-    const exercise=getDraftExercises().find(item=>item.id===exerciseElement.dataset.exercise);
-    const type=button.dataset.addSet;
-    const list=exerciseElement.querySelector('.set-list');
-    const template=document.createElement('template');template.innerHTML=setRowMarkup(emptySet(type),exercise);
-    const newRow=template.content.firstElementChild;
-    if(type==='warmup')list.insertBefore(newRow,list.querySelector('[data-set-type="work"]'));else list.append(newRow);
-    newRow.querySelector('[data-set]').focus();
-  }
-  updateExerciseSummary(exerciseElement);
-});
-byId('session-exercises').addEventListener('input',event=>{const exerciseElement=event.target.closest('[data-exercise]');if(exerciseElement&&event.target.matches('[data-set]'))updateExerciseSummary(exerciseElement);});
-function saveSession(status) {
-  if(!byId('session-form').reportValidity())return;
-  if(status==='done'&&editingDate>dateKey(new Date())){alert('Ein zukünftiges Training kannst du planen, aber erst am Trainingstag als erledigt speichern.');return;}
-  state.sessions[editingDate]={split:draft.split,phase:draft.phase,status,notes:byId('session-notes').value.slice(0,5000),exercises:collectExerciseRecords(),planSnapshot:planSnapshot(getDraftExercises())};
-  persistState();byId('session-dialog').close();renderAll();
+  byId('session-dialog').dispatchEvent(new CustomEvent('training-session-open',{detail:{key,requestedSplit,requestedPhase}}));
 }
 // Optionaler Monatsvorschlag: keine Einträge überschreiben, keine vergangenen Tage füllen.
 function suggestMonth() {
@@ -255,11 +165,6 @@ for(const containerId of ['calendar','habit-tracker','session-log'])byId(contain
 byId('rotation-cards').addEventListener('click',event=>{const button=event.target.closest('[data-start]');if(!button)return;const today=dateKey(new Date());selectedMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderAll();openSession(today,button.dataset.start);});
 byId('plan-splits').addEventListener('click',event=>{const button=event.target.closest('[data-plan-split]');if(button&&!byId('plan-editor-dialog').open){selectedSplitId=button.dataset.planSplit;renderPlan();}});
 byId('plan-phases').addEventListener('click',event=>{const button=event.target.closest('[data-plan-phase]');if(button&&!byId('plan-editor-dialog').open){selectedPhaseId=button.dataset.planPhase;renderPlan();}});
-byId('session-split').addEventListener('change',()=>{if(state.sessions[editingDate]?.status==='done'&&!confirm('Split ändern? Die bisherigen Leistungswerte dieser Einheit werden beim Speichern ersetzt.')){byId('session-split').value=draft.split;return;}storeDraft();draft.split=byId('session-split').value;draft.phase=nextPhase(draft.split,editingDate,editingDate>dateKey(new Date()));byId('session-phase').value=draft.phase;renderSessionExercises();});
-byId('session-phase').addEventListener('change',()=>{if(state.sessions[editingDate]?.status==='done'&&!confirm('Kraftart ändern? Die bisherigen Leistungswerte dieser Einheit werden beim Speichern ersetzt.')){byId('session-phase').value=draft.phase;return;}storeDraft();draft.phase=byId('session-phase').value;renderSessionExercises();});
-byId('close-dialog').addEventListener('click',()=>byId('session-dialog').close());byId('session-dialog').addEventListener('close',()=>{draft=null;});
-byId('session-form').addEventListener('submit',event=>{event.preventDefault();saveSession('done');});byId('save-planned').addEventListener('click',()=>saveSession('planned'));
-byId('delete-session').addEventListener('click',()=>{if(confirm('Diesen Trainingseintrag löschen?')){delete state.sessions[editingDate];persistState();byId('session-dialog').close();renderAll();}});
 byId('baseline-table').addEventListener('change',event=>{const input=event.target.closest('[data-test]');if(!input||!input.reportValidity())return;const key=monthKey(selectedMonth);state.tests[key]??={};if(input.value==='')delete state.tests[key][input.dataset.test];else state.tests[key][input.dataset.test]=input.value;persistState();byId('test-status').textContent=storageWarning?'Nicht dauerhaft gespeichert.':'Monatstest gespeichert.';});
 byId('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`training-backup-${dateKey(new Date())}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;storageReadFailed=false;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
