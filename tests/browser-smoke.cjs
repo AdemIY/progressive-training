@@ -183,7 +183,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await analytics.locator('#analytics-phase').selectOption('MK');
     await analytics.locator('#analytics-range').selectOption('1');
     assert.equal(await analytics.locator('.analytics-chart circle').count(),1);
-    const chestRow=analytics.locator('.muscle-row').filter({has:analytics.getByText('Brust',{exact:true})});
+    const chestRow=analytics.locator('.muscle-row').filter({has:page.getByText('Brust',{exact:true})});
     assert.equal(await chestRow.locator('.muscle-count').textContent(),'1 / 0');
     await analytics.locator('#analytics-muscle-open').click();
     const muscleDialog=page.locator('#analytics-muscle-editor');
