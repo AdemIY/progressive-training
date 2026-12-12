@@ -20,12 +20,7 @@ function initializeTrainingUI(){
   byId('plan-detail').addEventListener('click',event=>{
     if(event.target.closest('#edit-plan'))byId('plan-editor-dialog').dispatchEvent(new CustomEvent('training-plan-open'));
   });
-  byId('session-exercises').addEventListener('change',event=>{
-    if(!event.target.matches('[data-variant]'))return;
-    const element=event.target.closest('[data-exercise]');
-    const exercise=getDraftExercises().find(item=>item.id===element.dataset.exercise);
-    element.querySelector('[data-session-coaching]').innerHTML=sessionAdviceMarkup(exercise,event.target.value);
-  });
+
 }
 function renderRecommendation(){
   const today=dateKey(new Date()), readiness=state.readiness[today]??'unknown';
@@ -43,10 +38,6 @@ function setPerformanceText(sets,unit){
 function adviceMarkup(history,exercise,phaseId){
   const advice=progressionAdvice(history,exercise,phaseId);
   return `${advice.previous?`<p class="small previous-performance"><strong>${escapeHtml(advice.previous.date)}:</strong> ${escapeHtml(setPerformanceText(advice.previous.sets,exercise.unit))}</p>`:''}<p class="small muted">${escapeHtml(advice.message)}</p>${advice.record?'<p class="small"><strong>Neuer dokumentierter Wiederholungsrekord bei gleicher Last und Satzanzahl.</strong></p>':''}`;
-}
-function sessionAdviceMarkup(exercise,variant){
-  const history=comparableExerciseHistory(completedSessions(editingDate),draft.split,draft.phase,exercise,variant);
-  return adviceMarkup(history,exercise.id==='decline'&&variant==='dips'&&exercise.repetitions==='5–6'?{...exercise,repetitions:'5–7'}:exercise,draft.phase);
 }
 function renderPlanProgression(){
   const history=completedSessions(dateKey(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+1)));
