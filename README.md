@@ -10,7 +10,7 @@ Ein responsives, lokales Trainingssystem ohne Framework, externe Abhängigkeiten
 python -m http.server 8000
 ```
 
-Dann `http://localhost:8000` auf dem Rechner öffnen. Im gleichen WLAN kann das Handy bei entsprechender Firewall-Freigabe die LAN-IP des Rechners mit Port 8000 aufrufen. Alternativ die Dateien auf einem privaten statischen Webspace bereitstellen. Die separate Training.html enthält alle drei Quelldateien inline und ist zum schnellen Ausprobieren gedacht.
+Dann `http://localhost:8000` auf dem Rechner öffnen. Im gleichen WLAN kann das Handy bei entsprechender Firewall-Freigabe die LAN-IP des Rechners mit Port 8000 aufrufen. Alternativ die Dateien auf einem privaten statischen Webspace bereitstellen.
 
 ## Bedienung
 
@@ -23,10 +23,39 @@ Dann `http://localhost:8000` auf dem Rechner öffnen. Im gleichen WLAN kann das 
 
 ## Dateistruktur
 
-- `index.html` – semantische HTML-Struktur und Eingabedialog
-- `styles.css` – responsives Layout und Druckdarstellung
-- `training-plan.js` – zentrale Definition der Splits, Kraftarten, Übungen, Startwerte und Ziele
-- `app.js` – Kalender, Rotation, Protokoll, Validierung, Local Storage, Datenimport/-export
+```text
+progressive-training/
+├── index.html
+├── assets/
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── app.js
+│       ├── storage.js
+│       ├── domain/
+│       │   ├── analytics.js
+│       │   ├── coaching.js
+│       │   ├── exercise-catalog.js
+│       │   └── training-plan.js
+│       └── ui/
+│           ├── analytics-ui.js
+│           ├── dialog-manager.js
+│           ├── exercise-catalog-ui.js
+│           └── ui.js
+├── tests/
+├── .github/workflows/
+├── AGENTS.md
+├── FEATURES.md
+└── README.md
+```
+
+- `assets/js/domain/`: Trainingsvorgaben, fachliche Regeln, Statistik und Übungskatalog.
+- `assets/js/ui/`: Darstellung, Planeditor und Dialogverwaltung.
+- `assets/js/app.js`: Einstiegspunkt, Kalender, Trainingsprotokoll und Anwendungszustand.
+- `assets/js/storage.js`: LocalStorage und Migration.
+- `assets/css/`: Stylesheet für Layout, Themes und Druck.
+- `tests/`: automatisierte Fachlogik- und Browsertests.
+- `index.html` bleibt im Hauptverzeichnis; kein Build-Schritt und keine neue Serverkonfiguration erforderlich.
 
 ## Daten
 
@@ -61,7 +90,7 @@ Gespeicherte Einheiten behalten einen Snapshot ihrer Trainingsvorgaben. Beim Öf
 
 ### Architektur und Migration
 
-`coaching.js` enthält die reinen Regeln und Validierung, `ui.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `training-plan.js` behält die ursprüngliche Definition; `app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
+`assets/js/domain/coaching.js` enthält die reinen Regeln und Validierung, `assets/js/ui/ui.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `assets/js/domain/training-plan.js` behält die ursprüngliche Definition; `assets/js/app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
 
 V3 nutzt weiterhin den Schlüssel `calisthenics-training-v1` und liest V1/V2/V3. Die V3-Datenstruktur ergänzt `planOverrides`, `settings`, `readiness` und `planSnapshot` pro gespeicherter Einheit. Bei Alt-Einträgen ohne Snapshot wird die unveränderte Standardvorgabe rekonstruiert. Selbst geänderte V2-Quelldateien sind daher nicht automatisch rekonstruierbar. V2 kann das neue Datenformat nicht lesen. Vor dem Austausch der Dateien ein V2-JSON-Backup herunterladen. Gleiche Domain, Protokoll und Port behalten; andernfalls die Sicherung importieren. V3-Export enthält auch Planänderungen und Einstellungen.
 
@@ -74,7 +103,7 @@ Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-S
 - MK: höchstes dokumentiertes Zusatz-/Trainingsgewicht pro Einheit bei gleicher Wiederholungszahl, RIR und Planvorgabe. Andere Kraftarten: Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last, vorgegebener Satzanzahl und Planvorgabe. Unterschiedliche Vergleichsgruppen sind getrennt auswählbar. Bei explosiven Hauptübungen keine künstliche Leistungskennzahl.
 - Rekorde: strikt höherer Wert gegenüber allen früheren Einheiten derselben Vergleichsgruppe, nicht nur innerhalb des sichtbaren Zeitraums.
 - Trainingshäufigkeit: Ist/Soll pro Split im gewählten Monat. Muskelgruppen: dokumentierte Arbeitssätze im siebentägigen Fenster bis zum Ende des ausgewählten Monats bzw. heute; Haupt- und Nebenbeanspruchung getrennt. Zuordnungen für eigene Übungen sind unter Verlauf bearbeitbar. Geänderte Zuordnungen gelten rückwirkend. Keine Messung der tatsächlichen Muskelbelastung; Gewicht, Technik, Bandunterstützung und tatsächliche Pausendauer können Vergleiche beeinflussen.
-- `analytics.js` enthält die reine Auswertungslogik, `analytics-ui.js` die Darstellung. Die allgemeine UI liegt in `ui.js`.
+- `assets/js/domain/analytics.js` enthält die reine Auswertungslogik, `assets/js/ui/analytics-ui.js` die Darstellung. Die allgemeine UI liegt in `assets/js/ui/ui.js`.
 - Datenformat 4, alter LocalStorage-Key unverändert. V1–V3 werden weiterhin gelesen; V3 kann V4-Sicherungen nicht lesen. Vor dem Update JSON exportieren.
 - Ressourcen-URLs mit `?v=4.0.0` für Cache Busting. Bei jedem Release die Versionskennung in `index.html` aktualisieren.
 - Tests: `node --test tests/*.cjs` (keine npm-Abhängigkeiten).

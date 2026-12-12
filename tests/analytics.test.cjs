@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const context=vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','analytics.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','assets','js','domain','analytics.js'),'utf8'),context);
 const exercise={id:'pushup',name:'Liegestütze',sets:2,repetitions:'3–5',rest:'3 min',unit:'Wdh.',guidance:'Mit Zusatzgewicht'};
 const work=(weight='5',repetitions='5',rir='2')=>({type:'work',weight,repetitions,rir});
 const session=(date,sets,phase='MK',status='done',plan=exercise,variant='decline')=>[date,{split:'push',phase,status,planSnapshot:[plan],exercises:{[plan.id]:{sets,variant}}}];
