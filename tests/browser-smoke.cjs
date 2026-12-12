@@ -22,7 +22,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
   const browser=await chromium.launch({headless:true});
   try{
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    const errors=[];page.on('pageerror',error=>{errors.push(error.message);console.error('Browser error:',error.message);});
     await page.addInitScript(initial=>{if(localStorage.getItem('progressive-training')===null)localStorage.setItem('progressive-training',JSON.stringify(initial));},initialState);
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.waitForFunction(()=>window.Alpine?.version==='3.17.5');
