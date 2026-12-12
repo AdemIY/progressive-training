@@ -139,7 +139,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await session.waitFor({state:'visible'});
     assert.equal(await session.locator('#session-split').inputValue(),'push');
     const pushup=session.locator('[data-exercise="pushup"]');
-    await pushup.locator('[data-set]').first().fill('5');
+    await pushup.locator('[data-set]').first().fill('5e0');
     await pushup.locator('[data-weight]').first().fill('0');
     await pushup.locator('[data-rir]').first().fill('2');
     assert.match(await pushup.locator('[data-set-summary]').textContent(),/1\/4 Arbeitssätze erfasst · 5 Wdh./);
@@ -204,7 +204,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await chestRow.locator('.muscle-count').textContent(),'1 / 0');
     const monthTest=page.locator('#baseline-table [data-test]').first();
     const testId=await monthTest.getAttribute('data-test');
-    await monthTest.fill('25');
+    await monthTest.fill('2.5e1');
     await monthTest.blur();
     assert.equal((await storage()).tests[sessionDate.slice(0,7)][testId],'25');
     assert.equal(await page.locator('#session-log .log-item').count(),1);
@@ -247,6 +247,40 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.reload();
     await page.locator('#add-catalog-exercise').waitFor();
     assert.equal((await storage()).exerciseCatalog[exercise.id].name,'Test Handgelenkcurls');
+    // A built-in exercise's default assignment follows its stable identity after a rename.
+    await page.locator('#manage-exercise-catalog').click();
+    await dialog.waitFor({state:'visible'});
+    await dialog.locator('#catalog-search').fill('Liegestütze');
+    await dialog.locator('[data-catalog-action="select"][data-id="pushup"]').click();
+    assert.equal(await dialog.locator('[data-catalog-muscle="Brust"]').inputValue(),'primary');
+    await dialog.locator('#catalog-name').fill('Test Liegestütz umbenannt');
+    await dialog.locator('#catalog-save').click();
+    await dialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    await page.locator('#manage-exercise-catalog').click();
+    await dialog.waitFor({state:'visible'});
+    await dialog.locator('#catalog-search').fill('Test Liegestütz umbenannt');
+    await dialog.locator('[data-catalog-action="select"][data-id="pushup"]').click();
+    assert.equal(await dialog.locator('[data-catalog-muscle="Brust"]').inputValue(),'primary');
+    await dialog.locator('[data-catalog-action="close"]').first().click();
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    assert.deepEqual((await storage()).sessions[sessionDate],savedSession);
+    // Keep the simple Vanilla settings and recommendation UI covered too.
+    await page.locator('#theme-setting').selectOption('light');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    assert.equal((await storage()).settings.theme,'light');
+    await page.locator('#training-readiness').selectOption('tired');
+    assert.equal((await storage()).readiness[sessionDate],'tired');
+    await page.reload();
+    await page.locator('#calendar [data-date="'+sessionDate+'"]').waitFor();
+    assert.equal(await page.locator('#theme-setting').inputValue(),'light');
+    assert.equal(await page.locator('#training-readiness').inputValue(),'tired');
+    assert.equal(await page.locator('#baseline-table [data-test="'+testId+'"]').inputValue(),'25');
+    await page.locator('#calendar [data-date="'+sessionDate+'"]').click();
+    await session.waitFor({state:'visible'});
+    assert.equal(await pushup.locator('[data-set-type="work"] [data-set]').first().inputValue(),'5');
+    await session.locator('#close-dialog').click();
+    await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     assert.deepEqual(errors,[]);
     console.log('Browser smoke passed: startup, storage persistence, catalog, rename, plan, statistics and session dialogs.');
   }finally{await browser.close();server.close();}

@@ -20,7 +20,7 @@ function catalogCurrentAssignment(exerciseId, variant) {
     } catch { return false; }
   });
   if (legacy.length && legacy.every(([, assignment]) => JSON.stringify(assignment) === JSON.stringify(legacy[0][1]))) return legacy[0][1];
-  const original = TRAINING_PLAN.splits.flatMap(split => split.exercises).find(exercise => exercise.id === entry.id && exercise.name === entry.name);
+  const original = TRAINING_PLAN.splits.flatMap(split => split.exercises).find(exercise => exercise.id === entry.id && (exercise.name === entry.name || entry.renamed));
   const preset = original ? DEFAULT_MUSCLE_ASSIGNMENTS[entry.id === 'decline' && variant === 'dips' ? 'dips' : entry.id] : null;
   return preset ? {primary: preset[0], secondary: preset[1]} : {primary: [], secondary: []};
 }

@@ -14,11 +14,24 @@ function emptyState() {return {version:5,sessions:{},tests:{},planOverrides:{},s
 // Alte Sicherungen (v1: Wiederholungen als Strings und gemeinsame Last) bleiben importierbar.
 function numericText(value,max,decimals=false) {
   const pattern=decimals?/^\d{1,5}(\.\d{1,2})?$/:/^\d{1,5}$/;
-  return typeof value==='string' && pattern.test(value) && Number(value)<=max ? value : '';
+  if (typeof value !== 'string' || value === '') return '';
+  // HTML number inputs also permit scientific notation and leading decimal points.
+  // Preserve already valid stored strings; canonicalize other valid numeric input.
+  if (pattern.test(value) && Number(value) <= max) return value;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) return '';
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0 || number > max) return '';
+  if (decimals ? Math.round(number * 100) / 100 !== number : !Number.isInteger(number)) return '';
+  const canonical = String(number);
+  return pattern.test(canonical) ? canonical : '';
 }
 function normalizeSet(savedSet,legacyWeight='') {
   const setRecord=typeof savedSet==='string'?{repetitions:savedSet,weight:legacyWeight}:savedSet??{};
   return {type:setRecord.type==='warmup'?'warmup':'work',repetitions:numericText(setRecord.repetitions,99999),weight:numericText(setRecord.weight,9999,true),rir:numericText(setRecord.rir,10)};
+}
+function monthlyTestText(value) {
+  const numeric = numericText(value, 9999);
+  return numeric === '' ? '' : /^\d{1,4}$/.test(numeric) ? numeric : String(Number(numeric));
 }
 function emptySet(type='work') {return {type,repetitions:'',weight:'',rir:''};}
 function sanitizeState(candidate) {
@@ -48,7 +61,10 @@ function sanitizeState(candidate) {
   for (const [key,values] of Object.entries(candidate.tests)) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(key) || !values || typeof values !== 'object') continue;
     sanitized.tests[key] = {};
-    for (const [id] of TRAINING_PLAN.baseline) if (typeof values[id] === 'string' && /^\d{1,4}$/.test(values[id])) sanitized.tests[key][id] = values[id];
+    for (const [id] of TRAINING_PLAN.baseline) {
+      const value = monthlyTestText(values[id]);
+      if (value !== '') sanitized.tests[key][id] = value;
+    }
   }
   sanitized.exerciseCatalog=migrateExerciseCatalog({...sanitized,exerciseCatalog:candidate.version===5?candidate.exerciseCatalog:undefined});
   return sanitized;
