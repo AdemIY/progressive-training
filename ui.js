@@ -18,7 +18,9 @@ function initializeTrainingUI(){
     openSession(dateKey(new Date()),button.dataset.recommendedSplit);
   });
   byId('plan-detail').addEventListener('click',handlePlanEditorClick);
-  byId('plan-detail').addEventListener('submit',savePlanEditor);
+  byId('plan-editor-dialog').addEventListener('click',handlePlanEditorClick);
+  byId('plan-editor-dialog').addEventListener('submit',savePlanEditor);
+  byId('plan-editor-dialog').addEventListener('close',()=>{if(!byId('plan-editor-dialog').open)planEditorRows=null;});
   byId('session-exercises').addEventListener('change',event=>{
     if(!event.target.matches('[data-variant]'))return;
     const element=event.target.closest('[data-exercise]');
@@ -38,7 +40,7 @@ function renderRecommendation(){
 }
 function renderEditor(){
   const split=getSplit(selectedSplitId),phase=getPhase(selectedPhaseId);
-  byId('plan-detail').innerHTML=`<article class="plan-card"><p class="eyebrow">TRAININGSPLAN BEARBEITEN</p><h3>${split.name} · ${phase.name}</h3><p class="small muted">Änderungen gelten für neue Einheiten. Gespeicherte Einheiten behalten ihre damaligen Vorgaben.</p><form id="plan-editor-form"><div id="editor-rows">${planEditorRows.map((exercise,index)=>`<fieldset class="editor-row" data-editor-id="${exercise.id}"><legend>Übung ${index+1}</legend><label>Übungsname<input data-field="name" required maxlength="150" value="${escapeHtml(exercise.name)}"></label><div class="editor-fields"><label>Sätze<input data-field="sets" type="number" min="1" max="30" step="1" required value="${exercise.sets}"></label><label>Wdh. / Bereich<input data-field="repetitions" required maxlength="11" placeholder="10–12" value="${escapeHtml(exercise.repetitions)}"></label><label>Einheit<select data-field="unit">${['Wdh.','m','s'].map(unit=>`<option ${unit===exercise.unit?'selected':''}>${unit}</option>`).join('')}</select></label><label>Pause<input data-field="rest" required maxlength="60" value="${escapeHtml(exercise.rest)}"></label></div><label>Ausführung / Hinweis<input data-field="guidance" maxlength="300" value="${escapeHtml(exercise.guidance)}"></label><div class="button-row editor-row-actions"><button type="button" class="small-button" data-editor-action="up" ${index===0?'disabled':''} aria-label="Übung ${index+1} nach oben">↑ Nach oben</button><button type="button" class="small-button" data-editor-action="down" ${index===planEditorRows.length-1?'disabled':''} aria-label="Übung ${index+1} nach unten">↓ Nach unten</button><button type="button" class="text-button" data-editor-action="remove">Entfernen</button></div></fieldset>`).join('')}</div><button type="button" class="secondary-button" data-editor-action="add">+ Übung hinzufügen</button><label class="editor-scope">Änderungen übernehmen für<select id="editor-scope"><option value="current">Nur ${phase.name}</option><option value="all">Alle Kraftarten von ${split.name}</option></select></label><p class="small muted">Bei „alle Kraftarten“ werden nur geänderte Felder übertragen. Kraftartspezifische Vorgaben und Übungen bleiben ansonsten erhalten.</p><p id="editor-error" class="warning small" role="alert"></p><div class="button-row plan-actions"><button class="primary-button" type="submit">Speichern</button><button type="button" class="secondary-button" data-editor-action="cancel">Abbrechen</button><button type="button" class="text-button" data-editor-action="reset">Standard wiederherstellen</button></div></form></article>`;
+  byId('plan-editor-dialog').innerHTML=`<form id="plan-editor-form"><div class="dialog-header"><div><p class="eyebrow">TRAININGSPLAN BEARBEITEN</p><h2 id="plan-editor-title">${split.name} · ${phase.name}</h2></div><button type="button" class="icon-button" data-editor-action="cancel" aria-label="Schließen">×</button></div><div class="dialog-body"><p class="small muted">Änderungen gelten für neue Einheiten. Gespeicherte Einheiten behalten ihre damaligen Vorgaben.</p><div id="editor-rows">${planEditorRows.map((exercise,index)=>`<fieldset class="editor-row" data-editor-id="${exercise.id}"><legend>Übung ${index+1}</legend><label>Übungsname<input data-field="name" required maxlength="150" value="${escapeHtml(exercise.name)}"></label><div class="editor-fields"><label>Sätze<input data-field="sets" type="number" min="1" max="30" step="1" required value="${exercise.sets}"></label><label>Wdh. / Bereich<input data-field="repetitions" required maxlength="11" placeholder="10–12" value="${escapeHtml(exercise.repetitions)}"></label><label>Einheit<select data-field="unit">${['Wdh.','m','s'].map(unit=>`<option ${unit===exercise.unit?'selected':''}>${unit}</option>`).join('')}</select></label><label>Pause<input data-field="rest" required maxlength="60" value="${escapeHtml(exercise.rest)}"></label></div><label>Ausführung / Hinweis<input data-field="guidance" maxlength="300" value="${escapeHtml(exercise.guidance)}"></label><div class="button-row editor-row-actions"><button type="button" class="small-button" data-editor-action="up" ${index===0?'disabled':''} aria-label="Übung ${index+1} nach oben">↑ Nach oben</button><button type="button" class="small-button" data-editor-action="down" ${index===planEditorRows.length-1?'disabled':''} aria-label="Übung ${index+1} nach unten">↓ Nach unten</button><button type="button" class="text-button" data-editor-action="remove">Entfernen</button></div></fieldset>`).join('')}</div><button type="button" class="secondary-button" data-editor-action="add">+ Übung hinzufügen</button><label class="editor-scope">Änderungen übernehmen für<select id="editor-scope"><option value="current">Nur ${phase.name}</option><option value="all">Alle Kraftarten von ${split.name}</option></select></label><p class="small muted">Bei „alle Kraftarten“ werden nur geänderte Felder übertragen. Kraftartspezifische Vorgaben und Übungen bleiben ansonsten erhalten.</p><p id="editor-error" class="warning small" role="alert"></p></div><div class="dialog-footer"><button type="button" class="text-button" data-editor-action="reset">Standard wiederherstellen</button><div class="button-row"><button type="button" class="secondary-button" data-editor-action="cancel">Abbrechen</button><button class="primary-button" type="submit">Speichern</button></div></div></form>`;
   byId('editor-scope').value=planEditorScope;
 }
 let planEditorScope='current';
@@ -50,10 +52,10 @@ function collectEditorRows(){
   });
 }
 function handlePlanEditorClick(event){
-  if(event.target.closest('#edit-plan')){planEditorRows=planSnapshot(getExercises(selectedSplitId,selectedPhaseId));planEditorScope='current';renderEditor();return;}
+  if(event.target.closest('#edit-plan')){planEditorRows=planSnapshot(getExercises(selectedSplitId,selectedPhaseId));planEditorScope='current';renderEditor();openManagedDialog(byId('plan-editor-dialog'));return;}
   const button=event.target.closest('[data-editor-action]');if(!button)return;
   const action=button.dataset.editorAction;
-  if(action==='cancel'){planEditorRows=null;renderPlan();return;}
+  if(action==='cancel'){byId('plan-editor-dialog').close();planEditorRows=null;return;}
   planEditorRows=collectEditorRows();
   if(action==='reset'){
     if(!confirm('Standard für den ausgewählten Geltungsbereich wiederherstellen? Gespeicherte Einheiten bleiben erhalten.'))return;
@@ -85,7 +87,7 @@ function savePlanEditor(event){
     Object.assign(state.planOverrides,updates);finishPlanEdit();
   }catch(error){byId('editor-error').textContent=error.message;}
 }
-function finishPlanEdit(){planEditorRows=null;persistState();renderPlan();renderPrintPlan();renderAll();}
+function finishPlanEdit(){if(byId('plan-editor-dialog').open)byId('plan-editor-dialog').close();planEditorRows=null;persistState();renderPlan();renderPrintPlan();renderAll();}
 function setPerformanceText(sets,unit){
   return sets.map(set=>`${set.repetitions} ${unit}${set.weight!==''?' · '+Number(set.weight).toLocaleString('de-DE')+' kg':''}${set.rir!==''?' · RIR '+set.rir:''}`).join(' / ');
 }

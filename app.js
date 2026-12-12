@@ -1,5 +1,4 @@
 'use strict';
-const STORAGE_KEY = 'calisthenics-training-v1';
 const MONTH_FORMATTER = new Intl.DateTimeFormat('de-DE', {month:'long',year:'numeric'});
 const DATE_FORMATTER = new Intl.DateTimeFormat('de-DE', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const byId = id => document.getElementById(id);
@@ -54,7 +53,11 @@ function sanitizeState(candidate) {
   return sanitized;
 }
 let storageWarning = '';
-function loadState() {try {const saved = localStorage.getItem(STORAGE_KEY); return saved ? sanitizeState(JSON.parse(saved)) : emptyState();} catch (error) {storageWarning='Lokale Daten konnten nicht gelesen werden. Bitte prüfe die Browsereinstellungen oder importiere eine Sicherung.';return emptyState();}}
+let storageReadFailed=false;
+function loadState(){
+  try{const result=readTrainingStorage(localStorage,sanitizeState,emptyState);storageWarning=result.warning;return result.state;}
+  catch(error){storageReadFailed=true;storageWarning='Lokale Daten konnten nicht gelesen werden. Keine Daten werden überschrieben. Bitte eine Sicherung importieren.';return emptyState();}
+}
 let state = loadState();
 let selectedMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedSplitId = 'push';
@@ -64,7 +67,7 @@ let draft = null;
 let draftVariants = {};
 let draftSnapshots = {};
 let planEditorRows = null;
-function persistState() {try {localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageWarning='';byId('storage-status').textContent='Lokal gespeichert.';byId('storage-status').classList.remove('warning');} catch(error){storageWarning='Speichern nicht möglich. Exportiere deine Daten vor dem Schließen.';byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}}
+function persistState() {try {if(storageReadFailed)throw Error('Import erforderlich');localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageWarning='';byId('storage-status').textContent='Lokal gespeichert.';byId('storage-status').classList.remove('warning');} catch(error){storageWarning='Speichern nicht möglich. Exportiere deine Daten vor dem Schließen.';byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}}
 function completedSessions(beforeDate=null) {return Object.entries(state.sessions).filter(([key,session])=>session.status==='done' && (!beforeDate || key<beforeDate)).sort(([first],[second])=>first.localeCompare(second));}
 function nextPhase(splitId,beforeDate=null,includePlanned=false) {
   const sessions = includePlanned ? Object.entries(state.sessions).filter(([key])=>!beforeDate || key<beforeDate).sort(([first],[second])=>first.localeCompare(second)) : completedSessions(beforeDate);
@@ -145,7 +148,7 @@ function openSession(key,requestedSplit,requestedPhase) {
   byId('session-phase').innerHTML=TRAINING_PLAN.phases.map(phase=>`<option value="${phase.id}">${phase.name} (${phase.id})</option>`).join('');
   byId('session-split').value=splitId;byId('session-phase').value=phaseId;byId('session-notes').value=existing?.notes??'';
   byId('delete-session').hidden=!existing;byId('save-planned').hidden=existing?.status==='done';
-  renderSessionExercises();byId('session-dialog').showModal();document.body.classList.add('dialog-open');
+  renderSessionExercises();openManagedDialog(byId('session-dialog'));
 }
 function collectSetRecord(setRow) {
   return {type:setRow.dataset.setType,repetitions:setRow.querySelector('[data-set]').value,weight:setRow.querySelector('[data-weight]').value,rir:setRow.querySelector('[data-rir]')?.value??''};
@@ -254,11 +257,11 @@ byId('plan-splits').addEventListener('click',event=>{const button=event.target.c
 byId('plan-phases').addEventListener('click',event=>{const button=event.target.closest('[data-plan-phase]');if(button&&(!planEditorRows||confirm('Nicht gespeicherte Planänderungen verwerfen?'))){planEditorRows=null;selectedPhaseId=button.dataset.planPhase;renderPlan();}});
 byId('session-split').addEventListener('change',()=>{if(state.sessions[editingDate]?.status==='done'&&!confirm('Split ändern? Die bisherigen Leistungswerte dieser Einheit werden beim Speichern ersetzt.')){byId('session-split').value=draft.split;return;}storeDraft();draft.split=byId('session-split').value;draft.phase=nextPhase(draft.split,editingDate,editingDate>dateKey(new Date()));byId('session-phase').value=draft.phase;renderSessionExercises();});
 byId('session-phase').addEventListener('change',()=>{if(state.sessions[editingDate]?.status==='done'&&!confirm('Kraftart ändern? Die bisherigen Leistungswerte dieser Einheit werden beim Speichern ersetzt.')){byId('session-phase').value=draft.phase;return;}storeDraft();draft.phase=byId('session-phase').value;renderSessionExercises();});
-byId('close-dialog').addEventListener('click',()=>byId('session-dialog').close());byId('session-dialog').addEventListener('close',()=>{document.body.classList.remove('dialog-open');draft=null;});
+byId('close-dialog').addEventListener('click',()=>byId('session-dialog').close());byId('session-dialog').addEventListener('close',()=>{draft=null;});
 byId('session-form').addEventListener('submit',event=>{event.preventDefault();saveSession('done');});byId('save-planned').addEventListener('click',()=>saveSession('planned'));
 byId('delete-session').addEventListener('click',()=>{if(confirm('Diesen Trainingseintrag löschen?')){delete state.sessions[editingDate];persistState();byId('session-dialog').close();renderAll();}});
 byId('baseline-table').addEventListener('change',event=>{const input=event.target.closest('[data-test]');if(!input||!input.reportValidity())return;const key=monthKey(selectedMonth);state.tests[key]??={};if(input.value==='')delete state.tests[key][input.dataset.test];else state.tests[key][input.dataset.test]=input.value;persistState();byId('test-status').textContent=storageWarning?'Nicht dauerhaft gespeichert.':'Monatstest gespeichert.';});
 byId('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`training-backup-${dateKey(new Date())}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;planEditorRows=null;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
+byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;storageReadFailed=false;planEditorRows=null;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
 byId('print-plan').addEventListener('click',()=>window.print());
 initializeTrainingUI();initializeAnalytics();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}

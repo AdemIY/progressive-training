@@ -325,3 +325,12 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 #analytics-muscle-fields{margin:12px 0}.muscle-editor-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin:4px 0}.muscle-editor-row select{font-size:.8rem;margin:0}
 @media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-filters{grid-template-columns:1fr 1fr}.analytics-filters label:first-child{grid-column:1/-1}.analytics-card select{font-size:16px}.analytics-stats{gap:8px}.analytics-chart text{font-size:15px}.muscle-editor-row select{font-size:16px}}
 @media print{.analytics-section{display:none!important}}
+
+/* V5: only the dialog content scrolls, not the page underneath. */
+html.modal-scroll-lock{overflow:hidden;overscroll-behavior:none}
+dialog{overflow:hidden;overscroll-behavior:contain;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.56)}
+dialog form{min-height:0;overflow:hidden}
+.dialog-header,.dialog-footer{flex:0 0 auto;background:var(--surface)}
+.dialog-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+@media(max-width:700px){dialog{max-height:calc(100dvh - 16px);width:calc(100% - 16px)}dialog form{max-height:calc(100dvh - 18px)}}
