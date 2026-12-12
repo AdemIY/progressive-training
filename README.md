@@ -38,14 +38,15 @@ progressive-training/
 │       │   ├── exercise-catalog.js
 │       │   └── training-plan.js
 │       ├── ui/
-│       │   ├── analytics-ui.js
+│       │   ├── analytics-chart.js
 │       │   ├── dialog-manager.js
 │       │   └── ui.js
 │       ├── components/
 │       │   ├── exercise-catalog.js
 │       │   ├── plan-editor.js
 │       │   ├── training-session.js
-│       │   └── training-calendar.js
+│       │   ├── training-calendar.js
+│       │   └── training-analytics.js
 │       └── vendor/
 │           ├── alpine.min.js
 │           ├── alpine-license.md
@@ -59,7 +60,7 @@ progressive-training/
 
 - `assets/js/domain/`: Trainingsvorgaben, fachliche Regeln, Statistik und Übungskatalog.
 - `assets/js/ui/`: bisherige Vanilla-Ansichten und gemeinsame Dialogverwaltung.
-- `assets/js/components/`: reaktive Alpine-Komponenten für Planeditor, Übungskatalog, Trainingseinheiten und Monatsübersicht.
+- `assets/js/components/`: reaktive Alpine-Komponenten für Planeditor, Übungskatalog, Trainingseinheiten, Monatsübersicht und Statistiken.
 - `assets/js/vendor/`: fest eingebundene, offizielle Alpine-CSP-Distribution inklusive MIT-Lizenz und SHA-256-Prüfsumme.
 - `assets/js/app.js`: Einstiegspunkt, Monatsauswahl, Trainingsprotokoll und Anwendungszustand.
 - `assets/js/storage.js`: LocalStorage-Zugriff.
@@ -113,7 +114,7 @@ Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-S
 - MK: höchstes dokumentiertes Zusatz-/Trainingsgewicht pro Einheit bei gleicher Wiederholungszahl, RIR und Planvorgabe. Andere Kraftarten: Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last, vorgegebener Satzanzahl und Planvorgabe. Unterschiedliche Vergleichsgruppen sind getrennt auswählbar. Bei explosiven Hauptübungen keine künstliche Leistungskennzahl.
 - Rekorde: strikt höherer Wert gegenüber allen früheren Einheiten derselben Vergleichsgruppe, nicht nur innerhalb des sichtbaren Zeitraums.
 - Trainingshäufigkeit: Ist/Soll pro Split im gewählten Monat. Muskelgruppen: dokumentierte Arbeitssätze im siebentägigen Fenster bis zum Ende des ausgewählten Monats bzw. heute; Haupt- und Nebenbeanspruchung getrennt. Zuordnungen für eigene Übungen sind unter Verlauf bearbeitbar. Geänderte Zuordnungen gelten rückwirkend. Keine Messung der tatsächlichen Muskelbelastung; Gewicht, Technik, Bandunterstützung und tatsächliche Pausendauer können Vergleiche beeinflussen.
-- `assets/js/domain/analytics.js` enthält die reine Auswertungslogik, `assets/js/ui/analytics-ui.js` die Darstellung. Die allgemeine UI liegt in `assets/js/ui/ui.js`.
+- `assets/js/domain/analytics.js` enthält die reine Auswertungslogik, `assets/js/components/training-analytics.js` die reaktive Darstellung und `assets/js/ui/analytics-chart.js` die Diagrammgeometrie und sichere SVG-Ausgabe über eine Alpine-Direktive (kein x-html). Die allgemeine UI liegt in `assets/js/ui/ui.js`.
 - Datenformat 4 ergänzte die Auswertungen. Ältere JSON-Sicherungen werden weiterhin unterstützt. Vor Updates JSON exportieren.
 - Ressourcen-URLs mit `?v=4.0.0` für Cache Busting. Bei jedem Release die Versionskennung in `index.html` aktualisieren.
 - Tests: `node --test tests/*.cjs` (keine npm-Abhängigkeiten).
@@ -124,4 +125,4 @@ Dateinamen bleiben versionsunabhängig. Commit-Nachrichten folgen Conventional C
 
 ## Alpine.js
 
-Der Planeditor, Übungskatalog, Trainingsdialog und Kalender mit Monatsübersicht, Monatstracker und Rotationskarten nutzen deklarative Templates in `index.html` und `Alpine.data()`-Komponenten. Die bestehende Fachlogik, LocalStorage-Struktur und native Dialogsteuerung bleiben unverändert. Alpine CSP 3.17.5 liegt lokal im Repository, benötigt kein `unsafe-eval`, kein CDN und keinen Build auf dem Server. Die Distribution stammt aus `@alpinejs/csp@3.17.5` (`dist/cdn.min.js`). Bei Updates die offizielle npm-Distribution und Lizenz übernehmen, Prüfsumme (`sha256sum assets/js/vendor/alpine.min.js > assets/js/vendor/alpine.sha256`) und Ressourcenkennung erneuern und den Browsertest ausführen. Andere Bereiche bleiben zunächst Vanilla JavaScript. Keine Tailwind-Migration.
+Der Planeditor, Übungskatalog, Trainingsdialog und Kalender mit Monatsübersicht, Monatstracker und Rotationskarten sowie Statistikansichten mit Filtern und Muskelgruppenverwaltung nutzen deklarative Templates in `index.html` und `Alpine.data()`-Komponenten. Die bestehende Fachlogik, LocalStorage-Struktur und native Dialogsteuerung bleiben unverändert. Alpine CSP 3.17.5 liegt lokal im Repository, benötigt kein `unsafe-eval`, kein CDN und keinen Build auf dem Server. Die Distribution stammt aus `@alpinejs/csp@3.17.5` (`dist/cdn.min.js`). Bei Updates die offizielle npm-Distribution und Lizenz übernehmen, Prüfsumme (`sha256sum assets/js/vendor/alpine.min.js > assets/js/vendor/alpine.sha256`) und Ressourcenkennung erneuern und den Browsertest ausführen. Andere Bereiche bleiben zunächst Vanilla JavaScript. Keine Tailwind-Migration.
