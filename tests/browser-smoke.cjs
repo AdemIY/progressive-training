@@ -15,19 +15,18 @@ const server=http.createServer(async(request,response)=>{
     response.end(await fs.readFile(filename));
   }catch(error){response.writeHead(404);response.end('Not found');}
 });
-const oldState={version:4,sessions:{},tests:{},planOverrides:{},settings:{theme:'dark',muscleAssignments:{}},readiness:{}};
+const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{theme:'dark',muscleAssignments:{}},readiness:{}};
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({headless:true});
   try{
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
-    await page.addInitScript(old=>{if(!localStorage.getItem('progressive-training')&&!localStorage.getItem('calisthenics-training-v1'))localStorage.setItem('calisthenics-training-v1',JSON.stringify(old));},oldState);
+    await page.addInitScript(initial=>{if(localStorage.getItem('progressive-training')===null)localStorage.setItem('progressive-training',JSON.stringify(initial));},initialState);
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.locator('#add-catalog-exercise').waitFor();
     const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('progressive-training')));
     assert.equal((await storage()).version,5);
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('calisthenics-training-v1')).version),4);
     await page.locator('[data-plan-split="pull"]').click();
     await page.locator('[data-plan-phase="KA"]').click();
     await page.locator('#add-catalog-exercise').scrollIntoViewIfNeeded();
@@ -80,6 +79,6 @@ const oldState={version:4,sessions:{},tests:{},planOverrides:{},settings:{theme:
     await page.locator('#add-catalog-exercise').waitFor();
     assert.equal((await storage()).exerciseCatalog[exercise.id].name,'Test Handgelenkcurls');
     assert.deepEqual(errors,[]);
-    console.log('Browser smoke passed: startup, storage migration, catalog, rename, plan, statistics and session dialogs.');
+    console.log('Browser smoke passed: startup, storage persistence, catalog, rename, plan, statistics and session dialogs.');
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

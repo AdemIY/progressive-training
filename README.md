@@ -52,14 +52,14 @@ progressive-training/
 - `assets/js/domain/`: Trainingsvorgaben, fachliche Regeln, Statistik und Übungskatalog.
 - `assets/js/ui/`: Darstellung, Planeditor und Dialogverwaltung.
 - `assets/js/app.js`: Einstiegspunkt, Kalender, Trainingsprotokoll und Anwendungszustand.
-- `assets/js/storage.js`: LocalStorage und Migration.
+- `assets/js/storage.js`: LocalStorage-Zugriff.
 - `assets/css/`: Stylesheet für Layout, Themes und Druck.
 - `tests/`: automatisierte Fachlogik- und Browsertests.
 - `index.html` bleibt im Hauptverzeichnis; kein Build-Schritt und keine neue Serverkonfiguration erforderlich.
 
 ## Daten
 
-Die Daten bleiben im Local Storage des verwendeten Browsers und der jeweiligen Origin. Es gibt keine automatische Synchronisierung, Anmeldung oder Cloud-Sicherung. Das Verhalten bei lokal geöffneten `file:`-URLs kann je nach Browser abweichen. JSON-Export regelmäßig als Backup verwenden; Import ersetzt den bisherigen Datenbestand nach Bestätigung. Nicht dieselbe Datei gleichzeitig in mehreren Tabs bearbeiten.
+Die Daten bleiben unter dem einzigen LocalStorage-Schlüssel `progressive-training` im verwendeten Browser und der jeweiligen Origin. Eine automatische Übernahme aus früheren Speicherschlüsseln findet nicht mehr statt. Es gibt keine automatische Synchronisierung, Anmeldung oder Cloud-Sicherung. Das Verhalten bei lokal geöffneten `file:`-URLs kann je nach Browser abweichen. JSON-Export regelmäßig als Backup verwenden; Import ersetzt den bisherigen Datenbestand nach Bestätigung. Nicht dieselbe Datei gleichzeitig in mehreren Tabs bearbeiten.
 
 Die Trainingswerte entsprechen den besprochenen Startvorgaben. Lasten und Wiederholungen bei Bedarf schmerzfrei anpassen. Nackentraining ist als Trapeztraining interpretiert; keine direkten Halsübungen. Die Monatsziele sind Richtwerte.
 
@@ -92,7 +92,7 @@ Gespeicherte Einheiten behalten einen Snapshot ihrer Trainingsvorgaben. Beim Öf
 
 `assets/js/domain/coaching.js` enthält die reinen Regeln und Validierung, `assets/js/ui/ui.js` den Planeditor sowie die Ansichten für Theme, Empfehlung und Progression. `assets/js/domain/training-plan.js` behält die ursprüngliche Definition; `assets/js/app.js` verwaltet weiterhin Kalender, Trainingsdialog und Speicherung. `tests/coaching.test.cjs` prüft die Regeln mit Node ohne zusätzliche Pakete (`node --test tests/coaching.test.cjs`).
 
-V3 nutzt weiterhin den Schlüssel `calisthenics-training-v1` und liest V1/V2/V3. Die V3-Datenstruktur ergänzt `planOverrides`, `settings`, `readiness` und `planSnapshot` pro gespeicherter Einheit. Bei Alt-Einträgen ohne Snapshot wird die unveränderte Standardvorgabe rekonstruiert. Selbst geänderte V2-Quelldateien sind daher nicht automatisch rekonstruierbar. V2 kann das neue Datenformat nicht lesen. Vor dem Austausch der Dateien ein V2-JSON-Backup herunterladen. Gleiche Domain, Protokoll und Port behalten; andernfalls die Sicherung importieren. V3-Export enthält auch Planänderungen und Einstellungen.
+Die Anwendung nutzt ausschließlich den Schlüssel `progressive-training`. Ältere JSON-Sicherungen bleiben importierbar. Die V3-Datenstruktur ergänzt `planOverrides`, `settings`, `readiness` und `planSnapshot` pro gespeicherter Einheit. Bei Alt-Einträgen ohne Snapshot wird die unveränderte Standardvorgabe rekonstruiert. Selbst geänderte V2-Quelldateien sind daher nicht automatisch rekonstruierbar. V2 kann das neue Datenformat nicht lesen. Vor dem Austausch der Dateien ein V2-JSON-Backup herunterladen. Gleiche Domain, Protokoll und Port behalten; andernfalls die Sicherung importieren. V3-Export enthält auch Planänderungen und Einstellungen.
 
 Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-Schnittstelle, da Datei- und Netzwerkaufrufe der Testumgebung blockiert waren. Echte Browser-LocalStorage-Persistenz, iOS/Safari und Android/Chrome auf physischen Geräten wurden nicht getestet.
 
@@ -104,7 +104,7 @@ Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-S
 - Rekorde: strikt höherer Wert gegenüber allen früheren Einheiten derselben Vergleichsgruppe, nicht nur innerhalb des sichtbaren Zeitraums.
 - Trainingshäufigkeit: Ist/Soll pro Split im gewählten Monat. Muskelgruppen: dokumentierte Arbeitssätze im siebentägigen Fenster bis zum Ende des ausgewählten Monats bzw. heute; Haupt- und Nebenbeanspruchung getrennt. Zuordnungen für eigene Übungen sind unter Verlauf bearbeitbar. Geänderte Zuordnungen gelten rückwirkend. Keine Messung der tatsächlichen Muskelbelastung; Gewicht, Technik, Bandunterstützung und tatsächliche Pausendauer können Vergleiche beeinflussen.
 - `assets/js/domain/analytics.js` enthält die reine Auswertungslogik, `assets/js/ui/analytics-ui.js` die Darstellung. Die allgemeine UI liegt in `assets/js/ui/ui.js`.
-- Datenformat 4, alter LocalStorage-Key unverändert. V1–V3 werden weiterhin gelesen; V3 kann V4-Sicherungen nicht lesen. Vor dem Update JSON exportieren.
+- Datenformat 4 ergänzte die Auswertungen. Ältere JSON-Sicherungen werden weiterhin unterstützt. Vor Updates JSON exportieren.
 - Ressourcen-URLs mit `?v=4.0.0` für Cache Busting. Bei jedem Release die Versionskennung in `index.html` aktualisieren.
 - Tests: `node --test tests/*.cjs` (keine npm-Abhängigkeiten).
 
