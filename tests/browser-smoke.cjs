@@ -12,6 +12,7 @@ const server=http.createServer(async(request,response)=>{
     const filename=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!filename.startsWith(root+path.sep))throw Error('Invalid path');
     response.setHeader('Content-Type',mediaTypes[path.extname(filename)]??'application/octet-stream');
+    if(path.extname(filename)==='.html')response.setHeader('Content-Security-Policy',"script-src 'self'; object-src 'none'; base-uri 'none'");
     response.end(await fs.readFile(filename));
   }catch(error){response.writeHead(404);response.end('Not found');}
 });
@@ -24,6 +25,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(initial=>{if(localStorage.getItem('progressive-training')===null)localStorage.setItem('progressive-training',JSON.stringify(initial));},initialState);
     await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.waitForFunction(()=>window.Alpine?.version==='3.17.5');
     await page.locator('#add-catalog-exercise').waitFor();
     const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('progressive-training')));
     assert.equal((await storage()).version,5);
@@ -33,6 +35,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const scrollPosition=await page.evaluate(()=>window.scrollY);
     await page.locator('#add-catalog-exercise').click();
     const dialog=page.locator('#exercise-catalog-dialog');
+    await dialog.waitFor({state:'visible'});
     assert.equal(await dialog.evaluate(element=>element.open),true);
     assert.equal(await page.evaluate(()=>document.body.style.position),'fixed');
     await dialog.locator('[data-catalog-action="new"]').click();
@@ -64,6 +67,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.locator('#plan-detail').getByText('Test Handgelenkcurls',{exact:true}).waitFor();
     await page.locator('#edit-plan').click();
     const editor=page.locator('#plan-editor-dialog');
+    await editor.waitFor({state:'visible'});
     assert.equal(await editor.evaluate(element=>element.open),true);
     const editedExercise=editor.locator('[data-editor-id="'+exercise.id+'"]');
     assert.equal(await editedExercise.locator('legend').textContent(),'Test Handgelenkcurls');

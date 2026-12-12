@@ -32,3 +32,7 @@ Use focused commits, preserve existing Git history, and avoid force-pushing main
 ## Project layout
 
 Keep `index.html` in the repository root. Put styles in `assets/css/`, business logic in `assets/js/domain/`, DOM and dialog code in `assets/js/ui/`, and application entry point and persistence in `assets/js/`. Keep tests in `tests/`. Preserve relative asset paths and script loading order; update all test and documentation references when moving files. Do not introduce a build step merely to reorganize files.
+
+## Alpine UI
+
+New or migrated interactive dialogs use the pinned, locally vendored Alpine CSP distribution in `assets/js/vendor/`. Place component state and methods in `assets/js/components/` and use declarative markup in `index.html`. Keep business logic in `domain/` and persist only plain data through the existing storage layer. Do not mix imperative rendering with Alpine within the same component, do not introduce inline script or `unsafe-eval`, and do not load dependencies from a CDN. Keep the existing native dialog manager and server-free build/deployment. Vendor updates require the official pinned package, license, checksum and browser tests.

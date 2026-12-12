@@ -1,6 +1,6 @@
 # Training — Calisthenics
 
-Ein responsives, lokales Trainingssystem ohne Framework, externe Abhängigkeiten oder Backend.
+Ein responsives, lokales Trainingssystem mit Vanilla JavaScript für Fachlogik und Alpine.js (CSP-Build) für interaktive Komponenten. Ohne Backend, externe Laufzeitverbindungen oder serverseitigen Build.
 
 ## Start
 
@@ -37,11 +37,17 @@ progressive-training/
 │       │   ├── coaching.js
 │       │   ├── exercise-catalog.js
 │       │   └── training-plan.js
-│       └── ui/
-│           ├── analytics-ui.js
-│           ├── dialog-manager.js
-│           ├── exercise-catalog-ui.js
-│           └── ui.js
+│       ├── ui/
+│       │   ├── analytics-ui.js
+│       │   ├── dialog-manager.js
+│       │   └── ui.js
+│       ├── components/
+│       │   ├── exercise-catalog.js
+│       │   └── plan-editor.js
+│       └── vendor/
+│           ├── alpine.min.js
+│           ├── alpine-license.md
+│           └── alpine.sha256
 ├── tests/
 ├── .github/workflows/
 ├── AGENTS.md
@@ -50,7 +56,9 @@ progressive-training/
 ```
 
 - `assets/js/domain/`: Trainingsvorgaben, fachliche Regeln, Statistik und Übungskatalog.
-- `assets/js/ui/`: Darstellung, Planeditor und Dialogverwaltung.
+- `assets/js/ui/`: bisherige Vanilla-Ansichten und gemeinsame Dialogverwaltung.
+- `assets/js/components/`: reaktive Alpine-Komponenten für Planeditor und Übungskatalog.
+- `assets/js/vendor/`: fest eingebundene, offizielle Alpine-CSP-Distribution inklusive MIT-Lizenz und SHA-256-Prüfsumme.
 - `assets/js/app.js`: Einstiegspunkt, Kalender, Trainingsprotokoll und Anwendungszustand.
 - `assets/js/storage.js`: LocalStorage-Zugriff.
 - `assets/css/`: Stylesheet für Layout, Themes und Druck.
@@ -111,3 +119,7 @@ Getestet: Chromium mit eingebetteten Quelldateien und simulierter LocalStorage-S
 ## Entwicklungskonventionen
 
 Dateinamen bleiben versionsunabhängig. Commit-Nachrichten folgen Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `test`, `ci`, `chore` usw.). Verbindliche Regeln und Beispiele stehen in [AGENTS.md](AGENTS.md).
+
+## Alpine.js
+
+Der Planeditor und Übungskatalog nutzen deklarative Templates in `index.html` und `Alpine.data()`-Komponenten. Die bestehende Fachlogik, LocalStorage-Struktur und native Dialogsteuerung bleiben unverändert. Alpine CSP 3.17.5 liegt lokal im Repository, benötigt kein `unsafe-eval`, kein CDN und keinen Build auf dem Server. Die Distribution stammt aus `@alpinejs/csp@3.17.5` (`dist/cdn.min.js`). Bei Updates die offizielle npm-Distribution und Lizenz übernehmen, Prüfsumme (`sha256sum assets/js/vendor/alpine.min.js > assets/js/vendor/alpine.sha256`) und Ressourcenkennung erneuern und den Browsertest ausführen. Andere Bereiche bleiben zunächst Vanilla JavaScript. Keine Tailwind-Migration.

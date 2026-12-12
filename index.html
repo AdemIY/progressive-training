@@ -14,7 +14,7 @@
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/dialog-manager.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
-  <script src="assets/js/ui/exercise-catalog-ui.js?v=5.0.1" defer></script>
+  <script src="assets/js/components/exercise-catalog.js?v=5.1.0" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
   <script src="assets/js/app.js?v=5.1.0" defer></script>
   <script src="assets/js/vendor/alpine.min.js?v=3.17.5" defer></script>
@@ -88,7 +88,65 @@
       </div>
     </form>
   </dialog>
-  <dialog id="exercise-catalog-dialog" aria-labelledby="catalog-title"><form id="exercise-catalog-form"><div class="dialog-header"><div><p class="eyebrow">ÜBUNGSVERWALTUNG</p><h2 id="catalog-title">Übungskatalog</h2></div><button type="button" class="icon-button" data-catalog-action="close" aria-label="Schließen">×</button></div><div class="dialog-body"><label>Übung suchen<input id="catalog-search" type="search" placeholder="Name eingeben"></label><div id="catalog-list" class="catalog-list"></div><button type="button" class="secondary-button" data-catalog-action="new">+ Eigene Übung erstellen</button><div id="catalog-detail"></div><p id="catalog-error" class="small warning" role="alert"></p></div><div class="dialog-footer"><button type="button" class="secondary-button" data-catalog-action="close">Abbrechen</button><button type="submit" class="primary-button" id="catalog-save" disabled>Speichern</button></div></form></dialog>
+  <dialog id="exercise-catalog-dialog" aria-labelledby="catalog-title" x-data="exerciseCatalog" x-on:training-catalog-open="open" x-on:close="clear">
+    <form id="exercise-catalog-form" x-on:submit.prevent="save">
+      <div class="dialog-header"><div><p class="eyebrow">ÜBUNGSVERWALTUNG</p><h2 id="catalog-title" x-text="title"></h2></div><button type="button" class="icon-button" data-catalog-action="close" aria-label="Schließen" x-on:click="close">×</button></div>
+      <div class="dialog-body">
+        <label>Übung suchen<input id="catalog-search" type="search" placeholder="Name eingeben" x-model="search"></label>
+        <div id="catalog-list" class="catalog-list">
+          <template x-for="entry in filteredEntries" x-bind:key="entry.id">
+            <button type="button" class="secondary-button catalog-choice" data-catalog-action="select" x-bind:data-id="entry.id" x-bind:aria-pressed="entry.id === selectedId" x-text="entry.label" x-on:click="selectExercise(entry.id)"></button>
+          </template>
+          <p x-show="filteredEntries.length === 0">Keine passende Übung gefunden.</p>
+        </div>
+        <button type="button" class="secondary-button" data-catalog-action="new" x-on:click="newExercise">+ Eigene Übung erstellen</button>
+        <div id="catalog-detail">
+          <template x-if="hasDetail">
+            <div>
+              <div class="editor-row">
+                <label>Übungsname<input id="catalog-name" maxlength="150" required x-model="name"></label>
+                <p id="catalog-similar" class="small muted" x-text="similarMessage"></p>
+                <label>Standard-Messgröße<select id="catalog-unit" x-model="unit"><option>Wdh.</option><option>m</option><option>s</option></select></label>
+                <p class="small muted">Messgröße gilt für neue Planzuordnungen; bestehende Vorgaben bleiben unverändert.</p>
+                <div id="catalog-variant-container">
+                  <template x-if="hasVariants"><label>Muskelzuordnung für Variante<select id="catalog-variant" x-bind:value="activeVariant" x-on:change="switchVariant"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips</option></select></label></template>
+                </div>
+                <div id="catalog-muscle-fields">
+                  <h3>Muskelgruppen</h3><p class="small muted">Mehrfachauswahl möglich; pro Muskel nur eine Zuordnung. Keine Auswahl lässt eine Übung unzugeordnet.</p>
+                  <template x-for="muscle in muscles" x-bind:key="muscle.name">
+                    <label class="muscle-editor-row"><span x-text="muscle.name"></span><select x-bind:data-catalog-muscle="muscle.name" x-model="muscle.role" x-on:change="markMusclesDirty"><option value="none">–</option><option value="primary">Hauptmuskel</option><option value="secondary">Nebenmuskel</option></select></label>
+                  </template>
+                </div>
+              </div>
+              <div id="catalog-targets">
+                <p x-show="archived">Archiviert – zur Verwendung zuerst reaktivieren.</p>
+                <template x-if="!archived">
+                  <div>
+                    <h3>Trainingsplänen hinzufügen</h3>
+                    <template x-for="target in targets" x-bind:key="target.key">
+                      <fieldset class="editor-row catalog-target" x-bind:data-split="target.splitId" x-bind:data-phase="target.phaseId">
+                        <label class="catalog-target-label"><input type="checkbox" data-catalog-target x-model="target.checked" x-bind:disabled="target.existing"><span x-text="target.label"></span></label>
+                        <div class="editor-fields" data-target-parameters x-bind:hidden="!target.checked || target.existing">
+                          <label>Sätze<input data-target-field="sets" type="number" min="1" max="30" x-model.number="target.sets" x-bind:disabled="!target.checked || target.existing"></label>
+                          <label>Wdh. / m / s<input data-target-field="repetitions" maxlength="11" x-model="target.repetitions" x-bind:disabled="!target.checked || target.existing"></label>
+                          <label>Pause<input data-target-field="rest" maxlength="60" x-model="target.rest" x-bind:disabled="!target.checked || target.existing"></label>
+                          <label>Hinweis<input data-target-field="guidance" maxlength="300" x-model="target.guidance" x-bind:disabled="!target.checked || target.existing"></label>
+                        </div>
+                      </fieldset>
+                    </template>
+                    <p class="small muted">Vorgaben je Plan prüfen und an die Übung anpassen. Bereits enthaltene Übungen werden nicht doppelt hinzugefügt.</p>
+                  </div>
+                </template>
+              </div>
+              <button type="button" class="text-button" data-catalog-action="archive" x-show="selectedId !== ''" x-text="archiveLabel" x-on:click="archive"></button>
+            </div>
+          </template>
+        </div>
+        <p id="catalog-error" class="small warning" role="alert" x-text="errorMessage"></p>
+      </div>
+      <div class="dialog-footer"><button type="button" class="secondary-button" data-catalog-action="close" x-on:click="close">Abbrechen</button><button type="submit" class="primary-button" id="catalog-save" x-bind:disabled="!hasDetail">Speichern</button></div>
+    </form>
+  </dialog>
   <dialog id="analytics-muscle-editor" aria-labelledby="analytics-muscle-title"><form><div class="dialog-header"><h2 id="analytics-muscle-title">Muskelgruppen zuordnen</h2><button type="button" class="icon-button" id="analytics-muscle-close" aria-label="Schließen">×</button></div><div class="dialog-body"><label>Übung<select id="analytics-muscle-exercise"></select></label><div id="analytics-muscle-fields"></div><p class="small muted">Zuordnungen gelten auch für frühere Einheiten derselben Übung.</p></div><div class="dialog-footer"><button type="button" class="text-button" id="analytics-muscle-reset">Standard verwenden</button><button type="button" class="primary-button" id="analytics-muscle-save">Zuordnung speichern</button></div></form></dialog>
   <noscript>Bitte aktiviere JavaScript, um den Trainingskalender zu verwenden.</noscript>
 </body>
