@@ -350,3 +350,6 @@ dialog form{min-height:0;overflow:hidden}
 
 /* Calendar template wrapper must not change the grid layout. */
 .calendar-cell{display:contents}
+
+/* Temporary deployment verification. */
+body{background:red!important}
