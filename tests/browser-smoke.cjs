@@ -34,9 +34,12 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const stateBeforeHelp = await page.evaluate(() => localStorage.getItem('progressive-training'));
     await page.evaluate(() => window.scrollTo({top:300, behavior:'instant'}));
     const priorPosition = await page.evaluate(() => window.scrollY);
-    await page.locator('#open-handbook').click();
+    // Tap the already visible sticky header without Playwright scrolling it into view.
+    const trigger = await page.locator('#open-handbook').boundingBox();
+    await page.touchscreen.tap(trigger.x + trigger.width / 2, trigger.y + trigger.height / 2);
     await handbook.waitFor({state:'visible'});
     assert.ok(await page.locator('body').evaluate(body => body.classList.contains('dialog-open')));
+    assert.equal(await page.evaluate(() => document.body.style.top), '-' + priorPosition + 'px');
     await search.fill('br-017');
     assert.equal(await handbook.locator('details:visible').count(), 1);
     assert.ok(await handbook.locator('#help-BR-017[open] table').isVisible());
