@@ -281,6 +281,26 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await pushup.locator('[data-set-type="work"] [data-set]').first().inputValue(),'5');
     await session.locator('#close-dialog').click();
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    // Synthetic history in this tab only. Do not persist the fixture.
+    await page.evaluate(() => {
+      state.sessions = {};
+      for (const [date, counts] of [['2026-01-01',[5,5,5,5]], ['2026-01-09',[5,5,4,4]]]) {
+        const sets = counts.map(count => ({type:'work', repetitions:String(count), weight:'5', rir:'1'}));
+        state.sessions[date] = {status:'done', split:'pull', phase:'MK', exercises:{pullup:{sets}},
+          planSnapshot:planSnapshot(getExercises('pull','MK'))};
+      }
+      openSession('2026-01-15','pull','MK');
+    });
+    const comparison = session.locator('[data-exercise="pullup"] .session-coaching');
+    await comparison.waitFor({state:'visible'});
+    const rows = comparison.locator('summary');
+    assert.equal(await rows.count(),2);
+    assert.match(await rows.first().innerText(),/Persönliche Bestleistung[\s\S]*20 Wdh\./);
+    assert.match(await rows.last().innerText(),/Letzte Trainingsleistung[\s\S]*18 Wdh\./);
+    assert.match(await comparison.innerText(),/Empfehlung für heute/);
+    await rows.last().click();
+    assert.match(await comparison.innerText(),/RIR 1/);
+    assert.ok(await comparison.evaluate(element => element.scrollWidth <= element.clientWidth));
     assert.deepEqual(errors,[]);
     console.log('Browser smoke passed: startup, storage persistence, catalog, rename, plan, statistics and session dialogs.');
   }finally{await browser.close();server.close();}
