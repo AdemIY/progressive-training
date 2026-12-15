@@ -79,7 +79,22 @@ document.addEventListener('alpine:init', () => {
       const history = comparableExerciseHistory(completedSessions(this.date), this.splitId, this.phaseId, exercise, variant);
       const prescription = exercise.id === 'decline' && variant === 'dips' && exercise.repetitions === '5–6' ? {...exercise, repetitions: '5–7'} : exercise;
       const advice = progressionAdvice(history, prescription, this.phaseId);
-      return {previousDate: advice.previous ? advice.previous.date + ':' : '', previousPerformance: advice.previous ? setPerformanceText(advice.previous.sets, exercise.unit) : '', message: advice.message, record: advice.record};
+      const performances = [];
+      if (advice.best) performances.push(this.performanceRow(advice.best, exercise.unit, 'Persönliche Bestleistung'));
+      if (advice.previous) performances.push(this.performanceRow(advice.previous, exercise.unit, 'Letzte Trainingsleistung'));
+      return {performances, message: advice.message, record: advice.record};
+    },
+    performanceRow(session, unit, label) {
+      const total = session.sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+      const load = uniformLoad(session.sets);
+      const weight = load === null ? '' : ' · ' + load.toLocaleString('de-DE') + ' kg';
+      return {
+        label,
+        date: session.date.split('-').reverse().join('.'),
+        summary: total + ' ' + unit + weight,
+        sequence: session.sets.map(set => set.repetitions).join(' / '),
+        details: session.sets.map((set, index) => 'Satz ' + (index + 1) + ' · ' + setPerformanceText([set], unit))
+      };
     },
     updateVariant(exercise, event) {
       exercise.variant = event.target.value;

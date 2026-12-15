@@ -74,6 +74,11 @@ function progressionAdvice(history,exercise,phaseId) {
   if(load===null||last.sets.length!==exercise.sets){result.message='Für automatische Vergleiche gleiche Arbeitssatzanzahl und vollständige, einheitliche Last erfassen.';return result;}
   const comparable=history.filter(item=>item.matches&&item.sets.length===exercise.sets&&uniformLoad(item.sets)===load);
   const totals=comparable.map(item=>item.sets.reduce((sum,set)=>sum+Number(set.repetitions),0));
+  // Keep the entire session together. On ties show the first date the best was achieved.
+  if (comparable.length > 1) {
+    const bestIndex = totals.indexOf(Math.max(...totals));
+    result.best = comparable[bestIndex];
+  }
   result.record=totals.length>1&&total>Math.max(...totals.slice(0,-1));
   result.stagnation=totals.length>=3&&totals.slice(-3).every(value=>value===total);
   const upper=Number(exercise.repetitions.split(/[-–]/).at(-1));

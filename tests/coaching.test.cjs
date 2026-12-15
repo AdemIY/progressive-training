@@ -30,3 +30,24 @@ test('Shared changes preserve different phase prescriptions',()=>{
   assert.equal(result[0].repetitions,'10–12');assert.equal(result[0].rest,'4 min');
   assert.throws(()=>context.validateExerciseList([{...exercise,repetitions:'12–5'}]));
 });
+
+test('Session best uses a single matching workout and keeps the earliest tie', () => {
+  const best = workout(4);
+  best.sets[0].repetitions = '6';
+  const tie = {...workout(4), date:'2026-12-02'};
+  tie.sets[1].repetitions = '6';
+  const latest = {...workout(3), date:'2026-12-03'};
+  const history = [workout(8,'1','2'), {...workout(9),matches:false}, best, tie, latest];
+  const advice = context.progressionAdvice(history, exercise, 'MK');
+  assert.equal(advice.best, best);
+  assert.equal(advice.previous, latest);
+  assert.equal(advice.record, false);
+  assert.equal(context.progressionAdvice([latest, best],exercise,'MK').best, best);
+});
+
+test('Do not rank isolated, incomplete, unweighted-by-omission or explosive efforts', () => {
+  for (const history of [[], [workout()], [workout(),workout(4,'1','')], [workout(),{...workout(),sets:workout().sets.slice(1)}]]) {
+    assert.equal(context.progressionAdvice(history,exercise,'MK').best, undefined);
+  }
+  assert.equal(context.progressionAdvice([workout(),workout()],exercise,'EK').best, undefined);
+});

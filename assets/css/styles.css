@@ -281,7 +281,17 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 .editor-scope{max-width:400px;margin-top:18px}
 .plan-progression{margin-top:12px}
 .progression-item{border-top:1px solid var(--line);padding:12px 0}
-.session-coaching{border-left:2px solid var(--line);padding:3px 10px;margin:10px 0}
+.session-coaching{background:var(--soft);border-radius:12px;padding:0 12px;margin:12px 0;font-size:.875rem;line-height:1.45}
+.session-performance{border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.session-performance summary{display:block;position:relative;padding:10px 18px 10px 0;cursor:pointer;list-style:none}
+.session-performance summary::-webkit-details-marker{display:none}
+.session-performance summary::after{content:"";position:absolute;right:3px;top:calc(50% - 5px);width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.session-performance[open] summary::after{transform:rotate(225deg)}
+.performance-heading,.performance-values{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;overflow-wrap:anywhere}
+.performance-heading .muted{font-size:.77rem}
+.performance-values{margin-top:3px}
+.performance-detail{padding-bottom:5px;overflow-wrap:anywhere}
+.session-recommendation{display:grid;gap:3px;padding:10px 0}
 .previous-performance{overflow-wrap:anywhere}
 @media(max-width:700px){
   .plan-card .data-table{min-width:0;table-layout:fixed;font-size:.86rem}

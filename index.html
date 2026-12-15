@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafaf8">
   <title>Training · Calisthenics</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=5.1.7">
+  <link rel="stylesheet" href="assets/css/styles.css?v=5.1.8">
   <script src="assets/js/domain/training-plan.js?v=5.0.1" defer></script>
-  <script src="assets/js/domain/coaching.js?v=5.0.1" defer></script>
+  <script src="assets/js/domain/coaching.js?v=5.1.8" defer></script>
   <script src="assets/js/ui/ui.js?v=5.1.1" defer></script>
   <script src="assets/js/domain/analytics.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/analytics-chart.js?v=5.1.4" defer></script>
@@ -17,7 +17,7 @@
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/components/exercise-catalog.js?v=5.1.5" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
-  <script src="assets/js/components/training-session.js?v=5.1.5" defer></script>
+  <script src="assets/js/components/training-session.js?v=5.1.8" defer></script>
   <script src="assets/js/components/training-calendar.js?v=5.1.2" defer></script>
   <script src="assets/js/app.js?v=5.1.5" defer></script>
   <script src="assets/js/vendor/alpine.min.js?v=3.17.5" defer></script>
@@ -113,9 +113,22 @@
               <p class="small muted" x-text="exercise.prescription"></p>
               <template x-if="exercise.id === 'decline'"><label class="alternative-select">Variante<select data-variant x-bind:value="exercise.variant" x-on:change="updateVariant(exercise, $event)"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips (5–7 Wdh.)</option></select></label></template>
               <div class="session-coaching" data-session-coaching>
-                <template x-if="exercise.advice.previousDate"><p class="small previous-performance"><strong x-text="exercise.advice.previousDate"></strong> <span x-text="exercise.advice.previousPerformance"></span></p></template>
-                <p class="small muted" x-text="exercise.advice.message"></p>
-                <template x-if="exercise.advice.record"><p class="small"><strong>Neuer dokumentierter Wiederholungsrekord bei gleicher Last und Satzanzahl.</strong></p></template>
+                <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
+                  <details class="session-performance">
+                    <summary>
+                      <span class="performance-heading"><strong x-text="entry.label"></strong><span class="muted" x-text="entry.date"></span></span>
+                      <span class="performance-values"><strong x-text="entry.summary"></strong><span x-text="entry.sequence"></span></span>
+                    </summary>
+                    <template x-for="detail in entry.details" x-bind:key="detail">
+                      <div class="performance-detail muted" x-text="detail"></div>
+                    </template>
+                  </details>
+                </template>
+                <div class="session-recommendation">
+                  <template x-if="exercise.advice.record"><strong>Neuer Bestwert in der letzten Einheit</strong></template>
+                  <strong>Empfehlung für heute</strong>
+                  <span class="muted" x-text="exercise.advice.message"></span>
+                </div>
               </div>
               <div class="set-list">
                 <template x-for="(set, setIndex) in exercise.setRecords" x-bind:key="set.id">
