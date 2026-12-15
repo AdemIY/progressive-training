@@ -1,13 +1,288 @@
-# V5 – Übungskatalog und Dialoge
+# Progressive Training – Handbuch
 
-Basis: V4. Kalender, Coaching, Statistik und historische Snapshots bleiben erhalten.
+## Überblick
 
-- F01–F12: Zentraler Katalog, Suche, Erstellen und Bearbeiten, Haupt-/Nebenmuskeln, mehrere Split-/Kraftart-Ziele mit individuellen Vorgaben, Namensprüfung, stabile IDs und Archivierung. Alte abweichende Plannamen bleiben bis zu einer ausdrücklichen zentralen Umbenennung erhalten.
-- F13–F16: Statistik und Progression angebunden, V1–V5-Import, Katalog im Export. V4-Zuordnungen werden weiterhin berücksichtigt; eine neue zentrale Zuordnung hat Vorrang.
-- F17–F20: Gemeinsame modale Dialoge, Hintergrundsperre, feststehende Kopf-/Fußbereiche und Wiederherstellung der Scrollposition.
-- Ausschließlich der stabile LocalStorage-Schlüssel `progressive-training`. Kein Fallback auf frühere Schlüssel. Datenversion separat im JSON; ältere JSON-Sicherungen bleiben importierbar.
-- Keine persönlichen Trainingsdaten oder JSON-Sicherungen im Repository.
+### BR-001 · Wo finde ich welche Funktion?
 
-Archivieren entfernt eine Übung aus zukünftigen Plänen. Reaktivieren ermöglicht ein erneutes Hinzufügen, stellt frühere Zuordnungen nicht automatisch wieder her. Gespeicherte Einheiten bleiben unverändert.
+Unter „Übersicht“ planst du Termine und öffnest dein Training. „Trainingsplan“ zeigt Übungen, Pausen und die Vorgaben für die nächsten Einheiten. „Verlauf“ zeigt gespeicherte Leistungen, Monatstests und Muskelgruppen. Ganz unten findest du „Einstellungen & Daten“.
 
-Vor Produktion: Tests mit echtem Browser (inkl. Smartphone), Import/Export, Dialogscroll und bestehende Funktionen prüfen.
+Für den ersten Eintrag tippst du im Kalender auf heute, wählst Split und Kraftart und erfasst deine Sätze. Tippe auf „Als erledigt speichern“. Kontrolliere unten auf der Seite den Speicherstatus.
+
+### BR-002 · Welche Splits und Kraftarten gibt es?
+
+Push bündelt Druckübungen, Pull die Zugübungen und Legs das Beintraining. Jeder Split hat drei Pläne. MK bedeutet Maximalkraft, KA Kraftausdauer und EK Explosivkraft. Beim Nackentraining ist mit Shrugs der obere Trapezmuskel gemeint. Die Grundübungen wechseln den Schwerpunkt. Ergänzungsübungen können denselben Wiederholungsbereich behalten.
+
+HT steht für Hypertrophie, also Muskelaufbau. Es ist ein Trainingsziel innerhalb des Plans. Im Auswahlfeld stehen MK, KA und EK zur Verfügung.
+
+## Kalender und Planung
+
+### BR-003 · Wie plane oder verschiebe ich einen Termin?
+
+Pro Kalendertag gibt es einen Eintrag. Tippe auf einen freien Tag oder auf ein Kästchen der gewünschten Kombination im Monatstracker. Ein belegter Tag öffnet seinen bestehenden Eintrag. „Heute eintragen“ springt in den aktuellen Monat.
+
+| Aktion | Ergebnis |
+| --- | --- |
+| Planen | Ein Kreis markiert den Termin im Tracker. |
+| Als erledigt speichern | Ein Haken zählt zum Monatsziel. Das geht ab dem Trainingstag, auch ohne Satzwerte. |
+| Eintrag löschen | Nach Bestätigung verschwindet der Eintrag auch aus den Auswertungen. |
+
+Zum Verschieben überträgst du die Angaben auf den freien Zieltag. Prüfe den neuen Eintrag, bevor du den alten löschst.
+
+### BR-004 · Was zählt zum Monatsziel?
+
+Der Richtwert sind 16 erledigte Einheiten mit 6 Push, 6 Pull und 4 Legs. Die Gesamtzahl zählt alle Abschlüsse. Die Kästchen zeigen getrennt, wie oft du jeden Split trainiert hast. Der Balken endet bei 100 Prozent, die Zählung läuft weiter.
+
+Beispiel mit 7 Push, 5 Pull und 4 Legs. Insgesamt sind es 16 Einheiten. Bei Pull bleibt trotzdem ein Kästchen offen.
+
+### BR-005 · Wie wechselt die Kraftart?
+
+Jeder Split beginnt mit MK und rotiert unabhängig über KA und EK wieder zu MK. Die Karten „Nächste Einheiten“ berücksichtigen abgeschlossene Trainings bis einschließlich heute. Die letzte tatsächlich gespeicherte Kraftart bestimmt den nächsten Vorschlag.
+
+Beispiel nach Pull MK, Push KA und Legs EK. Als Nächstes stehen Pull KA, Push EK und Legs MK an. Für einen zukünftigen Termin berücksichtigt die App zusätzlich die davor geplanten Einheiten. Du kannst den Vorschlag im Dialog ändern.
+
+### BR-006 · Wie funktioniert „Monat vorplanen“?
+
+Der Vorschlag ergänzt ab heute freie Termine im ausgewählten Monat. Sonntag ist Pull, Montag Push, Mittwoch Legs. Am Freitag wechseln Pull und Push ab der ersten Kalenderzeile des Monats. Bereits geplante und erledigte Termine reduzieren die freien Plätze ihres Splits.
+
+Ein Tag fällt aus, wenn derselbe Split am Vortag oder Folgetag liegt oder sein Ziel schon erreicht ist. Bestehende Termine bleiben erhalten. Erst deine Bestätigung trägt die Vorschläge ein. So können weniger als 16 Termine entstehen.
+
+## Training eintragen
+
+### BR-007 · Welche Sätze zählen?
+
+„Aufwärmsatz“ fügt einen Satz vor den Arbeitssätzen ein. Zusätzliche Arbeitssätze landen am Ende. Entfernst du einen ausgefüllten Satz, fragt die App nach. Die Planvorgabe bleibt erhalten.
+
+Die Zusammenfassung im Dialog zählt auch eine eingetragene Null als erfassten Satz. Für Leistungsvergleiche und Muskelstatistik zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.
+
+### BR-008 · Was bedeuten Last, RIR und Wdh.?
+
+Last ist das Trainingsgewicht oder bei Körpergewichtsübungen das Zusatzgewicht in kg. Trage bei reinem Körpergewicht 0 ein. Lässt du das Feld leer, gilt die Last als unbekannt. Das kann Vergleiche verhindern.
+
+RIR ist deine geschätzte Reserve an sauberen Wiederholungen. RIR 0 bedeutet keine weitere, RIR 2 bedeutet noch zwei. Du kannst 0 bis 10 angeben oder das Feld frei lassen. Das Feld erscheint bei Arbeitssätzen mit Wiederholungen (Wdh.). Andere Übungen messen Meter (m) oder Sekunden (s).
+
+### BR-009 · Was passiert beim Wechsel von Split oder Variante?
+
+Beim Wechsel von Split oder Kraftart merkt sich der offene Dialog deine Eingaben je Kombination. Speichern übernimmt nur die gerade gewählte Kombination für den Tag. Bei einem erledigten Training kann der Wechsel bisherige Werte ersetzen. Schließen verwirft ungespeicherte Eingaben.
+
+Bei erhöhten Liegestützen kannst du stattdessen Dips auswählen. Beide Varianten haben getrennte Vergleiche. Prüfe beim Wechsel auch die Satzfelder, denn die Eingaben bleiben beim Variantenwechsel stehen. Unter „Notizen“ kannst du Besonderheiten festhalten. Pro Eintrag speichert die App die ersten 5.000 Zeichen.
+
+## Empfehlung für heute
+
+### BR-010 · Warum schlägt die App gerade diesen Split vor?
+
+Unter „Alle Splits vergleichen“ siehst du Abstand, Monatsstand und Arbeitssätze der letzten sieben Tage. Splits mit mindestens zwei Kalendertagen Abstand oder ohne bisherigen Eintrag haben Vorrang. Innerhalb dieser Gruppe zählt der höchste Punktwert.
+
+Zwei Punkte je Tag Abstand bis maximal 14 Tage, dazu acht Punkte mal offener Anteil des Monatsziels. Pro erfasstem Arbeitssatz der letzten sieben Tage zieht die App 0,08 Punkte ab, höchstens für 40 Sätze. Ohne frühere Einheit setzt sie 14 Tage an.
+
+Beispiel mit drei Tagen Abstand, drei von sechs Einheiten und zehn Sätzen. Das ergibt 6 + 4 − 0,8 = 9,2 Punkte. Schlaf und tatsächliche Erholung erfasst die Formel nicht.
+
+### BR-011 · Was ändert die Trainingsbereitschaft?
+
+Die Auswahl unter „Empfehlung für heute“ gilt für den heutigen Tag. Die erste zutreffende Zeile entscheidet über die Anzeige.
+
+| Situation | Anzeige |
+| --- | --- |
+| Heute bereits abgeschlossen | Der vorhandene Eintrag bleibt erhalten. |
+| Schmerzen | Hinweis, betroffene Übungen auszulassen. |
+| Müde oder nicht erholt | Erholung oder leichtes Training. |
+| Kein Split hat genug Abstand | Regeneration einplanen. |
+| Heute schon geplant | Der geplante Split hat Vorrang. |
+| Sonst | Vorschlag nach der Rangfolge aus BR-010. |
+
+Die Auswahl verändert keine Gewichte, Pläne oder gespeicherten Trainings.
+
+## Progression
+
+### BR-012 · Warum soll ich das Gewicht beibehalten?
+
+Die Obergrenze gilt für jeden einzelnen Arbeitssatz. Bei 4 × 3–5 müssen alle vier Sätze mindestens fünf Wiederholungen erreichen. 5 / 6 / 5 / 4 ergibt zwar 20, im letzten Satz fehlt aber eine Wiederholung.
+
+Den Vergleich findest du im Trainingsdialog und unter dem ausgewählten Trainingsplan. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder abweichender Satzanzahl gibt sie keinen konkreten Gewichtsschritt vor.
+
+### BR-013 · Wann empfiehlt die App mehr Gewicht?
+
+Für normale Wiederholungsübungen mit vergleichbaren Angaben gelten die folgenden Fälle. Spezielle Regeln für Kraftausdauer, Explosivkraft, Meter und Sekunden stehen in BR-014.
+
+| Letzte Leistung | Empfehlung |
+| --- | --- |
+| Mindestens ein Satz unter der Obergrenze | Last halten und Wiederholungen aufbauen. |
+| Obergrenze erreicht, RIR fehlt oder ist in einem Satz 0 | Kein automatischer Steigerungsvorschlag. |
+| Alle Sätze am oberen Ende mit mindestens RIR 1 und positiver Last oder Hinweis „Zusatzgewicht“ bzw. „Muskelaufbau“ | Einen kleinen Gewichtsschritt prüfen. |
+| Alle Sätze mit Reserve, übrige Körpergewichtsübungen | Eine schwierigere Variante erwägen. |
+
+Beispiel mit 6 kg und viermal fünf Wiederholungen bei mindestens RIR 1. Die App nennt 7,25 bis 8,5 kg als mögliche nächste Last. Sie addiert 1,25 bis 2,5 kg und ändert deine Eingaben nie selbst.
+
+### BR-014 · Wann gelten andere Steigerungsregeln?
+
+Bei KA ohne den Hinweis „Muskelaufbau“ zählt eine kleine Steigerung der Wiederholungen bei gleicher Last und Pause. Für Meter und Sekunden vergleicht die App Strecke oder Dauer.
+
+Bei explosiven Hauptübungen wie Sprungkniebeugen lässt sich die Bewegungsgeschwindigkeit aus Wiederholungen nicht ablesen. Deshalb erscheint ein Hinweis zur Ausführungsqualität. Für ergänzende Übungen im EK-Plan kann ein normaler Vergleich möglich sein.
+
+### BR-015 · Was bedeutet der Hinweis auf Stagnation?
+
+Wenn die letzten drei vergleichbaren Einheiten dieselbe Summe haben, erinnert die App an Technik, Regeneration und Belastung. Auch 5 / 4 / 3 und 4 / 4 / 4 ergeben jeweils 12. Eine andere Verteilung allein verändert den Vergleich nicht.
+
+## Bestleistungen und Rekorde
+
+### BR-016 · Was bedeutet „Letzte Trainingsleistung“?
+
+Öffne eine Trainingseinheit und tippe bei der Übung auf die Leistungszeile. Du siehst Datum, Summe und Satzfolge. Aufgeklappt stehen dort auch Gewicht und RIR, soweit erfasst.
+
+Die App sucht die letzte erledigte Einheit mit positiven Arbeitssätzen vor dem geöffneten Tag mit derselben Übung, demselben Split, derselben Kraftart und passender Variante. Eine frühere Leistung kann auch bei geänderter Vorgabe sichtbar bleiben. Spätere Einträge zählen beim Nachtragen nicht mit.
+
+### BR-017 · Wie entsteht die persönliche Bestleistung?
+
+Die App vergleicht ganze Einheiten. Entscheidend ist die höchste Summe der Arbeitssätze bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.
+
+| Frühere Einheit bei 6 kg | Summe |
+| --- | --- |
+| 1. Dezember · 5 / 4 / 4 / 3 | 16 Wdh. |
+| 7. Dezember · 5 / 6 / 5 / 4 | 20 Wdh. |
+| 12. Dezember · 5 / 5 / 4 / 4 | 18 Wdh. |
+
+Beim nächsten Training steht der 7. Dezember oben als Bestleistung und der 12. Dezember darunter als letzte Leistung. Bei Gleichstand bleibt das früheste Datum. Nur eine höhere Summe als bei allen vorherigen vergleichbaren Einheiten löst den Hinweis auf einen neuen Rekord aus.
+
+### BR-018 · Warum fehlt mein Rekord?
+
+| Beobachtung | Was du prüfen kannst |
+| --- | --- |
+| Nur die letzte Leistung ist sichtbar | Für eine Bestleistung braucht es mindestens zwei vergleichbare frühere Einheiten. |
+| Du hast die Last gewechselt | Die letzte Leistung legt die Gewichtsklasse für den Vergleich fest. |
+| Du hast Sätze ergänzt oder ausgelassen | Die Anzahl positiver Arbeitssätze muss zum Plan passen. |
+| Du hast die Vorgabe geändert | Auch andere Pausen oder Ausführungshinweise ändern die Vergleichsbasis. |
+| Du trainierst explosiv | Für explosive Hauptübungen gilt BR-014. |
+
+Prüfe auch leere Gewichtsfelder. Bei Körpergewicht ist 0 kg ein gültiger Wert. Für ein Diagramm mit Maximalkraft gelten zusätzlich die Regeln aus BR-019.
+
+## Verlauf und Statistik
+
+### BR-019 · Warum zeigt das Diagramm einen anderen Rekord?
+
+Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet.
+
+| Messung | Vergleich |
+| --- | --- |
+| MK mit Wiederholungen | Höchste Last pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen. |
+| Andere auswertbare Übungen | Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last und vollständiger Satzanzahl. |
+| Explosive Hauptübungen | Keine Leistungskurve aus Wiederholungen allein. |
+
+Beispiel für Klimmzüge mit fünf Wiederholungen und RIR 1. Der Wechsel von 6 auf 7 kg kann im MK-Diagramm einen Rekord ergeben. Die Bestleistung im Trainingsdialog vergleicht dagegen Summen innerhalb derselben Last.
+
+### BR-020 · Was bedeuten Zeitraum, Punkte und Veränderung?
+
+Monat, Quartal und Jahr umfassen einen, drei oder zwölf Kalendermonate bis zum ausgewählten Monat. Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats. In zukünftigen Monaten fehlen Messwerte.
+
+Die Veränderung ist der letzte minus der erste sichtbare Wert. Bei nur einem Punkt erscheint ein Strich. Ein umrandeter Punkt markiert einen neuen Rekord gegenüber allen früheren Werten derselben Gruppe, auch vor dem sichtbaren Zeitraum. Der erste Wert setzt die Basis. Technik, tatsächliche Pausendauer, Bandunterstützung und Körpergewicht misst die App nicht. Die aufklappbare Tabelle zeigt die Einzelwerte.
+
+### BR-021 · Wie zählt die App die Muskelgruppen?
+
+„Muskelgruppen · 7 Tage“ umfasst den letzten Tag des Betrachtungszeitraums und die sechs Tage davor. Jeder positive Arbeitssatz zählt einmal pro zugeordnetem Haupt- oder Nebenmuskel. Drei Sätze können so bei Brust und Trizeps jeweils drei ergeben. Das ändert die Gesamtzahl von drei Sätzen nicht.
+
+Über „Muskelgruppen zuordnen“ kannst du Rollen ändern und den Standard wiederherstellen. Eine zentrale Zuordnung hat Vorrang vor früheren Einzelzuordnungen und wirkt auch auf alte Auswertungen. Übungen ohne passende Zuordnung erscheinen gesondert. Die Balken zeigen gezählte Sätze und sagen nichts über die tatsächliche Ermüdung aus.
+
+### BR-022 · Wo vergleiche ich Monatstests und Trainingshäufigkeit?
+
+Wähle oben den Monat. „Trainingshäufigkeit“ vergleicht Abschlüsse je Split mit dem Ziel. „Verlauf der Einheiten“ zeigt die sechs Monate bis zur Auswahl. Über die Liste kannst du gespeicherte Trainings wieder öffnen.
+
+Unter „Ausgangswerte & Monatstest“ trägst du die sauberen Wiederholungen für den ausgewählten Monat ein. Die Startwerte sind feste Referenzen. Ein leeres Testfeld entfernt den Monatswert. Monatstests ändern keine Trainingsrekorde.
+
+## Trainingsplan und Katalog
+
+### BR-023 · Wie ändere ich Übungen, Sätze und Pausen?
+
+Wähle unter „Trainingsplan“ den Split und die Kraftart. Öffne „Trainingsplan bearbeiten“. Verschiebe Übungen mit den Pfeilen, entferne sie oder wähle „Aus Katalog hinzufügen“. Speichere zum Schluss.
+
+Pro Plan sind bis zu 50 Übungen mit je 1 bis 30 vorgegebenen Sätzen möglich. Gib eine positive Zahl oder einen Bereich wie 8–12 an. Wähle Wdh., m oder s und trage die Pause ein. Der Hinweis zur Ausführung kann auch beeinflussen, welche Empfehlung du bekommst.
+
+### BR-024 · Was passiert bei „alle Kraftarten“?
+
+Standardmäßig bearbeitest du nur die aktuelle Kraftart. Bei allen Kraftarten desselben Splits übernimmt die App geänderte Felder gemeinsamer Übungen und deren Reihenfolge. Neue Übungen werden ergänzt, entfernte fallen auch dort weg. Eigene Übungen der anderen Kraftarten bleiben erhalten.
+
+Beispiel mit einer geänderten Pause bei Pull MK. Übernimmst du sie für alle Kraftarten, bleiben die unterschiedlichen Wiederholungsbereiche erhalten, solange du sie nicht mitänderst. „Standard wiederherstellen“ setzt den gewählten Bereich nach Bestätigung zurück.
+
+### BR-025 · Wie vermeide ich doppelte Übungen?
+
+Suche zuerst unter „Übung hinzufügen“ nach einem vorhandenen Eintrag. Beim Anlegen prüft die App den Namen unabhängig von Großschreibung, Akzenten, Leerzeichen und Satzzeichen. Ähnliche Namen sind ein Hinweis, gleiche Namen blockieren das Speichern.
+
+Wähle einen oder mehrere Zielpläne mit eigenen Vorgaben. Bereits enthaltene Übungen änderst du im Planeditor. Über „Übungskatalog verwalten“ kannst du eine Übung auch ohne Zuordnung anlegen und Haupt- und Nebenmuskeln festlegen.
+
+### BR-026 · Was bewirken Umbenennen und Archivieren?
+
+Beim zentralen Umbenennen behält die Übung ihre Kennung. Ältere abweichende Plannamen bleiben bis zur zentralen Umbenennung erhalten. Die ursprünglichen Vorgaben gespeicherter Einheiten bleiben erhalten.
+
+| Aktion | Wirkung |
+| --- | --- |
+| Entfernen im Plan | Entfernt die Übung im gewählten Geltungsbereich. |
+| Übung archivieren | Entfernt sie nach Bestätigung aus künftigen Plänen und blendet sie beim Hinzufügen aus. |
+| Übung reaktivieren | Macht sie wieder auswählbar. Füge sie anschließend den gewünschten Plänen hinzu. |
+
+## Einstellungen und Bedienung
+
+### BR-027 · Wo stelle ich den Dark Mode ein?
+
+Gehe zu „Einstellungen & Daten“ und wähle unter „Darstellung“ Hell, Dunkel oder Systemeinstellung. Die App speichert die Wahl lokal. Die Systemeinstellung folgt der Darstellung deines Geräts.
+
+### BR-028 · Wie nutze ich Dialoge und Druckansicht?
+
+Während ein Dialog offen ist, scrollt nur sein Inhalt. Schließe ihn über das Kreuz oder die Escape-Taste, um an deine vorherige Position zurückzukehren. Speichere Änderungen vor dem Schließen.
+
+„Heftansicht drucken“ öffnet den Druckdialog für Monatstracker und Trainingskarten. Wähle vorher den passenden Monat. Für die neun Kombinationen aus Split und Kraftart eignet sich Querformat.
+
+## Daten und Sicherung
+
+### BR-029 · Wo liegen meine Trainingsdaten?
+
+Die App speichert Einheiten, Monatstests, Pläne, Übungskatalog und Einstellungen im lokalen Browserspeicher unter progressive-training. Gerät, Browserprofil und Webadresse bestimmen, welche Daten verfügbar sind. Die App synchronisiert sie nicht automatisch zwischen Geräten.
+
+Exportiere vor einem Gerätewechsel, vor dem Löschen von Websitedaten oder vor größeren Änderungen eine Sicherung. Ein privates Browserfenster hat einen eigenen, meist nur vorübergehenden Speicher.
+
+### BR-030 · Wie erstelle ich ein Backup und spiele es wieder ein?
+
+Öffne „Einstellungen & Daten“ und tippe auf „Daten exportieren“. Bewahre die JSON-Datei geschützt auf. Sichere bei einem Wechsel auch vorhandene Daten am Zielgerät separat.
+
+Wähle dort „Daten importieren“ und die gewünschte Datei. Die App prüft das Format und unterstützt Sicherungen der Datenversionen 1 bis 5. Nach Bestätigung ersetzt die Sicherung den bisherigen Bestand einschließlich Einstellungen. Es gibt keine Zusammenführung. Kontrolliere die Speicheranzeige und einige bekannte Einträge.
+
+### BR-031 · Was tue ich bei einer Speicherwarnung?
+
+| Meldung | Nächster Schritt |
+| --- | --- |
+| Speichern nicht möglich | Lass den Tab offen und exportiere den aktuellen Stand sofort. Prüfe Speicherplatz und Browserberechtigungen. |
+| Lokale Daten konnten nicht gelesen werden | Die App blockiert das Überschreiben. Sichere vorhandene Backups und importiere eine geprüfte Datei. |
+| Import fehlgeschlagen | Prüfe, ob du eine vollständige JSON-Sicherung der App gewählt hast. |
+
+Vermeide paralleles Bearbeiten in mehreren Tabs. Ein späterer Speichervorgang kann einen anderen Stand überschreiben.
+
+## Hilfe verwenden
+
+### BR-032 · Wie finde ich eine bestimmte Regel?
+
+Öffne „Hilfe“ oben im Menü. Tippe ein Stichwort wie Rekord, RIR oder Kniebeugen ein. Mehrere Wörter müssen im selben Beitrag oder seiner Kapitelüberschrift vorkommen. Über die Kapitelauswahl kannst du das Ergebnis eingrenzen.
+
+Eine vollständige Regelnummer wie BR-017 öffnet direkt den zugehörigen Beitrag, sofern das Kapitel zum Filter passt. „Filter löschen“ zeigt wieder das ganze Handbuch.
+
+## Häufige Fragen
+
+### FAQ-01 · Warum stehen zweimal Kniebeugen bei Legs?
+
+Im Standardplan für Explosivkraft sind zuerst drei Sätze mit je fünf Sprungkniebeugen vorgesehen. Nach dem Schlitten folgen zwei kontrollierte Sätze mit acht bis zehn Wiederholungen. Zum Anpassen öffne Legs → Explosivkraft → Trainingsplan bearbeiten und wähle die aktuelle Kraftart.
+
+### FAQ-02 · Warum sehe ich nach einer Planänderung alte Vorgaben?
+
+Beim manuellen Speichern hält die App die Vorgaben der Einheit fest. So bleiben frühere Leistungen nachvollziehbar. Öffne einen freien Termin, um den aktuellen Plan zu sehen. Bei automatisch vorgeplanten Terminen ohne gespeicherte Vorgaben gilt der aktuelle Plan.
+
+### FAQ-03 · Warum ist mein Kalender plötzlich leer?
+
+Prüfe zuerst den ausgewählten Monat, die genaue Adresse und das Browserprofil. Wechsle aus einem privaten Fenster zurück in deinen üblichen Browser. Lösche keine Websitedaten. Auf einem neuen Gerät brauchst du die exportierte Sicherung aus BR-030.
+
+## Änderungsverlauf
+
+### LOG-01 · Welche Funktionen sind hinzugekommen?
+
+| Stand | Änderung |
+| --- | --- |
+| Aktuell | Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen. |
+| Pull Request 16 | Bestleistung, letzte Trainingsleistung und Empfehlung getrennt. Satzdetails sind aufklappbar. |
+| Version 5 | Zentraler Übungskatalog, Archiv, Muskelzuordnung und eigene Scrollbereiche für Dialoge. |
+| Version 4 | Leistungsdiagramme, Trainingshäufigkeit und Muskelgruppen. |
+| Version 3 | Planeditor, Empfehlungen und Darstellung nach System, Hell oder Dunkel. |
+| Version 2 | Flexible Arbeitssätze, Aufwärmsätze, Last und Reserve. |
