@@ -35,10 +35,12 @@ function renderRecommendation(){
 function setPerformanceText(sets,unit){
   return sets.map(set=>`${set.repetitions} ${unit}${set.weight!==''?' · '+Number(set.weight).toLocaleString('de-DE')+' kg':''}${set.rir!==''?' · RIR '+set.rir:''}`).join(' / ');
 }
-function extraSetSummary(sets) {
-  if (!sets?.length) return '';
-  const total = sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
-  return sets.length + (sets.length === 1 ? ' Zusatzsatz' : ' Zusatzsätze') + ' · ' + total + ' Wdh. zusätzlich';
+function extraSetSummary(group, unit) {
+  if (!group.extraSets?.length) return '';
+  const count = group.extraSets.length;
+  const additional = group.extraSets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+  const overall = group.sets.reduce((sum, set) => sum + Number(set.repetitions), additional);
+  return count + (count === 1 ? ' Zusatzsatz' : ' Zusatzsätze') + ' · +' + additional + ' ' + unit + ' · ' + overall + ' ' + unit + ' gesamt';
 }
 
 function strengthPrescription(exercise) {
@@ -53,9 +55,9 @@ function adviceMarkup(history, exercise, phaseId) {
   if (previous) {
     lines.push('<p class="small previous-performance"><strong>' + escapeHtml(previous.date) + '</strong> ' +
       escapeHtml(setPerformanceText(previous.sets, exercise.unit)) + '</p>');
-    if (previous.extraSets?.length) lines.push('<p class="small">' + escapeHtml(extraSetSummary(previous.extraSets)) + '</p>');
+    if (previous.extraSets?.length) lines.push('<p class="small">' + escapeHtml(extraSetSummary(previous, exercise.unit)) + '</p>');
   }
-  if (advice.record) lines.push('<p class="small"><strong>Neuer Wiederholungsrekord bei gleicher Last und Satzanzahl.</strong></p>');
+  if (advice.record) lines.push('<p class="small"><strong>Neuer Bestwert in den Plansätzen bei gleicher Last.</strong></p>');
   if (isStrengthExercise(phaseId, exercise)) lines.push('<p class="small">' + escapeHtml(strengthPrescription(exercise)) + '</p>');
   for (const text of [advice.comparison, advice.message, advice.target]) {
     if (text) lines.push('<p class="small muted">' + escapeHtml(text) + '</p>');

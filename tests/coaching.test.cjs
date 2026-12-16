@@ -122,3 +122,40 @@ test('MK reports load changes without claiming progress when effort increases or
   assert.match(compare(workout(4,'1','')).message,/Gewicht fehlt/);
   assert.equal(context.progressionAdvice([{...workout(),matches:false},workout()],exercise,'MK').comparison,'');
 });
+
+function sessionWithExtras(plan, phase, sets) {
+  const entry = {split:'pull', phase, planSnapshot:[plan], exercises:{[plan.id]:{sets}}};
+  return context.comparableExerciseHistory([['2026-01-12',entry]],'pull',phase,plan)[0];
+}
+
+test('KA counts the first four planned sets and gives guidance even with different extra loads', () => {
+  const plan = {...exercise, repetitions:'4–5', rest:'2 min'};
+  const sets = [6,5,5,5,4].map(repetitions => ({type:'work',repetitions,weight:'0',rir:''}));
+  const previous = sessionWithExtras(plan,'KA',sets.slice(0,4));
+  const latest = sessionWithExtras(plan,'KA',[...sets,{...sets[0],weight:'2'}]);
+  const result = context.progressionAdvice([previous,latest],plan,'KA');
+  assert.equal(result.best,previous);
+  assert.equal(result.record,false);
+  assert.equal(result.previous.extraSets.length,2);
+  assert.match(result.comparison,/4 von 4 Plansätzen mit mindestens 5 Wdh/);
+  assert.match(result.message,/weitere saubere Wiederholung/);
+  const unknown = sessionWithExtras(plan,'KA',sets.map(set => ({...set,weight:''})));
+  const incompleteLoad = context.progressionAdvice([previous,unknown],plan,'KA');
+  assert.match(incompleteLoad.comparison,/4 von 4/);
+  assert.match(incompleteLoad.message,/Gewicht fehlt.*0 kg/);
+  assert.equal(incompleteLoad.best,undefined);
+});
+
+test('Extra sets cannot replace earlier blanks or force a comparison for explosive movements', () => {
+  const sets = workout().sets;
+  sets[1].repetitions = '';
+  const withExtras = [...sets,{...sets[0],type:'warmup'},sets[1],sets[0]];
+  for (const phase of ['KA','EK']) {
+    const latest = sessionWithExtras(exercise,phase,withExtras);
+    assert.equal(latest.positions.join(','),'1,3,4');
+    assert.equal(latest.extraPositions.join(','),'2');
+    const result = context.progressionAdvice([latest,latest],exercise,phase);
+    assert.equal(result.best,undefined);
+    assert.match(result.message,phase === 'EK' ? /Geschwindigkeit/ : /3 von 4 Plansätzen/);
+  }
+});

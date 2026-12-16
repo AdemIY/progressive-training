@@ -22,9 +22,6 @@ function analyticsExerciseKey(splitId, exercise, variant) {
 function analyticsExerciseName(exercise, variant) {
   return exercise.id==='decline'?(variant==='dips'?'Dips':'Erhöhte Liegestütze'):exercise.name;
 }
-function analyticsWorkSets(record) {
-  return (record?.sets??[]).filter(set=>set.type==='work' && set.repetitions!=='' && Number.isFinite(Number(set.repetitions)) && Number(set.repetitions)>0);
-}
 function analyticsLoad(set) {
   return set.weight!=='' && set.weight!=null && Number.isFinite(Number(set.weight)) && Number(set.weight)>=0 ? Number(set.weight):null;
 }
@@ -33,9 +30,10 @@ function analyticsReserve(set) {
 }
 function analyticsRecords(history) {
   return history.filter(([,session])=>session.status==='done').flatMap(([date,session])=>(session.planSnapshot??[]).flatMap(exercise=>{
-    const record=session.exercises?.[exercise.id],sets=analyticsWorkSets(record);
-    if(!sets.length)return [];
-    const plannedSets = isStrengthExercise(session.phase, exercise) ? strengthSetGroups(record.sets, exercise.sets).sets : sets;
+    const record = session.exercises?.[exercise.id];
+    const {sets: plannedSets, extraSets} = groupWorkSets(record?.sets ?? [], exercise.sets);
+    const sets = [...plannedSets, ...extraSets];
+    if (!sets.length) return [];
     return [{date,plannedSets,splitId:session.split,phaseId:session.phase,exercise,sets,key:analyticsExerciseKey(session.split,exercise,record.variant),name:analyticsExerciseName(exercise,record.variant),variant:record.variant}];
   })).sort((first,second)=>first.date.localeCompare(second.date));
 }
@@ -49,7 +47,7 @@ function analyticsCatalog(records, plans) {
   return [...catalog.values()];
 }
 function analyticsExplosive(record) {
-  return record.phaseId==='EK' && (['pushup','pullup','squat','sled'].includes(record.exercise.id)||/explosiv|sprung|schnell/i.test(record.exercise.guidance));
+  return isExplosiveExercise(record.phaseId, record.exercise);
 }
 function analyticsSeries(records, exerciseKey, phaseId) {
   const groups=new Map();
@@ -62,18 +60,18 @@ function analyticsSeries(records, exerciseKey, phaseId) {
   }
   for(const record of records.filter(item=>item.key===exerciseKey&&item.phaseId===phaseId)){
     if(analyticsExplosive(record))continue;
-    const {exercise,sets}=record;
+    const {exercise, plannedSets} = record;
     if(phaseId==='MK'&&exercise.unit==='Wdh.'){
       // Best documented load at exactly the same repetition count and reserve.
-      for(const set of record.plannedSets){const load=analyticsLoad(set),reserve=analyticsReserve(set);if(load===null||reserve===null)continue;
+      for(const set of plannedSets){const load=analyticsLoad(set),reserve=analyticsReserve(set);if(load===null||reserve===null)continue;
         const repetitions=Number(set.repetitions);
         add(record,['load',repetitions,reserve],`${repetitions} Wdh. · RIR ${reserve}`,'kg',load);
       }
     }else{
-      // Only equally sized, uniformly loaded work-set groups, matching the prescription.
-      const load=analyticsLoad(sets[0]);
-      if(load===null||sets.length!==exercise.sets||sets.some(set=>analyticsLoad(set)!==load))continue;
-      add(record,['total',load,sets.length],`${sets.length} Sätze · ${load.toLocaleString('de-DE')} kg`,exercise.unit,sets.reduce((sum,set)=>sum+Number(set.repetitions),0));
+      const load = uniformLoad(plannedSets);
+      if (load === null || plannedSets.length !== exercise.sets) continue;
+      const total = plannedSets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+      add(record, ['total', load, plannedSets.length], plannedSets.length + ' Plansätze · ' + load.toLocaleString('de-DE') + ' kg', exercise.unit, total);
     }
   }
   return [...groups.values()].map(group=>{

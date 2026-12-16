@@ -7,17 +7,17 @@
   <title>Training · Calisthenics</title>
   <link rel="stylesheet" href="assets/css/styles.css?v=5.1.9">
   <script src="assets/js/domain/training-plan.js?v=5.0.1" defer></script>
-  <script src="assets/js/domain/coaching.js?v=5.2.0" defer></script>
-  <script src="assets/js/ui/ui.js?v=5.2.0" defer></script>
-  <script src="assets/js/domain/analytics.js?v=5.2.0" defer></script>
-  <script src="assets/js/ui/analytics-chart.js?v=5.2.0" defer></script>
-  <script src="assets/js/components/training-analytics.js?v=5.1.5" defer></script>
+  <script src="assets/js/domain/coaching.js?v=5.2.1" defer></script>
+  <script src="assets/js/ui/ui.js?v=5.2.1" defer></script>
+  <script src="assets/js/domain/analytics.js?v=5.2.1" defer></script>
+  <script src="assets/js/ui/analytics-chart.js?v=5.2.1" defer></script>
+  <script src="assets/js/components/training-analytics.js?v=5.2.1" defer></script>
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/dialog-manager.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/components/exercise-catalog.js?v=5.1.5" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
-  <script src="assets/js/components/training-session.js?v=5.2.0" defer></script>
+  <script src="assets/js/components/training-session.js?v=5.2.1" defer></script>
   <script src="assets/js/components/training-calendar.js?v=5.1.2" defer></script>
   <script src="assets/js/ui/handbook.js?v=5.1.9" defer></script>
   <script src="assets/js/app.js?v=5.1.5" defer></script>
@@ -159,7 +159,20 @@
 <details id="help-BR-007">
 <summary><span>Welche Sätze zählen?</span><small>BR-007</small></summary>
 <p>„Aufwärmsatz“ fügt einen Satz vor den Arbeitssätzen ein. Zusätzliche Arbeitssätze landen am Ende. Entfernst du einen ausgefüllten Satz, fragt die App nach. Die Planvorgabe bleibt erhalten.</p>
-<p>Bei Maximalkraft mit Wiederholungen zählt die Zusammenfassung positive Arbeitssätze im Plan und Zusatzsätze getrennt. Bei den übrigen Übungen zählt dort auch eine eingetragene Null als erfasster Satz. Für Leistungsvergleiche und Muskelstatistik zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.</p>
+<p>Die Zusammenfassung trennt Plansätze und Zusatzsätze für alle Kraftarten. Für die Auswertung zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.</p>
+</details>
+<details id="help-BR-034">
+<summary><span>Kann ich bei jeder Kraftart zusätzliche Sätze machen?</span><small>BR-034</small></summary>
+<p>Ja. Wähle im Trainingsdialog „+ Arbeitssatz“. Bei Maximalkraft, Kraftausdauer und Explosivkraft zählen die ersten Arbeitssätze bis zur geplanten Anzahl als Plansätze. Alle weiteren Arbeitssätze sind Zusatzsätze. Die Aufteilung gilt für Wiederholungen, Meter und Sekunden. Die Gesamtsumme umfasst beide Gruppen. So siehst du dein gesamtes Training und kannst die gleiche Anzahl Sätze vergleichen.</p>
+<p>Beispiel mit vier geplanten Klimmzug-Sätzen und 6 / 5 / 5 / 5 / 4 Wiederholungen. Die ersten vier ergeben 21. Der Zusatzsatz bringt 4 dazu, insgesamt sind es 25. Bei einer Vorgabe von 4 × 4–5 hast du in allen vier Plansätzen mindestens fünf Wiederholungen geschafft. Für diesen Hinweis brauchst du kein Gewicht einzutragen.</p>
+<table><thead><tr><th scope="col">Situation</th><th scope="col">Was passiert?</th></tr></thead><tbody>
+<tr><th scope="row">Mehr Sätze als geplant</th><td>Die Zusatzsätze und die Gesamtsumme stehen im Dialog. Zusatzsätze zählen beim Trainingsvolumen mit. Bestwerte, Empfehlungen zur Steigerung und Leistungskurven nutzen die Plansätze.</td></tr>
+<tr><th scope="row">Ein Plansatz bleibt leer oder hat den Wert null</th><td>Ein späterer Zusatzsatz ersetzt die Lücke nicht. Die App zeigt den erfassten Teil. Für einen Vergleich ganzer Satzfolgen müssen alle Plansätze vorliegen.</td></tr>
+<tr><th scope="row">Du entfernst eine Satzzeile</th><td>Die folgenden Arbeitssätze rücken auf. Die gespeicherte Reihenfolge entscheidet.</td></tr>
+<tr><th scope="row">Das Gewicht fehlt oder wechselt in den Plansätzen</th><td>Die Summen bleiben sichtbar. Ein Vergleich bei gleicher Last entfällt. Bei reinem Körpergewicht trägst du 0 kg ein. Die Last der Zusatzsätze ist für diesen Vergleich egal.</td></tr>
+<tr><th scope="row">Explosive Hauptübung</th><td>Du siehst deine Sätze und die Gesamtsumme. Die App kann daraus keine Bewegungsgeschwindigkeit ableiten.</td></tr>
+</tbody></table>
+<p>Beim Öffnen früherer Einträge wendet die App die Aufteilung auf die damalige Satzvorgabe an. Dadurch können bisher ausgeschlossene Einheiten im Verlauf und in den Bestwerten auftauchen. Gespeicherte Einträge und Pläne bleiben unverändert.</p>
 </details>
 <details id="help-BR-008">
 <summary><span>Was bedeuten Last, RIR und Wdh.?</span><small>BR-008</small></summary>
@@ -214,12 +227,12 @@
 </details>
 <details id="help-BR-014">
 <summary><span>Wann gelten andere Steigerungsregeln?</span><small>BR-014</small></summary>
-<p>Bei KA ohne den Hinweis „Muskelaufbau“ zählt eine kleine Steigerung der Wiederholungen bei gleicher Last und Pause. Für Meter und Sekunden vergleicht die App Strecke oder Dauer.</p>
+<p>Bei KA mit Wiederholungen ohne den Hinweis „Muskelaufbau“ siehst du, wie viele Plansätze die Obergrenze erreichen. Bei einheitlicher Last schlägt die App eine saubere Wiederholung mehr bei gleicher Last und Pause vor, wenn möglich. Für Meter und Sekunden vergleicht die App Strecke oder Dauer.</p>
 <p>Bei explosiven Hauptübungen wie Sprungkniebeugen lässt sich die Bewegungsgeschwindigkeit aus Wiederholungen nicht ablesen. Deshalb erscheint ein Hinweis zur Ausführungsqualität. Für ergänzende Übungen im EK-Plan kann ein normaler Vergleich möglich sein.</p>
 </details>
 <details id="help-BR-015">
 <summary><span>Was bedeutet der Hinweis auf Stagnation?</span><small>BR-015</small></summary>
-<p>Bei MK mit Wiederholungen erinnert die App nur dann an Technik und Erholung, wenn die letzten drei Einträge zur Übung bei derselben Vorgabe in jedem Plansatz dieselbe Last, Wiederholungszahl und geschätzte Reserve zeigen und das Steigerungsziel noch offen ist. Fehlt RIR, entfällt der Hinweis. Bei den anderen auswertbaren Übungen gilt weiterhin die gleiche Summe in drei vergleichbaren Einheiten.</p>
+<p>Bei MK mit Wiederholungen erinnert die App nur dann an Technik und Erholung, wenn die letzten drei Einträge zur Übung bei derselben Vorgabe in jedem Plansatz dieselbe Last, Wiederholungszahl und geschätzte Reserve zeigen und das Steigerungsziel noch offen ist. Fehlt RIR, entfällt der Hinweis. Bei den anderen auswertbaren Übungen weist die App auf die gleiche Summe der Plansätze in drei vergleichbaren Einheiten hin. Die Verteilung und die Zusatzsätze können sich dabei unterscheiden.</p>
 </details>
 <details id="help-BR-033">
 <summary><span>Wie vergleiche ich Maximalkraft mit Zusatzsätzen?</span><small>BR-033</small></summary>
@@ -245,7 +258,7 @@
 </details>
 <details id="help-BR-017">
 <summary><span>Wie entsteht die persönliche Bestleistung?</span><small>BR-017</small></summary>
-<p>Die App vergleicht ganze Satzfolgen. Bei MK mit Wiederholungen heißt die Zeile „Wiederholungsbestwert“ und umfasst nur die Plansätze. Entscheidend ist die höchste Summe bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.</p>
+<p>Die App vergleicht ganze Satzfolgen. Bei Wiederholungen heißt die Zeile „Wiederholungsbestwert“, bei Metern und Sekunden „Bestwert der Plansätze“. Nur die Plansätze zählen. Entscheidend ist die höchste Summe bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.</p>
 <table><thead><tr><th scope="col">Frühere Einheit bei 6 kg</th><th scope="col">Summe</th></tr></thead><tbody>
 <tr><th scope="row">1. Dezember · 5 / 4 / 4 / 3</th><td>16 Wdh.</td></tr>
 <tr><th scope="row">7. Dezember · 5 / 6 / 5 / 4</th><td>20 Wdh.</td></tr>
@@ -258,7 +271,7 @@
 <table><thead><tr><th scope="col">Beobachtung</th><th scope="col">Was du prüfen kannst</th></tr></thead><tbody>
 <tr><th scope="row">Nur die letzte Leistung ist sichtbar</th><td>Für eine Bestleistung braucht es mindestens zwei vergleichbare frühere Einheiten.</td></tr>
 <tr><th scope="row">Du hast die Last gewechselt</th><td>Die letzte Leistung legt die Gewichtsklasse für den Vergleich fest.</td></tr>
-<tr><th scope="row">Du hast Sätze ergänzt oder ausgelassen</th><td>Bei MK mit Wiederholungen müssen die Plansätze vollständig sein. Zusatzsätze sind erlaubt. Sonst muss die Anzahl zum Plan passen.</td></tr>
+<tr><th scope="row">Du hast Sätze ergänzt oder ausgelassen</th><td>Für den Bestwert müssen die Plansätze vollständig sein. Zusatzsätze sind bei allen Kraftarten erlaubt.</td></tr>
 <tr><th scope="row">Du hast die Vorgabe geändert</th><td>Auch andere Pausen oder Ausführungshinweise ändern die Vergleichsbasis.</td></tr>
 <tr><th scope="row">Du trainierst explosiv</th><td>Für explosive Hauptübungen gilt BR-014.</td></tr>
 </tbody></table>
@@ -272,7 +285,7 @@
 <p>Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet.</p>
 <table><thead><tr><th scope="col">Messung</th><th scope="col">Vergleich</th></tr></thead><tbody>
 <tr><th scope="row">MK mit Wiederholungen</th><td>Höchste Last eines Plansatzes pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen.</td></tr>
-<tr><th scope="row">Andere auswertbare Übungen</th><td>Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last und vollständiger Satzanzahl.</td></tr>
+<tr><th scope="row">Andere auswertbare Übungen</th><td>Summe der Wiederholungen, Meter oder Sekunden in den vollständigen Plansätzen bei gleicher Last.</td></tr>
 <tr><th scope="row">Explosive Hauptübungen</th><td>Keine Leistungskurve aus Wiederholungen allein.</td></tr>
 </tbody></table>
 <p>Beispiel für Klimmzüge mit fünf Wiederholungen und RIR 1. Der Wechsel von 6 auf 7 kg kann im MK-Diagramm einen Rekord ergeben. Die Bestleistung im Trainingsdialog vergleicht dagegen Summen innerhalb derselben Last.</p>
@@ -382,7 +395,8 @@
 <details id="help-LOG-01">
 <summary><span>Welche Funktionen sind hinzugekommen?</span><small>LOG-01</small></summary>
 <table><thead><tr><th scope="col">Stand</th><th scope="col">Änderung</th></tr></thead><tbody>
-<tr><th scope="row">Aktuell</th><td>MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen.</td></tr>
+<tr><th scope="row">Aktuell</th><td>Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen.</td></tr>
+<tr><th scope="row">Pull Request 18</th><td>MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen.</td></tr>
 <tr><th scope="row">Pull Request 17</th><td>Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen.</td></tr>
 <tr><th scope="row">Pull Request 16</th><td>Bestleistung, letzte Trainingsleistung und Empfehlung getrennt. Satzdetails sind aufklappbar.</td></tr>
 <tr><th scope="row">Version 5</th><td>Zentraler Übungskatalog, Archiv, Muskelzuordnung und eigene Scrollbereiche für Dialoge.</td></tr>
