@@ -35,9 +35,32 @@ function renderRecommendation(){
 function setPerformanceText(sets,unit){
   return sets.map(set=>`${set.repetitions} ${unit}${set.weight!==''?' · '+Number(set.weight).toLocaleString('de-DE')+' kg':''}${set.rir!==''?' · RIR '+set.rir:''}`).join(' / ');
 }
-function adviceMarkup(history,exercise,phaseId){
-  const advice=progressionAdvice(history,exercise,phaseId);
-  return `${advice.previous?`<p class="small previous-performance"><strong>${escapeHtml(advice.previous.date)}:</strong> ${escapeHtml(setPerformanceText(advice.previous.sets,exercise.unit))}</p>`:''}<p class="small muted">${escapeHtml(advice.message)}</p>${advice.record?'<p class="small"><strong>Neuer dokumentierter Wiederholungsrekord bei gleicher Last und Satzanzahl.</strong></p>':''}`;
+function extraSetSummary(sets) {
+  if (!sets?.length) return '';
+  const total = sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+  return sets.length + (sets.length === 1 ? ' Zusatzsatz' : ' Zusatzsätze') + ' · ' + total + ' Wdh. zusätzlich';
+}
+
+function strengthPrescription(exercise) {
+  const warmup = /zusatzgewicht/i.test(exercise.guidance) ? 'Aufwärmen ohne Zusatzgewicht. ' : '';
+  return warmup + exercise.sets + ' × ' + exercise.repetitions + ' Wdh. · ' + exercise.rest + ' Pause · ' + exercise.guidance;
+}
+
+function adviceMarkup(history, exercise, phaseId) {
+  const advice = progressionAdvice(history, exercise, phaseId);
+  const previous = advice.previous;
+  const lines = [];
+  if (previous) {
+    lines.push('<p class="small previous-performance"><strong>' + escapeHtml(previous.date) + '</strong> ' +
+      escapeHtml(setPerformanceText(previous.sets, exercise.unit)) + '</p>');
+    if (previous.extraSets?.length) lines.push('<p class="small">' + escapeHtml(extraSetSummary(previous.extraSets)) + '</p>');
+  }
+  if (advice.record) lines.push('<p class="small"><strong>Neuer Wiederholungsrekord bei gleicher Last und Satzanzahl.</strong></p>');
+  if (isStrengthExercise(phaseId, exercise)) lines.push('<p class="small">' + escapeHtml(strengthPrescription(exercise)) + '</p>');
+  for (const text of [advice.comparison, advice.message, advice.target]) {
+    if (text) lines.push('<p class="small muted">' + escapeHtml(text) + '</p>');
+  }
+  return lines.join('');
 }
 function renderPlanProgression(){
   const history=completedSessions(dateKey(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+1)));

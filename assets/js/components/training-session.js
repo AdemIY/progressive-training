@@ -70,7 +70,6 @@ document.addEventListener('alpine:init', () => {
           variant,
           setRecords: (record?.sets ?? Array.from({length: exercise.sets}, () => emptySet())).map(set => this.makeSet(set)),
           advice: this.exerciseAdvice(exercise, variant),
-          prescription: 'Vorgabe: ' + exercise.sets + ' × ' + exercise.repetitions + ' ' + exercise.unit + ' · ' + exercise.rest + ' Pause · ' + exercise.guidance,
           measurementLabel: exercise.unit === 'm' ? 'Distanz (m)' : exercise.unit === 's' ? 'Dauer (s)' : 'Wdh.'
         };
       });
@@ -80,9 +79,15 @@ document.addEventListener('alpine:init', () => {
       const prescription = exercise.id === 'decline' && variant === 'dips' && exercise.repetitions === '5–6' ? {...exercise, repetitions: '5–7'} : exercise;
       const advice = progressionAdvice(history, prescription, this.phaseId);
       const performances = [];
-      if (advice.best) performances.push(this.performanceRow(advice.best, exercise.unit, 'Persönliche Bestleistung'));
+      const strength = isStrengthExercise(this.phaseId, prescription);
+      const plan = strength ? strengthPrescription(prescription) :
+        'Vorgabe: ' + prescription.sets + ' × ' + prescription.repetitions + ' ' + prescription.unit + ' · ' + prescription.rest + ' Pause · ' + prescription.guidance;
+      if (advice.best) performances.push(this.performanceRow(advice.best, exercise.unit, strength ? 'Wiederholungsbestwert' : 'Persönliche Bestleistung'));
       if (advice.previous) performances.push(this.performanceRow(advice.previous, exercise.unit, 'Letzte Trainingsleistung'));
-      return {performances, message: advice.message, record: advice.record};
+      return {
+        performances, plan, message: advice.message, target: advice.target ?? '', comparison: advice.comparison ?? '',
+        record: advice.record ? (strength ? 'Neuer Wiederholungsbestwert bei gleicher Last' : 'Neuer Bestwert in der letzten Einheit') : ''
+      };
     },
     performanceRow(session, unit, label) {
       const total = session.sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
@@ -92,8 +97,12 @@ document.addEventListener('alpine:init', () => {
         label,
         date: session.date.split('-').reverse().join('.'),
         summary: total + ' ' + unit + weight,
+        extra: extraSetSummary(session.extraSets),
         sequence: session.sets.map(set => set.repetitions).join(' / '),
-        details: session.sets.map((set, index) => 'Satz ' + (index + 1) + ' · ' + setPerformanceText([set], unit))
+        details: [
+          ...session.sets.map((set, index) => 'Satz ' + (session.positions?.[index] ?? index + 1) + ' · ' + setPerformanceText([set], unit)),
+          ...(session.extraSets ?? []).map((set, index) => 'Zusatzsatz ' + (index + 1) + ' · ' + setPerformanceText([set], unit))
+        ]
       };
     },
     updateVariant(exercise, event) {
@@ -139,6 +148,13 @@ document.addEventListener('alpine:init', () => {
       const completed = exercise.setRecords.filter(set => set.repetitions !== '' && Number.isInteger(Number(set.repetitions)) && Number(set.repetitions) >= 0 && Number(set.repetitions) <= 99999);
       const work = completed.filter(set => set.type === 'work');
       const warmup = completed.length - work.length;
+      if (isStrengthExercise(this.phaseId, exercise)) {
+        const {sets, extraSets} = strengthSetGroups(exercise.setRecords, exercise.prescribedSets);
+        const repetitions = sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+        const planned = sets.length + '/' + exercise.prescribedSets + ' Arbeitssätze erfasst · ' + repetitions + ' Wdh.';
+        const warmupText = warmup ? warmup + (warmup === 1 ? ' Aufwärmsatz' : ' Aufwärmsätze') : '';
+        return [planned, extraSetSummary(extraSets), warmupText].filter(Boolean).join(' · ');
+      }
       const total = work.reduce((sum, set) => sum + Number(set.repetitions), 0);
       const difference = work.length - exercise.prescribedSets;
       return work.length + '/' + exercise.prescribedSets + ' Arbeitssätze erfasst · ' + total + ' ' + exercise.unit + ' gesamt' + (difference > 0 ? ' · +' + difference + ' über Plan' : '') + (warmup ? ' · ' + warmup + ' ' + (warmup === 1 ? 'Aufwärmsatz' : 'Aufwärmsätze') : '');

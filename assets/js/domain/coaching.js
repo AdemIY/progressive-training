@@ -49,6 +49,90 @@ function rankTrainingOptions(splits,history,key,readiness='unknown') {
     return {splitId:split.id,days,monthCount,goal:split.goal,workSets,lastWork,eligible,score,readiness};
   }).sort((a,b)=>Number(b.eligible)-Number(a.eligible)||b.score-a.score);
 }
+function isStrengthExercise(phaseId, exercise) {
+  return phaseId === 'MK' && exercise.unit === 'Wdh.' && !/explosiv|sprungkniebeugen/i.test(exercise.guidance);
+}
+
+function strengthSetGroups(sets, plannedCount) {
+  // Assign positions before filtering so an extra set never fills a gap in the plan.
+  const work = sets.filter(set => set.type === 'work');
+  const measured = set => Number.isInteger(Number(set.repetitions)) && Number(set.repetitions) > 0 && Number(set.repetitions) <= 99999;
+  const planned = work.slice(0, plannedCount);
+  return {
+    sets: planned.filter(measured),
+    positions: planned.flatMap((set, index) => measured(set) ? [index + 1] : []),
+    extraSets: work.slice(plannedCount).filter(measured)
+  };
+}
+
+function hasMeasurement(value) {
+  return value !== '' && value != null && Number.isFinite(Number(value));
+}
+
+function strengthComparison(history, exercise) {
+  const prior = history.at(-2);
+  if (!prior || !prior.matches || prior.sets.length !== exercise.sets) return '';
+  const previousLoad = uniformLoad(prior.sets);
+  if (previousLoad === null) return '';
+  const latest = history.at(-1);
+  const load = uniformLoad(latest.sets);
+  const loadText = previousLoad === load ? 'Gleiche Last' :
+    previousLoad.toLocaleString('de-DE') + ' → ' + load.toLocaleString('de-DE') + ' kg';
+  const changes = field => latest.sets.map((set, index) => Number(set[field]) - Number(prior.sets[index][field]));
+  const repetitions = changes('repetitions');
+  const sameRepetitions = repetitions.every(change => change === 0);
+  const sameOrMore = repetitions.every(change => change >= 0);
+  const repetitionText = sameRepetitions ? 'gleiche Wiederholungen' : sameOrMore ? 'mehr Wiederholungen' :
+    repetitions.every(change => change <= 0) ? 'weniger Wiederholungen' : 'andere Satzverteilung';
+  const summary = loadText + ', ' + repetitionText + '. ';
+  if (![...latest.sets, ...prior.sets].every(set => hasMeasurement(set.rir))) {
+    return summary + 'RIR fehlt für den Vergleich der Reserve.';
+  }
+  const reserve = changes('rir');
+  const reserveMaintained = reserve.every(change => change >= 0);
+  const sameReserve = reserve.every(change => change === 0);
+  if (load === previousLoad && sameRepetitions && sameReserve) return summary + 'Gleiche geschätzte Reserve.';
+  if (load === previousLoad && sameRepetitions && reserveMaintained) {
+    return summary + 'Mehr geschätzte Reserve spricht für möglichen Fortschritt.';
+  }
+  if (load >= previousLoad && sameOrMore && reserveMaintained) {
+    return summary + 'Möglicher Fortschritt bei mindestens gleicher geschätzter Reserve.';
+  }
+  if (!reserveMaintained) return summary + 'In mindestens einem Satz war die geschätzte Reserve geringer.';
+  return summary + 'Kein eindeutiger Kraftvergleich.';
+}
+
+function strengthAdvice(history, exercise, result, load) {
+  const {sets} = result.previous;
+  const upper = Number(exercise.repetitions.split(/[-–]/).at(-1));
+  const belowTarget = sets.findIndex(set => Number(set.repetitions) < upper);
+  const missingReserve = sets.some(set => !hasMeasurement(set.rir));
+  const noReserve = sets.some(set => Number(set.rir) < 1);
+  const ready = belowTarget === -1 && !missingReserve && !noReserve;
+  const weight = load.toLocaleString('de-DE') + ' kg';
+  result.target = 'Ziel für die Steigerung · ' + exercise.sets + ' × ' + upper + ' Wdh. mit mindestens 1 Wdh. Reserve pro Satz.';
+  result.comparison = strengthComparison(history, exercise);
+  result.stagnation = !ready && !missingReserve && history.length >= 3 && history.slice(-3).every(entry =>
+    entry.matches && entry.sets.length === exercise.sets && uniformLoad(entry.sets) === load &&
+    entry.sets.every((set, index) => hasMeasurement(set.rir) && Number(set.rir) === Number(sets[index].rir) &&
+      Number(set.repetitions) === Number(sets[index].repetitions)));
+  if (ready) {
+    result.message = load > 0 || /zusatzgewicht|muskelaufbau/i.test(exercise.guidance)
+      ? 'Ziel bei ' + weight + ' erreicht. Bei sauberer, schmerzfreier Technik die kleinste verfügbare Laststeigerung prüfen.'
+      : 'Ziel mit Körpergewicht erreicht. Eine schwierigere Variante prüfen.';
+  } else {
+    result.message = 'Last beibehalten (' + weight + ').';
+    if (belowTarget !== -1) {
+      result.message += ' In Satz ' + (belowTarget + 1) + ' waren es ' + sets[belowTarget].repetitions + ' von ' + upper + ' Wdh.';
+      if (sets.some(set => Number(set.repetitions) > upper)) result.message += ' Verteile die Wiederholungen gleichmäßiger.';
+    }
+    if (missingReserve) result.message += ' RIR fehlt. Reserve je Satz eintragen und Last nicht automatisch steigern.';
+    else if (noReserve) result.message += ' Mindestens ein Satz war ohne Reserve.';
+    if (result.stagnation) result.message += ' Drei Einheiten mit gleichen Satzwerten. Technik und Erholung prüfen.';
+  }
+  return result;
+}
+
 function comparableExerciseHistory(history,splitId,phaseId,exercise,variant) {
   return history.filter(([,session])=>session.split===splitId&&session.phase===phaseId).flatMap(([date,session])=>{
     const prior=session.planSnapshot?.find(item=>item.id===exercise.id);
@@ -57,12 +141,16 @@ function comparableExerciseHistory(history,splitId,phaseId,exercise,variant) {
     // A changed prescription or exercise name may represent a different movement or protocol.
     const fields=['sets','repetitions','unit','rest','guidance'];if(typeof catalogRenamedExercise!=='function'||!catalogRenamedExercise(exercise.id))fields.push('name');
     const matches=fields.every(field=>prior[field]===exercise[field]);
+    if (isStrengthExercise(phaseId, prior)) {
+      const group = strengthSetGroups(record.sets, prior.sets);
+      return group.sets.length || group.extraSets.length ? [{date, ...group, matches}] : [];
+    }
     const sets=record.sets.filter(set=>set.type==='work'&&set.repetitions!==''&&Number(set.repetitions)>0);
     return sets.length?[{date,sets,matches}]:[];
   });
 }
 function uniformLoad(sets) {
-  if(!sets.length||sets.some(set=>set.weight===''||!Number.isFinite(Number(set.weight))))return null;
+  if(!sets.length||sets.some(set=>!hasMeasurement(set.weight)))return null;
   const load=Number(sets[0].weight);return sets.every(set=>Number(set.weight)===load)?load:null;
 }
 function progressionAdvice(history,exercise,phaseId) {
@@ -71,6 +159,17 @@ function progressionAdvice(history,exercise,phaseId) {
   const result={previous:last,message:'Letzte Leistung als Orientierung nutzen.',record:false,stagnation:false};
   if(!last.matches){result.message='Vorgabe wurde geändert. Neue Vergleichsbasis aufbauen.';return result;}
   if(phaseId==='EK'&&['pushup','pullup','squat','sled'].includes(exercise.id)||/explosiv|sprungkniebeugen/i.test(exercise.guidance)){result.message='Bewegungsqualität und Geschwindigkeit selbst prüfen; Wiederholungen allein messen keine Explosivkraft.';return result;}
+  const strength = isStrengthExercise(phaseId, exercise);
+  if (strength && last.sets.length !== exercise.sets) {
+    result.message = last.sets.length + ' von ' + exercise.sets + ' Plansätzen mit Wiederholungen erfasst. Für den Gewichtsvergleich fehlen Plansätze.';
+    return result;
+  }
+  if (strength && load === null) {
+    result.message = last.sets.some(set => !hasMeasurement(set.weight))
+      ? 'Gewicht fehlt. Für den Vergleich eine einheitliche Last je Plansatz eintragen. Bei reinem Körpergewicht gilt 0 kg.'
+      : 'Die Gewichte der Plansätze waren unterschiedlich. Deshalb gibt es keine gemeinsame Gewichtsempfehlung.';
+    return result;
+  }
   if(load===null||last.sets.length!==exercise.sets){result.message='Für automatische Vergleiche gleiche Arbeitssatzanzahl und vollständige, einheitliche Last erfassen.';return result;}
   const comparable=history.filter(item=>item.matches&&item.sets.length===exercise.sets&&uniformLoad(item.sets)===load);
   const totals=comparable.map(item=>item.sets.reduce((sum,set)=>sum+Number(set.repetitions),0));
@@ -80,6 +179,7 @@ function progressionAdvice(history,exercise,phaseId) {
     result.best = comparable[bestIndex];
   }
   result.record=totals.length>1&&total>Math.max(...totals.slice(0,-1));
+  if (strength) return strengthAdvice(history, exercise, result, load);
   result.stagnation=totals.length>=3&&totals.slice(-3).every(value=>value===total);
   const upper=Number(exercise.repetitions.split(/[-–]/).at(-1));
   const reached=last.sets.every(set=>Number(set.repetitions)>=upper);

@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const context=vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','assets','js','domain','analytics.js'),'utf8'),context);
+for (const file of ['coaching.js','analytics.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,'..','assets','js','domain',file),'utf8'),context);
 const exercise={id:'pushup',name:'Liegestütze',sets:2,repetitions:'3–5',rest:'3 min',unit:'Wdh.',guidance:'Mit Zusatzgewicht'};
 const work=(weight='5',repetitions='5',rir='2')=>({type:'work',weight,repetitions,rir});
 const session=(date,sets,phase='MK',status='done',plan=exercise,variant='decline')=>[date,{split:'push',phase,status,planSnapshot:[plan],exercises:{[plan.id]:{sets,variant}}}];
@@ -33,4 +33,15 @@ test('Muscle sets distinguish primary and secondary, and unknown exercises stay 
 });
 test('Frequency excludes planned and dates outside selected month',()=>{
  const count=context.analyticsFrequency(history,'2026-12-02','2026-12-31',[{id:'push',name:'Push',goal:6}]);assert.equal(count[0].count,1);
+});
+
+test('MK extra sets remain in muscle volume but cannot create a load record or replace a missing set', () => {
+  const records = context.analyticsRecords([
+    session('2026-12-01',[work(),work(),work('9')]),
+    session('2026-12-02',[work('6'),work('6',''),work('10')])
+  ]);
+  const [series] = context.analyticsSeries(records,key,'MK');
+  assert.equal(series.points.map(point => point.value).join(','),'5,6');
+  const volume = context.analyticsMuscleVolume(records,'2026-12-01','2026-12-07',{},[exercise]);
+  assert.equal(volume.totalSets,5);
 });

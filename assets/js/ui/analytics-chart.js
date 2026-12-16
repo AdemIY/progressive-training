@@ -28,7 +28,7 @@ function analyticsChartModel(points,series,phase){
     change:points.length<2?'–':(delta>0?'+':'')+format(delta),
     count:points.length,
     graph,
-    explanation:phase==='MK'&&unit==='kg'?'Last bei gleicher Wiederholungszahl und RIR (keine 1RM-Schätzung).':'Summe bei gleicher Last, Satzanzahl und Planvorgabe.',
+    explanation:phase==='MK'&&unit==='kg'?'Höchste Last eines Plansatzes bei gleicher Wiederholungszahl und gleichem RIR (keine 1RM-Schätzung).':'Summe bei gleicher Last, Satzanzahl und Planvorgabe.',
     valuesLabel:'Messwerte anzeigen ('+unit+')',
     values:points.map(point=>({date:point.date,dateLabel:analyticsDateLabel(point.date),value:format(point.value),record:point.personalRecord?'Ja':'–'}))
   };

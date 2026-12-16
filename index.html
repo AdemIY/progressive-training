@@ -7,17 +7,17 @@
   <title>Training · Calisthenics</title>
   <link rel="stylesheet" href="assets/css/styles.css?v=5.1.9">
   <script src="assets/js/domain/training-plan.js?v=5.0.1" defer></script>
-  <script src="assets/js/domain/coaching.js?v=5.1.8" defer></script>
-  <script src="assets/js/ui/ui.js?v=5.1.1" defer></script>
-  <script src="assets/js/domain/analytics.js?v=5.0.1" defer></script>
-  <script src="assets/js/ui/analytics-chart.js?v=5.1.4" defer></script>
+  <script src="assets/js/domain/coaching.js?v=5.2.0" defer></script>
+  <script src="assets/js/ui/ui.js?v=5.2.0" defer></script>
+  <script src="assets/js/domain/analytics.js?v=5.2.0" defer></script>
+  <script src="assets/js/ui/analytics-chart.js?v=5.2.0" defer></script>
   <script src="assets/js/components/training-analytics.js?v=5.1.5" defer></script>
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/dialog-manager.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/components/exercise-catalog.js?v=5.1.5" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
-  <script src="assets/js/components/training-session.js?v=5.1.8" defer></script>
+  <script src="assets/js/components/training-session.js?v=5.2.0" defer></script>
   <script src="assets/js/components/training-calendar.js?v=5.1.2" defer></script>
   <script src="assets/js/ui/handbook.js?v=5.1.9" defer></script>
   <script src="assets/js/app.js?v=5.1.5" defer></script>
@@ -159,7 +159,7 @@
 <details id="help-BR-007">
 <summary><span>Welche Sätze zählen?</span><small>BR-007</small></summary>
 <p>„Aufwärmsatz“ fügt einen Satz vor den Arbeitssätzen ein. Zusätzliche Arbeitssätze landen am Ende. Entfernst du einen ausgefüllten Satz, fragt die App nach. Die Planvorgabe bleibt erhalten.</p>
-<p>Die Zusammenfassung im Dialog zählt auch eine eingetragene Null als erfassten Satz. Für Leistungsvergleiche und Muskelstatistik zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.</p>
+<p>Bei Maximalkraft mit Wiederholungen zählt die Zusammenfassung positive Arbeitssätze im Plan und Zusatzsätze getrennt. Bei den übrigen Übungen zählt dort auch eine eingetragene Null als erfasster Satz. Für Leistungsvergleiche und Muskelstatistik zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.</p>
 </details>
 <details id="help-BR-008">
 <summary><span>Was bedeuten Last, RIR und Wdh.?</span><small>BR-008</small></summary>
@@ -198,8 +198,8 @@
 <h3>Progression</h3>
 <details id="help-BR-012">
 <summary><span>Warum soll ich das Gewicht beibehalten?</span><small>BR-012</small></summary>
-<p>Die Obergrenze gilt für jeden einzelnen Arbeitssatz. Bei 4 × 3–5 müssen alle vier Sätze mindestens fünf Wiederholungen erreichen. 5 / 6 / 5 / 4 ergibt zwar 20, im letzten Satz fehlt aber eine Wiederholung.</p>
-<p>Den Vergleich findest du im Trainingsdialog und unter dem ausgewählten Trainingsplan. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder abweichender Satzanzahl gibt sie keinen konkreten Gewichtsschritt vor.</p>
+<p>Die Obergrenze gilt für jeden einzelnen geplanten Arbeitssatz. Bei 4 × 3–5 müssen alle vier Sätze mindestens fünf Wiederholungen erreichen. 5 / 6 / 5 / 4 ergibt zwar 20, im letzten Satz fehlt aber eine Wiederholung.</p>
+<p>Den Vergleich findest du im Trainingsdialog und unter dem ausgewählten Trainingsplan. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder fehlenden Plansätzen gibt sie keinen konkreten Gewichtsschritt vor.</p>
 </details>
 <details id="help-BR-013">
 <summary><span>Wann empfiehlt die App mehr Gewicht?</span><small>BR-013</small></summary>
@@ -210,7 +210,7 @@
 <tr><th scope="row">Alle Sätze am oberen Ende mit mindestens RIR 1 und positiver Last oder Hinweis „Zusatzgewicht“ bzw. „Muskelaufbau“</th><td>Einen kleinen Gewichtsschritt prüfen.</td></tr>
 <tr><th scope="row">Alle Sätze mit Reserve, übrige Körpergewichtsübungen</th><td>Eine schwierigere Variante erwägen.</td></tr>
 </tbody></table>
-<p>Beispiel mit 6 kg und viermal fünf Wiederholungen bei mindestens RIR 1. Die App nennt 7,25 bis 8,5 kg als mögliche nächste Last. Sie addiert 1,25 bis 2,5 kg und ändert deine Eingaben nie selbst.</p>
+<p>Beispiel mit 6 kg und viermal fünf Wiederholungen bei mindestens RIR 1. Bei MK mit Zusatzgewicht schlägt die App vor, bei sauberer, schmerzfreier Technik den kleinsten verfügbaren Gewichtsschritt zu prüfen. Sie kennt deine Gewichtsstufen nicht und ändert deine Eingaben nie selbst.</p>
 </details>
 <details id="help-BR-014">
 <summary><span>Wann gelten andere Steigerungsregeln?</span><small>BR-014</small></summary>
@@ -219,7 +219,21 @@
 </details>
 <details id="help-BR-015">
 <summary><span>Was bedeutet der Hinweis auf Stagnation?</span><small>BR-015</small></summary>
-<p>Wenn die letzten drei vergleichbaren Einheiten dieselbe Summe haben, erinnert die App an Technik, Regeneration und Belastung. Auch 5 / 4 / 3 und 4 / 4 / 4 ergeben jeweils 12. Eine andere Verteilung allein verändert den Vergleich nicht.</p>
+<p>Bei MK mit Wiederholungen erinnert die App nur dann an Technik und Erholung, wenn die letzten drei Einträge zur Übung bei derselben Vorgabe in jedem Plansatz dieselbe Last, Wiederholungszahl und geschätzte Reserve zeigen und das Steigerungsziel noch offen ist. Fehlt RIR, entfällt der Hinweis. Bei den anderen auswertbaren Übungen gilt weiterhin die gleiche Summe in drei vergleichbaren Einheiten.</p>
+</details>
+<details id="help-BR-033">
+<summary><span>Wie vergleiche ich Maximalkraft mit Zusatzsätzen?</span><small>BR-033</small></summary>
+<p>Öffne eine MK-Einheit oder den Leistungsvergleich unter dem Plan. Bei Übungen mit Wiederholungen bilden die ersten Arbeitssätze bis zur geplanten Anzahl die Plansätze. Die App verwendet den damals gespeicherten Plan. Bei Übungen mit dem Hinweis „Zusatzgewicht“ steht das Aufwärmen ohne Zusatzgewicht vor den Arbeitssätzen. Markiere es als Aufwärmsatz.</p>
+<p>Beispiel mit vier geplanten Sätzen bei 6 kg. Mit 5 / 6 / 5 / 4 erreichst du 20 Wiederholungen. Ein fünfter Satz mit drei Wiederholungen macht insgesamt 23. Für den Vergleich bleiben es 20. Die sechste Wiederholung in Satz zwei gleicht die fehlende in Satz vier nicht aus. Das Ziel bleibt 4 × 5 mit mindestens einer Wiederholung Reserve je Satz.</p>
+<table><thead><tr><th scope="col">Situation</th><th scope="col">Was die App anzeigt</th></tr></thead><tbody>
+<tr><th scope="row">Mehr Sätze als geplant</th><td>Zusatzsätze zählen zum Volumen und stehen separat im Dialog. Sie ändern weder das Steigerungsziel noch den Wiederholungsbestwert oder die Lastkurve.</td></tr>
+<tr><th scope="row">Plansatz leer oder null</th><td>Ein Zusatzsatz füllt die Lücke nicht. Nach dem Löschen einer Zeile rücken die folgenden Sätze dagegen auf.</td></tr>
+<tr><th scope="row">Zu wenige Plansätze, Last fehlt oder wechselt innerhalb der Plansätze</th><td>Die App erklärt, welche Angabe fehlt oder warum die Last nicht einheitlich ist. Sie empfiehlt keine Steigerung.</td></tr>
+<tr><th scope="row">Höhere Last oder mehr Wiederholungen</th><td>Möglicher Fortschritt, wenn die Last und in jedem Plansatz die Wiederholungen und die geschätzte Reserve mindestens gleich bleiben.</td></tr>
+<tr><th scope="row">Gleiche Last und Wiederholungen, mehr Reserve in mindestens einem Satz und sonst gleich</th><td>Möglicher Fortschritt, weil sich dieselbe Leistung leichter angefühlt hat. RIR ist eine Schätzung.</td></tr>
+<tr><th scope="row">Weniger Reserve, fehlende RIR oder gegenläufige Werte</th><td>Die Anzeige beschreibt den Unterschied, ohne einen Kraftzuwachs abzuleiten.</td></tr>
+</tbody></table>
+<p>Der direkte Vergleich nutzt die beiden letzten erfassten Leistungen derselben Übung, Variante, Kraftart und desselben Splits. Beide müssen der aktuellen Vorgabe entsprechen und jeweils vollständige Plansätze mit einheitlicher Last enthalten. Der Hinweis für heute orientiert sich bereits an einer einzelnen passenden Leistung. Alte Einträge werden beim Anzeigen neu ausgewertet. Deine gespeicherten Daten bleiben unverändert.</p>
 </details>
 </section>
 <section>
@@ -231,7 +245,7 @@
 </details>
 <details id="help-BR-017">
 <summary><span>Wie entsteht die persönliche Bestleistung?</span><small>BR-017</small></summary>
-<p>Die App vergleicht ganze Einheiten. Entscheidend ist die höchste Summe der Arbeitssätze bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.</p>
+<p>Die App vergleicht ganze Satzfolgen. Bei MK mit Wiederholungen heißt die Zeile „Wiederholungsbestwert“ und umfasst nur die Plansätze. Entscheidend ist die höchste Summe bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.</p>
 <table><thead><tr><th scope="col">Frühere Einheit bei 6 kg</th><th scope="col">Summe</th></tr></thead><tbody>
 <tr><th scope="row">1. Dezember · 5 / 4 / 4 / 3</th><td>16 Wdh.</td></tr>
 <tr><th scope="row">7. Dezember · 5 / 6 / 5 / 4</th><td>20 Wdh.</td></tr>
@@ -244,7 +258,7 @@
 <table><thead><tr><th scope="col">Beobachtung</th><th scope="col">Was du prüfen kannst</th></tr></thead><tbody>
 <tr><th scope="row">Nur die letzte Leistung ist sichtbar</th><td>Für eine Bestleistung braucht es mindestens zwei vergleichbare frühere Einheiten.</td></tr>
 <tr><th scope="row">Du hast die Last gewechselt</th><td>Die letzte Leistung legt die Gewichtsklasse für den Vergleich fest.</td></tr>
-<tr><th scope="row">Du hast Sätze ergänzt oder ausgelassen</th><td>Die Anzahl positiver Arbeitssätze muss zum Plan passen.</td></tr>
+<tr><th scope="row">Du hast Sätze ergänzt oder ausgelassen</th><td>Bei MK mit Wiederholungen müssen die Plansätze vollständig sein. Zusatzsätze sind erlaubt. Sonst muss die Anzahl zum Plan passen.</td></tr>
 <tr><th scope="row">Du hast die Vorgabe geändert</th><td>Auch andere Pausen oder Ausführungshinweise ändern die Vergleichsbasis.</td></tr>
 <tr><th scope="row">Du trainierst explosiv</th><td>Für explosive Hauptübungen gilt BR-014.</td></tr>
 </tbody></table>
@@ -257,7 +271,7 @@
 <summary><span>Warum zeigt das Diagramm einen anderen Rekord?</span><small>BR-019</small></summary>
 <p>Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet.</p>
 <table><thead><tr><th scope="col">Messung</th><th scope="col">Vergleich</th></tr></thead><tbody>
-<tr><th scope="row">MK mit Wiederholungen</th><td>Höchste Last pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen.</td></tr>
+<tr><th scope="row">MK mit Wiederholungen</th><td>Höchste Last eines Plansatzes pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen.</td></tr>
 <tr><th scope="row">Andere auswertbare Übungen</th><td>Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last und vollständiger Satzanzahl.</td></tr>
 <tr><th scope="row">Explosive Hauptübungen</th><td>Keine Leistungskurve aus Wiederholungen allein.</td></tr>
 </tbody></table>
@@ -368,7 +382,8 @@
 <details id="help-LOG-01">
 <summary><span>Welche Funktionen sind hinzugekommen?</span><small>LOG-01</small></summary>
 <table><thead><tr><th scope="col">Stand</th><th scope="col">Änderung</th></tr></thead><tbody>
-<tr><th scope="row">Aktuell</th><td>Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen.</td></tr>
+<tr><th scope="row">Aktuell</th><td>MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen.</td></tr>
+<tr><th scope="row">Pull Request 17</th><td>Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen.</td></tr>
 <tr><th scope="row">Pull Request 16</th><td>Bestleistung, letzte Trainingsleistung und Empfehlung getrennt. Satzdetails sind aufklappbar.</td></tr>
 <tr><th scope="row">Version 5</th><td>Zentraler Übungskatalog, Archiv, Muskelzuordnung und eigene Scrollbereiche für Dialoge.</td></tr>
 <tr><th scope="row">Version 4</th><td>Leistungsdiagramme, Trainingshäufigkeit und Muskelgruppen.</td></tr>
@@ -396,7 +411,7 @@
           <template x-for="exercise in exercises" x-bind:key="exercise.id">
             <article class="session-exercise" x-bind:data-exercise="exercise.id">
               <h4 x-text="exercise.name"></h4>
-              <p class="small muted" x-text="exercise.prescription"></p>
+              <p class="small muted" x-text="exercise.advice.plan"></p>
               <template x-if="exercise.id === 'decline'"><label class="alternative-select">Variante<select data-variant x-bind:value="exercise.variant" x-on:change="updateVariant(exercise, $event)"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips (5–7 Wdh.)</option></select></label></template>
               <div class="session-coaching" data-session-coaching>
                 <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
@@ -404,6 +419,7 @@
                     <summary>
                       <span class="performance-heading"><strong x-text="entry.label"></strong><span class="muted" x-text="entry.date"></span></span>
                       <span class="performance-values"><strong x-text="entry.summary"></strong><span x-text="entry.sequence"></span></span>
+                      <template x-if="entry.extra"><span class="performance-values muted" x-text="entry.extra"></span></template>
                     </summary>
                     <template x-for="detail in entry.details" x-bind:key="detail">
                       <div class="performance-detail muted" x-text="detail"></div>
@@ -411,9 +427,11 @@
                   </details>
                 </template>
                 <div class="session-recommendation">
-                  <template x-if="exercise.advice.record"><strong>Neuer Bestwert in der letzten Einheit</strong></template>
+                  <template x-if="exercise.advice.record"><strong x-text="exercise.advice.record"></strong></template>
+                  <template x-if="exercise.advice.comparison"><span class="muted" x-text="exercise.advice.comparison"></span></template>
                   <strong>Empfehlung für heute</strong>
-                  <span class="muted" x-text="exercise.advice.message"></span>
+                  <span x-text="exercise.advice.message"></span>
+                  <template x-if="exercise.advice.target"><span class="muted" x-text="exercise.advice.target"></span></template>
                 </div>
               </div>
               <div class="set-list">
