@@ -86,9 +86,9 @@ document.addEventListener('alpine:init', () => {
       }
       this.chart = null;
       const selectedRecords = this.records.filter(record => record.key === this.exerciseKey && record.phaseId === this.phaseId);
-      const explosive = this.phaseId === 'EK' && (selectedRecords.some(analyticsExplosive) || this.catalog.some(item => item.key === this.exerciseKey && analyticsExplosive({...item,phaseId: this.phaseId})));
+      const explosive = selectedRecords.some(analyticsExplosive) || (this.phaseId === 'EK' && this.catalog.some(item => item.key === this.exerciseKey && analyticsExplosive({...item, phaseId: this.phaseId})));
       this.emptyTitle = explosive ? 'Explosivkraft ist nicht aus Wiederholungen messbar.' : 'Noch keine vergleichbaren Werte.';
-      this.emptyDescription = explosive ? 'Für eine echte Leistungsentwicklung fehlen Messwerte zur Geschwindigkeit oder Bewegungshöhe.' : 'MK benötigt Last und RIR pro Satz; andere Vergleiche vollständige Arbeitssätze mit einheitlicher Last. Wähle ggf. einen anderen Zeitraum.';
+      this.emptyDescription = explosive ? 'Für eine echte Leistungsentwicklung fehlen Messwerte zur Geschwindigkeit oder Bewegungshöhe.' : 'Für MK mit Wiederholungen trage Gewicht und RIR je Plansatz ein. Sonst zählen vollständige Plansätze mit gleicher Last. Zusatzsätze sind erlaubt.';
     },
     refreshFrequency(history) {
       const period = analyticsPeriod(this.range);

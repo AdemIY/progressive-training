@@ -88,8 +88,9 @@ Die folgenden Modulpfade beginnen unter [assets/js](assets/js). Die Tests stehen
 | BR-023 bis BR-026 · Plan und Katalog | domain/training-plan.js, domain/coaching.js → applySharedEdits, domain/exercise-catalog.js und components/plan-editor.js | coaching.test.cjs, catalog-migration.test.cjs |
 | BR-027 und BR-028 · Bedienung | ui/ui.js → applyTheme, ui/dialog-manager.js und app.js → renderPrintPlan | browser-smoke.cjs |
 | BR-029 bis BR-031 · Speicherung | storage.js, app.js → sanitizeState, persistState | storage.test.cjs, numeric-persistence.test.cjs |
-| BR-033 · Maximalkraft | domain/coaching.js → strengthSetGroups, strengthComparison, strengthAdvice und domain/analytics.js → analyticsSeries | coaching.test.cjs, analytics.test.cjs, browser-smoke.cjs |
 | BR-032 · Handbuch | ui/handbook.js und [Generator](scripts/sync-handbook.cjs) | handbook.test.cjs, browser-smoke.cjs |
+| BR-033 · Maximalkraft | domain/coaching.js → groupWorkSets, strengthComparison, strengthAdvice und domain/analytics.js → analyticsSeries | coaching.test.cjs, analytics.test.cjs, browser-smoke.cjs |
+| BR-034 · Plansätze und Zusatzsätze | domain/coaching.js → groupWorkSets, progressionAdvice, domain/analytics.js → analyticsRecords und components/training-session.js → setSummary | coaching.test.cjs, analytics.test.cjs, browser-smoke.cjs |
 
 ## Datenformat und Migration
 
@@ -102,7 +103,7 @@ Der einzige LocalStorage-Schlüssel ist `progressive-training` unter der jeweili
 
 ## Handbuch pflegen
 
-1. Ändere [FEATURES.md](FEATURES.md) im gleichen Branch wie die Funktion. Verwende eine H1, H2 für Kapitel und H3 im Format `### BR-034 · Frage`. Trenne Absätze und Tabellen durch Leerzeilen. Pro Absatz eine Quellzeile. Entscheidungstabellen haben zwei Spalten mit senkrechten Strichen an beiden Rändern. Im Artikeltext ist nur Klartext vorgesehen.
+1. Ändere [FEATURES.md](FEATURES.md) im gleichen Branch wie die Funktion. Verwende eine H1, H2 für Kapitel und H3 im Format `### BR-035 · Frage`. Trenne Absätze und Tabellen durch Leerzeilen. Pro Absatz eine Quellzeile. Entscheidungstabellen haben zwei Spalten mit senkrechten Strichen an beiden Rändern. Im Artikeltext ist nur Klartext vorgesehen.
 2. Erzeuge die eingebettete Hilfe mit `node scripts/sync-handbook.cjs`. Der Generator ersetzt nur den markierten Abschnitt in index.html. Das Deployment liefert die fertige Datei aus. Die Suche braucht keinen Netzwerkzugriff.
 3. Aktualisiere betroffene Tests und die Zuordnung oben. Bei Änderungen an CSS oder JavaScript erneuere die jeweilige Ressourcenkennung in index.html.
 4. Führe `node --test tests/*.test.cjs` aus. Die Tests erkennen unter anderem veraltete Hilfetexte und doppelte Regelnummern. Ob der Text eine fachliche Änderung korrekt beschreibt, bleibt Teil der Prüfung im Pull Request.

@@ -82,11 +82,11 @@ document.addEventListener('alpine:init', () => {
       const strength = isStrengthExercise(this.phaseId, prescription);
       const plan = strength ? strengthPrescription(prescription) :
         'Vorgabe: ' + prescription.sets + ' × ' + prescription.repetitions + ' ' + prescription.unit + ' · ' + prescription.rest + ' Pause · ' + prescription.guidance;
-      if (advice.best) performances.push(this.performanceRow(advice.best, exercise.unit, strength ? 'Wiederholungsbestwert' : 'Persönliche Bestleistung'));
+      if (advice.best) performances.push(this.performanceRow(advice.best, exercise.unit, exercise.unit === 'Wdh.' ? 'Wiederholungsbestwert' : 'Bestwert der Plansätze'));
       if (advice.previous) performances.push(this.performanceRow(advice.previous, exercise.unit, 'Letzte Trainingsleistung'));
       return {
         performances, plan, message: advice.message, target: advice.target ?? '', comparison: advice.comparison ?? '',
-        record: advice.record ? (strength ? 'Neuer Wiederholungsbestwert bei gleicher Last' : 'Neuer Bestwert in der letzten Einheit') : ''
+        record: advice.record ? (exercise.unit === 'Wdh.' ? 'Neuer Wiederholungsbestwert bei gleicher Last' : 'Neuer Bestwert in den Plansätzen') : ''
       };
     },
     performanceRow(session, unit, label) {
@@ -96,12 +96,12 @@ document.addEventListener('alpine:init', () => {
       return {
         label,
         date: session.date.split('-').reverse().join('.'),
-        summary: total + ' ' + unit + weight,
-        extra: extraSetSummary(session.extraSets),
+        summary: (session.extraSets.length ? 'Plan · ' : '') + total + ' ' + unit + weight,
+        extra: extraSetSummary(session, unit),
         sequence: session.sets.map(set => set.repetitions).join(' / '),
         details: [
           ...session.sets.map((set, index) => 'Satz ' + (session.positions?.[index] ?? index + 1) + ' · ' + setPerformanceText([set], unit)),
-          ...(session.extraSets ?? []).map((set, index) => 'Zusatzsatz ' + (index + 1) + ' · ' + setPerformanceText([set], unit))
+          ...(session.extraSets ?? []).map((set, index) => 'Zusatzsatz ' + session.extraPositions[index] + ' · ' + setPerformanceText([set], unit))
         ]
       };
     },
@@ -145,19 +145,13 @@ document.addEventListener('alpine:init', () => {
     },
     removeLabel(exercise, setIndex) { return this.setLabel(exercise, setIndex) + ' entfernen'; },
     setSummary(exercise) {
-      const completed = exercise.setRecords.filter(set => set.repetitions !== '' && Number.isInteger(Number(set.repetitions)) && Number(set.repetitions) >= 0 && Number(set.repetitions) <= 99999);
-      const work = completed.filter(set => set.type === 'work');
-      const warmup = completed.length - work.length;
-      if (isStrengthExercise(this.phaseId, exercise)) {
-        const {sets, extraSets} = strengthSetGroups(exercise.setRecords, exercise.prescribedSets);
-        const repetitions = sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
-        const planned = sets.length + '/' + exercise.prescribedSets + ' Arbeitssätze erfasst · ' + repetitions + ' Wdh.';
-        const warmupText = warmup ? warmup + (warmup === 1 ? ' Aufwärmsatz' : ' Aufwärmsätze') : '';
-        return [planned, extraSetSummary(extraSets), warmupText].filter(Boolean).join(' · ');
-      }
-      const total = work.reduce((sum, set) => sum + Number(set.repetitions), 0);
-      const difference = work.length - exercise.prescribedSets;
-      return work.length + '/' + exercise.prescribedSets + ' Arbeitssätze erfasst · ' + total + ' ' + exercise.unit + ' gesamt' + (difference > 0 ? ' · +' + difference + ' über Plan' : '') + (warmup ? ' · ' + warmup + ' ' + (warmup === 1 ? 'Aufwärmsatz' : 'Aufwärmsätze') : '');
+      const group = groupWorkSets(exercise.setRecords, exercise.prescribedSets);
+      const total = group.sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+      const planned = group.sets.length + '/' + exercise.prescribedSets + ' Plansätze · ' + total + ' ' + exercise.unit;
+      const warmup = exercise.setRecords.filter(set => set.type === 'warmup' && set.repetitions !== '' &&
+        Number.isInteger(Number(set.repetitions)) && Number(set.repetitions) >= 0 && Number(set.repetitions) <= 99999).length;
+      const warmupText = warmup ? warmup + (warmup === 1 ? ' Aufwärmsatz' : ' Aufwärmsätze') : '';
+      return [planned, extraSetSummary(group, exercise.unit), warmupText].filter(Boolean).join(' · ');
     },
     addSet(exercise, type) {
       const set = this.makeSet(emptySet(type));

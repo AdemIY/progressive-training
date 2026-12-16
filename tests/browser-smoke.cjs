@@ -185,7 +185,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await pushup.locator('[data-set]').first().fill('5e0');
     await pushup.locator('[data-weight]').first().fill('0');
     await pushup.locator('[data-rir]').first().fill('2');
-    assert.match(await pushup.locator('[data-set-summary]').textContent(),/1\/4 Arbeitssätze erfasst · 5 Wdh./);
+    assert.match(await pushup.locator('[data-set-summary]').textContent(),/1\/4 Plansätze · 5 Wdh./);
     await pushup.locator('[data-add-set="warmup"]').click();
     const warmup=pushup.locator('[data-set-type="warmup"]');
     await warmup.locator('[data-set]').fill('8');
@@ -336,6 +336,9 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
         state.sessions[date] = {status:'done', split:'pull', phase:'MK', exercises:{pullup:{sets}},
           planSnapshot:planSnapshot(getExercises('pull','MK'))};
       }
+      const sets = [6,5,5,5,4].map(count => ({type:'work', repetitions:String(count), weight:'0', rir:''}));
+      state.sessions['2026-01-11'] = {status:'done', split:'pull', phase:'KA', exercises:{pullup:{sets}},
+        planSnapshot:planSnapshot(getExercises('pull','KA'))};
       openSession('2026-01-15','pull','MK');
     });
     const comparison = session.locator('[data-exercise="pullup"] .session-coaching');
@@ -345,7 +348,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.match(await rows.first().innerText(),/Wiederholungsbestwert[\s\S]*20 Wdh\./);
     assert.match(await rows.last().innerText(),/Letzte Trainingsleistung[\s\S]*18 Wdh\./);
     assert.match(await comparison.innerText(),/Empfehlung für heute/);
-    assert.match(await rows.last().innerText(),/1 Zusatzsatz · 3 Wdh. zusätzlich/);
+    assert.match(await rows.last().innerText(),/1 Zusatzsatz · \+3 Wdh. · 21 Wdh. gesamt/);
     assert.match(await comparison.innerText(),/Last beibehalten \(5 kg\)/);
     assert.match(await comparison.innerText(),/4 × 5 Wdh. mit mindestens 1 Wdh. Reserve/);
     assert.match(await comparison.innerText(),/Gleiche Last, weniger Wiederholungen/);
@@ -353,6 +356,19 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await rows.last().click();
     assert.match(await comparison.innerText(),/Zusatzsatz 1 · 3 Wdh. · 7 kg · RIR 0/);
     assert.match(await comparison.innerText(),/RIR 1/);
+    assert.ok(await comparison.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await session.locator('#session-phase').selectOption('KA');
+    await rows.last().waitFor();
+    assert.equal(await rows.count(),1);
+    assert.match(await rows.last().innerText(),/Plan · 21 Wdh\. · 0 kg/);
+    assert.match(await rows.last().innerText(),/6 \/ 5 \/ 5 \/ 5/);
+    assert.match(await rows.last().innerText(),/1 Zusatzsatz · \+4 Wdh\. · 25 Wdh\. gesamt/);
+    assert.match(await comparison.innerText(),/4 von 4 Plansätzen mit mindestens 5 Wdh/);
+    const pullup = session.locator('[data-exercise="pullup"]');
+    await pullup.locator('[data-add-set="work"]').click();
+    const workInputs = pullup.locator('[data-set-type="work"] [data-set]');
+    for (const [index, count] of [6,5,5,5,4].entries()) await workInputs.nth(index).fill(String(count));
+    assert.match(await pullup.locator('[data-set-summary]').innerText(),/4\/4 Plansätze · 21 Wdh\. · 1 Zusatzsatz · \+4 Wdh\. · 25 Wdh\. gesamt/);
     assert.ok(await comparison.evaluate(element => element.scrollWidth <= element.clientWidth));
     assert.deepEqual(errors,[]);
     console.log('Browser smoke passed: startup, storage persistence, catalog, rename, plan, statistics and session dialogs.');
