@@ -182,12 +182,19 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await session.waitFor({state:'visible'});
     assert.equal(await session.locator('#session-split').inputValue(),'push');
     const pushup=session.locator('[data-exercise="pushup"]');
+    const pikeWeights = session.locator('[data-exercise="pike"] [data-weight]');
+    assert.equal(await pushup.locator('[data-weight]').first().inputValue(),'');
+    assert.equal(await session.locator('[data-exercise="lateral"] [data-weight]').first().inputValue(),'');
+    assert.equal(await pikeWeights.first().inputValue(),'0');
+    await pikeWeights.first().fill('');
+    await pikeWeights.last().fill('2.5');
     await pushup.locator('[data-set]').first().fill('5e0');
     await pushup.locator('[data-weight]').first().fill('0');
     await pushup.locator('[data-rir]').first().fill('2');
     assert.match(await pushup.locator('[data-set-summary]').textContent(),/1\/4 Plansätze · 5 Wdh./);
     await pushup.locator('[data-add-set="warmup"]').click();
     const warmup=pushup.locator('[data-set-type="warmup"]');
+    assert.equal(await warmup.locator('[data-weight]').inputValue(),'0');
     await warmup.locator('[data-set]').fill('8');
     assert.equal(await pushup.locator('[data-set-row]').first().getAttribute('data-set-type'),'warmup');
     assert.equal(await warmup.locator('[data-rir]').count(),0);
@@ -195,7 +202,14 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await pushup.locator('[data-set-type="work"]').last().locator('[data-remove-set]').click();
     assert.equal(await pushup.locator('[data-set-type="work"]').count(),4);
     await session.locator('#session-phase').selectOption('KA');
+    assert.equal(await pushup.locator('[data-weight]').first().inputValue(),'0');
+    await pushup.locator('[data-add-set="work"]').click();
+    assert.equal(await pushup.locator('[data-weight]').last().inputValue(),'0');
+    await pushup.locator('[data-set-type="work"]').last().locator('[data-remove-set]').click();
+    assert.equal(await pushup.locator('[data-set-type="work"]').count(),4);
     await session.locator('#session-phase').selectOption('MK');
+    assert.equal(await pikeWeights.first().inputValue(),'');
+    assert.equal(await pikeWeights.last().inputValue(),'2.5');
     assert.equal(await pushup.locator('[data-set-type="work"] [data-set]').first().inputValue(),'5');
     assert.equal(await warmup.locator('[data-set]').inputValue(),'8');
     await session.locator('[data-exercise="decline"] [data-variant]').selectOption('dips');
@@ -208,7 +222,10 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(savedSession.status,'done');
     assert.equal(savedSession.notes,'Alpine smoke test');
     assert.equal(savedSession.exercises.decline.variant,'dips');
-    assert.deepEqual(savedSession.exercises.pushup.sets[0],{type:'warmup',repetitions:'8',weight:'',rir:''});
+    assert.deepEqual(savedSession.exercises.pushup.sets[0],{type:'warmup',repetitions:'8',weight:'0',rir:''});
+    assert.equal(savedSession.exercises.pike.sets[0].weight,'');
+    assert.equal(savedSession.exercises.pike.sets[1].weight,'2.5');
+    assert.deepEqual(savedSession.exercises.decline.sets[0],{type:'work',repetitions:'',weight:'0',rir:''});
     assert.deepEqual(savedSession.exercises.pushup.sets[1],{type:'work',repetitions:'5',weight:'0',rir:'2'});
     assert.equal(savedSession.planSnapshot.find(item=>item.id==='pushup').sets,4);
     assert.equal(await page.locator('#total-completed').textContent(),'1');
@@ -322,6 +339,8 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.locator('#calendar [data-date="'+sessionDate+'"]').click();
     await session.waitFor({state:'visible'});
     assert.equal(await pushup.locator('[data-set-type="work"] [data-set]').first().inputValue(),'5');
+    assert.equal(await pikeWeights.first().inputValue(),'');
+    assert.equal(await pikeWeights.last().inputValue(),'2.5');
     await session.locator('#close-dialog').click();
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     // Synthetic history in this tab only. Do not persist the fixture.
@@ -365,7 +384,10 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.match(await rows.last().innerText(),/1 Zusatzsatz · \+4 Wdh\. · 25 Wdh\. gesamt/);
     assert.match(await comparison.innerText(),/4 von 4 Plansätzen mit mindestens 5 Wdh/);
     const pullup = session.locator('[data-exercise="pullup"]');
+    const pullupWeights = pullup.locator('[data-weight]');
+    assert.deepEqual(await pullupWeights.evaluateAll(inputs => inputs.map(input => input.value)), ['0','0','0','0']);
     await pullup.locator('[data-add-set="work"]').click();
+    assert.equal(await pullupWeights.last().inputValue(),'0');
     const workInputs = pullup.locator('[data-set-type="work"] [data-set]');
     for (const [index, count] of [6,5,5,5,4].entries()) await workInputs.nth(index).fill(String(count));
     assert.match(await pullup.locator('[data-set-summary]').innerText(),/4\/4 Plansätze · 21 Wdh\. · 1 Zusatzsatz · \+4 Wdh\. · 25 Wdh\. gesamt/);

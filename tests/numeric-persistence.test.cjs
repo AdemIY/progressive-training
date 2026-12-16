@@ -27,3 +27,30 @@ test('Invalid, fractional or out-of-range values are not rounded into training d
   assert.equal(numericText('11',10),'');
   assert.equal(monthlyTestText('10000'),'');
 });
+
+const trainingPlan = fs.readFileSync(path.join(__dirname,'..','assets','js','domain','training-plan.js'),'utf8');
+const {getDefaultExercises,initialSetWeight} = new Function(trainingPlan + '\nreturn {getDefaultExercises,initialSetWeight};')();
+
+test('BR-035 bodyweight defaults depend on the plan and the set type', () => {
+  for (const [split,phase,id,workWeight,warmupWeight] of [
+    ['pull','KA','pullup','0','0'], ['pull','MK','pullup','','0'], ['pull','EK','pullup','0','0'],
+    ['push','MK','pushup','','0'], ['push','KA','pushup','0','0'], ['push','EK','decline','0','0'],
+    ['legs','MK','squat','','0'], ['legs','KA','squat','0','0'], ['legs','EK','calf','','0'],
+    ['legs','KA','sled','',''], ['push','MK','lateral','',''], ['pull','MK','shrug','','']
+  ]) {
+    const exercise = getDefaultExercises(split,phase).find(item => item.id === id);
+    assert.equal(initialSetWeight(split,phase,exercise,'work'),workWeight,phase + ' ' + id);
+    assert.equal(initialSetWeight(split,phase,exercise,'warmup'),warmupWeight,phase + ' ' + id);
+  }
+});
+
+test('BR-035 conservative defaults for edited and custom plans, no implicit zero on import', () => {
+  const pullup = getDefaultExercises('pull','KA').find(item => item.id === 'pullup');
+  const weightFor = changes => initialSetWeight('pull','KA',{...pullup,...changes},'work');
+  assert.equal(weightFor({sets:6, name:'Umbenannt'}),'0');
+  assert.equal(weightFor({guidance:'Mit Zusatzgewicht'}),'');
+  assert.equal(weightFor({id:'custom', guidance:'Mit 5 kg'}),'');
+  assert.equal(weightFor({id:'custom', guidance:' Körpergewicht '}),'0');
+  assert.equal(normalizeSet({type:'work',repetitions:'5',weight:''}).weight,'');
+  assert.equal(normalizeSet({type:'work',repetitions:'5',weight:'0'}).weight,'0');
+});

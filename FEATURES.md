@@ -72,9 +72,23 @@ Beim Öffnen früherer Einträge wendet die App die Aufteilung auf die damalige 
 
 ### BR-008 · Was bedeuten Last, RIR und Wdh.?
 
-Last ist das Trainingsgewicht oder bei Körpergewichtsübungen das Zusatzgewicht in kg. Trage bei reinem Körpergewicht 0 ein. Lässt du das Feld leer, gilt die Last als unbekannt. Das kann Vergleiche verhindern.
+Last ist das Trainingsgewicht oder bei Körpergewichtsübungen das Zusatzgewicht in kg. Bei reinem Körpergewicht gilt 0 kg. Wann die App die Null bereits einträgt, erklärt BR-035. Lässt du das Feld leer, gilt die Last als unbekannt. Das kann Vergleiche verhindern.
 
 RIR ist deine geschätzte Reserve an sauberen Wiederholungen. RIR 0 bedeutet keine weitere, RIR 2 bedeutet noch zwei. Du kannst 0 bis 10 angeben oder das Feld frei lassen. Das Feld erscheint bei Arbeitssätzen mit Wiederholungen (Wdh.). Andere Übungen messen Meter (m) oder Sekunden (s).
+
+### BR-035 · Wann steht schon 0 kg im Feld „Last“?
+
+Öffne eine Trainingseinheit. Bei neuen Körpergewichtssätzen steht im Feld „Last (kg)“ eine bearbeitbare 0. Das spart Eingaben und hält unbekannte Gewichte von reinen Körpergewichtsübungen getrennt. Prüfe den Wert, wenn du eine Übung anders ausführst als im Plan. Du kannst die Null überschreiben oder löschen.
+
+| Situation | Vorgabe für einen neuen Satz |
+| --- | --- |
+| Körpergewicht im Standardplan | 0 kg für Plansätze und Zusatzsätze. Dazu gehören je nach Kraftart Liegestütze, Dips, Pike Push-ups, Klimmzüge, Rudern an Ringen, hängendes Beinheben, Kniebeugen, Wadenheben und Rückenstrecker. |
+| Standardübung mit dem Hinweis „Mit Zusatzgewicht“ | Das Gewicht der Arbeitssätze bleibt offen. Beim Aufwärmen ohne Zusatzgewicht stehen 0 kg im Feld. |
+| Übungen mit Geräten oder unklarer Last | Die Last bleibt offen, zum Beispiel beim Schlitten und beim Seitheben. |
+| Eigene Übung oder geänderter Ausführungshinweis | Für die automatische Null kannst du im Planeditor unter „Ausführung / Hinweis“ genau „Körpergewicht“ eintragen. Bei anderen eigenen Hinweisen bleibt die Last offen. |
+| Gespeicherter Satz oder bewusst gelöschte Null | Der vorhandene Wert bleibt erhalten. Leer bedeutet weiterhin unbekannt, auch nach einem Wechsel der Kraftart, nach dem Speichern und beim Import. |
+
+Beispiel für Klimmzüge im Obergriff. Bei Kraftausdauer beginnen alle vier Sätze mit 0 kg. Trainierst du mit 3 kg Zusatzgewicht, ändere die Last in jedem betroffenen Satz auf 3. Bei Maximalkraft mit Zusatzgewicht trägst du das Gewicht direkt ein. Eine vorausgefüllte Null allein zählt noch nicht als absolvierter Satz.
 
 ### BR-009 · Was passiert beim Wechsel von Split oder Variante?
 
@@ -313,7 +327,8 @@ Prüfe zuerst den ausgewählten Monat, die genaue Adresse und das Browserprofil.
 
 | Stand | Änderung |
 | --- | --- |
-| Aktuell | Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen. |
+| Aktuell | Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten. |
+| Pull Request 19 | Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen. |
 | Pull Request 18 | MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen. |
 | Pull Request 17 | Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen. |
 | Pull Request 16 | Bestleistung, letzte Trainingsleistung und Empfehlung getrennt. Satzdetails sind aufklappbar. |
