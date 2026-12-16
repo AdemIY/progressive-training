@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fafaf8">
   <title>Training · Calisthenics</title>
   <link rel="stylesheet" href="assets/css/styles.css?v=5.1.9">
-  <script src="assets/js/domain/training-plan.js?v=5.0.1" defer></script>
+  <script src="assets/js/domain/training-plan.js?v=5.2.2" defer></script>
   <script src="assets/js/domain/coaching.js?v=5.2.1" defer></script>
   <script src="assets/js/ui/ui.js?v=5.2.1" defer></script>
   <script src="assets/js/domain/analytics.js?v=5.2.1" defer></script>
@@ -17,7 +17,7 @@
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/components/exercise-catalog.js?v=5.1.5" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
-  <script src="assets/js/components/training-session.js?v=5.2.1" defer></script>
+  <script src="assets/js/components/training-session.js?v=5.2.2" defer></script>
   <script src="assets/js/components/training-calendar.js?v=5.1.2" defer></script>
   <script src="assets/js/ui/handbook.js?v=5.1.9" defer></script>
   <script src="assets/js/app.js?v=5.1.5" defer></script>
@@ -176,8 +176,20 @@
 </details>
 <details id="help-BR-008">
 <summary><span>Was bedeuten Last, RIR und Wdh.?</span><small>BR-008</small></summary>
-<p>Last ist das Trainingsgewicht oder bei Körpergewichtsübungen das Zusatzgewicht in kg. Trage bei reinem Körpergewicht 0 ein. Lässt du das Feld leer, gilt die Last als unbekannt. Das kann Vergleiche verhindern.</p>
+<p>Last ist das Trainingsgewicht oder bei Körpergewichtsübungen das Zusatzgewicht in kg. Bei reinem Körpergewicht gilt 0 kg. Wann die App die Null bereits einträgt, erklärt BR-035. Lässt du das Feld leer, gilt die Last als unbekannt. Das kann Vergleiche verhindern.</p>
 <p>RIR ist deine geschätzte Reserve an sauberen Wiederholungen. RIR 0 bedeutet keine weitere, RIR 2 bedeutet noch zwei. Du kannst 0 bis 10 angeben oder das Feld frei lassen. Das Feld erscheint bei Arbeitssätzen mit Wiederholungen (Wdh.). Andere Übungen messen Meter (m) oder Sekunden (s).</p>
+</details>
+<details id="help-BR-035">
+<summary><span>Wann steht schon 0 kg im Feld „Last“?</span><small>BR-035</small></summary>
+<p>Öffne eine Trainingseinheit. Bei neuen Körpergewichtssätzen steht im Feld „Last (kg)“ eine bearbeitbare 0. Das spart Eingaben und hält unbekannte Gewichte von reinen Körpergewichtsübungen getrennt. Prüfe den Wert, wenn du eine Übung anders ausführst als im Plan. Du kannst die Null überschreiben oder löschen.</p>
+<table><thead><tr><th scope="col">Situation</th><th scope="col">Vorgabe für einen neuen Satz</th></tr></thead><tbody>
+<tr><th scope="row">Körpergewicht im Standardplan</th><td>0 kg für Plansätze und Zusatzsätze. Dazu gehören je nach Kraftart Liegestütze, Dips, Pike Push-ups, Klimmzüge, Rudern an Ringen, hängendes Beinheben, Kniebeugen, Wadenheben und Rückenstrecker.</td></tr>
+<tr><th scope="row">Standardübung mit dem Hinweis „Mit Zusatzgewicht“</th><td>Das Gewicht der Arbeitssätze bleibt offen. Beim Aufwärmen ohne Zusatzgewicht stehen 0 kg im Feld.</td></tr>
+<tr><th scope="row">Übungen mit Geräten oder unklarer Last</th><td>Die Last bleibt offen, zum Beispiel beim Schlitten und beim Seitheben.</td></tr>
+<tr><th scope="row">Eigene Übung oder geänderter Ausführungshinweis</th><td>Für die automatische Null kannst du im Planeditor unter „Ausführung / Hinweis“ genau „Körpergewicht“ eintragen. Bei anderen eigenen Hinweisen bleibt die Last offen.</td></tr>
+<tr><th scope="row">Gespeicherter Satz oder bewusst gelöschte Null</th><td>Der vorhandene Wert bleibt erhalten. Leer bedeutet weiterhin unbekannt, auch nach einem Wechsel der Kraftart, nach dem Speichern und beim Import.</td></tr>
+</tbody></table>
+<p>Beispiel für Klimmzüge im Obergriff. Bei Kraftausdauer beginnen alle vier Sätze mit 0 kg. Trainierst du mit 3 kg Zusatzgewicht, ändere die Last in jedem betroffenen Satz auf 3. Bei Maximalkraft mit Zusatzgewicht trägst du das Gewicht direkt ein. Eine vorausgefüllte Null allein zählt noch nicht als absolvierter Satz.</p>
 </details>
 <details id="help-BR-009">
 <summary><span>Was passiert beim Wechsel von Split oder Variante?</span><small>BR-009</small></summary>
@@ -395,7 +407,8 @@
 <details id="help-LOG-01">
 <summary><span>Welche Funktionen sind hinzugekommen?</span><small>LOG-01</small></summary>
 <table><thead><tr><th scope="col">Stand</th><th scope="col">Änderung</th></tr></thead><tbody>
-<tr><th scope="row">Aktuell</th><td>Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen.</td></tr>
+<tr><th scope="row">Aktuell</th><td>Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten.</td></tr>
+<tr><th scope="row">Pull Request 19</th><td>Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen.</td></tr>
 <tr><th scope="row">Pull Request 18</th><td>MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen.</td></tr>
 <tr><th scope="row">Pull Request 17</th><td>Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen.</td></tr>
 <tr><th scope="row">Pull Request 16</th><td>Bestleistung, letzte Trainingsleistung und Empfehlung getrennt. Satzdetails sind aufklappbar.</td></tr>
@@ -420,7 +433,7 @@
         </div>
         <p id="session-recommendation" class="small muted" x-text="recommendation"></p>
         <p id="session-snapshot-note" class="small muted" x-text="snapshotNote"></p>
-        <p class="small muted">Last: bei reinem Körpergewicht 0 kg, bei unbekannter Last leer lassen. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p>
+        <p class="small muted">Bei Körpergewichtsübungen ist 0 kg vorausgefüllt. Bei Zusatzgewicht den Wert ändern. Ist die Last unbekannt, das Feld leeren. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p>
         <div id="session-exercises">
           <template x-for="exercise in exercises" x-bind:key="exercise.id">
             <article class="session-exercise" x-bind:data-exercise="exercise.id">
@@ -454,7 +467,7 @@
                     <div class="set-row-heading"><span data-set-label x-text="setLabel(exercise, setIndex)"></span><button type="button" class="remove-set" data-remove-set x-bind:aria-label="removeLabel(exercise, setIndex)" x-on:click="removeSet(exercise, setIndex)">Entfernen</button></div>
                     <div class="set-fields">
                       <label><span x-text="exercise.measurementLabel"></span><input class="set-input" data-set type="number" inputmode="numeric" min="0" max="99999" step="1" x-model="set.repetitions" placeholder="–"></label>
-                      <label>Last (kg)<input class="set-input" data-weight type="number" inputmode="decimal" min="0" max="9999" step="0.01" x-model="set.weight" placeholder="–"></label>
+                      <label>Last (kg)<input class="set-input" data-weight type="number" inputmode="decimal" min="0" max="9999" step="0.01" x-model="set.weight" x-on:input="markWeightEdited(set)" placeholder="–"></label>
                       <template x-if="set.type === 'work' && exercise.unit === 'Wdh.'"><label>RIR (optional)<input class="set-input" data-rir type="number" inputmode="numeric" min="0" max="10" step="1" x-model="set.rir" placeholder="–"></label></template>
                     </div>
                   </div>

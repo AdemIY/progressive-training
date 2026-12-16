@@ -59,8 +59,17 @@ document.addEventListener('alpine:init', () => {
     makeSet(record) {
       return {id: ++this.nextSetId, type: record.type, repetitions: record.repetitions, weight: record.weight, rir: record.rir};
     },
+    makeNewSet(exercise, type) {
+      const set = this.makeSet(emptySet(type));
+      set.weight = initialSetWeight(this.splitId, this.phaseId, exercise, type);
+      set.prefilledZero = set.weight === '0';
+      return set;
+    },
+    markWeightEdited(set) { set.prefilledZero = false; },
     loadExercises() {
-      const saved = this.draftRecords[PLAN_KEY(this.splitId, this.phaseId)] ?? {};
+      const planKey = PLAN_KEY(this.splitId, this.phaseId);
+      const saved = this.draftRecords[planKey] ?? {};
+      const hasSnapshot = Boolean(this.draftSnapshots[planKey]);
       this.exercises = this.currentPlan().map(exercise => {
         const record = saved[exercise.id];
         const variant = record?.variant ?? 'decline';
@@ -68,7 +77,11 @@ document.addEventListener('alpine:init', () => {
           ...exercise,
           prescribedSets: exercise.sets,
           variant,
-          setRecords: (record?.sets ?? Array.from({length: exercise.sets}, () => emptySet())).map(set => this.makeSet(set)),
+          setRecords: record?.sets
+            ? record.sets.map(set => this.makeSet(set))
+            : Array.from({length: exercise.sets}, () => hasSnapshot
+              ? this.makeSet(emptySet())
+              : this.makeNewSet(exercise, 'work')),
           advice: this.exerciseAdvice(exercise, variant),
           measurementLabel: exercise.unit === 'm' ? 'Distanz (m)' : exercise.unit === 's' ? 'Dauer (s)' : 'Wdh.'
         };
@@ -154,7 +167,7 @@ document.addEventListener('alpine:init', () => {
       return [planned, extraSetSummary(group, exercise.unit), warmupText].filter(Boolean).join(' · ');
     },
     addSet(exercise, type) {
-      const set = this.makeSet(emptySet(type));
+      const set = this.makeNewSet(exercise, type);
       const firstWork = exercise.setRecords.findIndex(record => record.type === 'work');
       if (type === 'warmup' && firstWork >= 0) exercise.setRecords.splice(firstWork, 0, set);
       else exercise.setRecords.push(set);
@@ -163,7 +176,8 @@ document.addEventListener('alpine:init', () => {
     removeSet(exercise, setIndex) {
       const record = exercise.setRecords[setIndex];
       if (!record) return;
-      if ((record.repetitions !== '' || record.weight !== '' || record.rir !== '') && !confirm('Diesen erfassten Satz entfernen?')) return;
+      const hasEnteredWeight = record.weight !== '' && !(record.prefilledZero && record.weight === '0');
+      if ((record.repetitions !== '' || hasEnteredWeight || record.rir !== '') && !confirm('Diesen erfassten Satz entfernen?')) return;
       exercise.setRecords.splice(setIndex, 1);
       this.$nextTick(() => byId('session-exercises').querySelector('[data-exercise="' + exercise.id + '"] [data-add-set="work"]')?.focus());
     },
