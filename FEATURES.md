@@ -52,7 +52,7 @@ Ein Tag fällt aus, wenn derselbe Split am Vortag oder Folgetag liegt oder sein 
 
 „Aufwärmsatz“ fügt einen Satz vor den Arbeitssätzen ein. Zusätzliche Arbeitssätze landen am Ende. Entfernst du einen ausgefüllten Satz, fragt die App nach. Die Planvorgabe bleibt erhalten.
 
-Die Zusammenfassung im Dialog zählt auch eine eingetragene Null als erfassten Satz. Für Leistungsvergleiche und Muskelstatistik zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.
+Bei Maximalkraft mit Wiederholungen zählt die Zusammenfassung positive Arbeitssätze im Plan und Zusatzsätze getrennt. Bei den übrigen Übungen zählt dort auch eine eingetragene Null als erfasster Satz. Für Leistungsvergleiche und Muskelstatistik zählen nur Arbeitssätze mit positivem Wert. Aufwärmsätze bleiben im Protokoll erhalten.
 
 ### BR-008 · Was bedeuten Last, RIR und Wdh.?
 
@@ -95,9 +95,9 @@ Die Auswahl verändert keine Gewichte, Pläne oder gespeicherten Trainings.
 
 ### BR-012 · Warum soll ich das Gewicht beibehalten?
 
-Die Obergrenze gilt für jeden einzelnen Arbeitssatz. Bei 4 × 3–5 müssen alle vier Sätze mindestens fünf Wiederholungen erreichen. 5 / 6 / 5 / 4 ergibt zwar 20, im letzten Satz fehlt aber eine Wiederholung.
+Die Obergrenze gilt für jeden einzelnen geplanten Arbeitssatz. Bei 4 × 3–5 müssen alle vier Sätze mindestens fünf Wiederholungen erreichen. 5 / 6 / 5 / 4 ergibt zwar 20, im letzten Satz fehlt aber eine Wiederholung.
 
-Den Vergleich findest du im Trainingsdialog und unter dem ausgewählten Trainingsplan. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder abweichender Satzanzahl gibt sie keinen konkreten Gewichtsschritt vor.
+Den Vergleich findest du im Trainingsdialog und unter dem ausgewählten Trainingsplan. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder fehlenden Plansätzen gibt sie keinen konkreten Gewichtsschritt vor.
 
 ### BR-013 · Wann empfiehlt die App mehr Gewicht?
 
@@ -110,7 +110,7 @@ Für normale Wiederholungsübungen mit vergleichbaren Angaben gelten die folgend
 | Alle Sätze am oberen Ende mit mindestens RIR 1 und positiver Last oder Hinweis „Zusatzgewicht“ bzw. „Muskelaufbau“ | Einen kleinen Gewichtsschritt prüfen. |
 | Alle Sätze mit Reserve, übrige Körpergewichtsübungen | Eine schwierigere Variante erwägen. |
 
-Beispiel mit 6 kg und viermal fünf Wiederholungen bei mindestens RIR 1. Die App nennt 7,25 bis 8,5 kg als mögliche nächste Last. Sie addiert 1,25 bis 2,5 kg und ändert deine Eingaben nie selbst.
+Beispiel mit 6 kg und viermal fünf Wiederholungen bei mindestens RIR 1. Bei MK mit Zusatzgewicht schlägt die App vor, bei sauberer, schmerzfreier Technik den kleinsten verfügbaren Gewichtsschritt zu prüfen. Sie kennt deine Gewichtsstufen nicht und ändert deine Eingaben nie selbst.
 
 ### BR-014 · Wann gelten andere Steigerungsregeln?
 
@@ -120,7 +120,24 @@ Bei explosiven Hauptübungen wie Sprungkniebeugen lässt sich die Bewegungsgesch
 
 ### BR-015 · Was bedeutet der Hinweis auf Stagnation?
 
-Wenn die letzten drei vergleichbaren Einheiten dieselbe Summe haben, erinnert die App an Technik, Regeneration und Belastung. Auch 5 / 4 / 3 und 4 / 4 / 4 ergeben jeweils 12. Eine andere Verteilung allein verändert den Vergleich nicht.
+Bei MK mit Wiederholungen erinnert die App nur dann an Technik und Erholung, wenn die letzten drei Einträge zur Übung bei derselben Vorgabe in jedem Plansatz dieselbe Last, Wiederholungszahl und geschätzte Reserve zeigen und das Steigerungsziel noch offen ist. Fehlt RIR, entfällt der Hinweis. Bei den anderen auswertbaren Übungen gilt weiterhin die gleiche Summe in drei vergleichbaren Einheiten.
+
+### BR-033 · Wie vergleiche ich Maximalkraft mit Zusatzsätzen?
+
+Öffne eine MK-Einheit oder den Leistungsvergleich unter dem Plan. Bei Übungen mit Wiederholungen bilden die ersten Arbeitssätze bis zur geplanten Anzahl die Plansätze. Die App verwendet den damals gespeicherten Plan. Bei Übungen mit dem Hinweis „Zusatzgewicht“ steht das Aufwärmen ohne Zusatzgewicht vor den Arbeitssätzen. Markiere es als Aufwärmsatz.
+
+Beispiel mit vier geplanten Sätzen bei 6 kg. Mit 5 / 6 / 5 / 4 erreichst du 20 Wiederholungen. Ein fünfter Satz mit drei Wiederholungen macht insgesamt 23. Für den Vergleich bleiben es 20. Die sechste Wiederholung in Satz zwei gleicht die fehlende in Satz vier nicht aus. Das Ziel bleibt 4 × 5 mit mindestens einer Wiederholung Reserve je Satz.
+
+| Situation | Was die App anzeigt |
+| --- | --- |
+| Mehr Sätze als geplant | Zusatzsätze zählen zum Volumen und stehen separat im Dialog. Sie ändern weder das Steigerungsziel noch den Wiederholungsbestwert oder die Lastkurve. |
+| Plansatz leer oder null | Ein Zusatzsatz füllt die Lücke nicht. Nach dem Löschen einer Zeile rücken die folgenden Sätze dagegen auf. |
+| Zu wenige Plansätze, Last fehlt oder wechselt innerhalb der Plansätze | Die App erklärt, welche Angabe fehlt oder warum die Last nicht einheitlich ist. Sie empfiehlt keine Steigerung. |
+| Höhere Last oder mehr Wiederholungen | Möglicher Fortschritt, wenn die Last und in jedem Plansatz die Wiederholungen und die geschätzte Reserve mindestens gleich bleiben. |
+| Gleiche Last und Wiederholungen, mehr Reserve in mindestens einem Satz und sonst gleich | Möglicher Fortschritt, weil sich dieselbe Leistung leichter angefühlt hat. RIR ist eine Schätzung. |
+| Weniger Reserve, fehlende RIR oder gegenläufige Werte | Die Anzeige beschreibt den Unterschied, ohne einen Kraftzuwachs abzuleiten. |
+
+Der direkte Vergleich nutzt die beiden letzten erfassten Leistungen derselben Übung, Variante, Kraftart und desselben Splits. Beide müssen der aktuellen Vorgabe entsprechen und jeweils vollständige Plansätze mit einheitlicher Last enthalten. Der Hinweis für heute orientiert sich bereits an einer einzelnen passenden Leistung. Alte Einträge werden beim Anzeigen neu ausgewertet. Deine gespeicherten Daten bleiben unverändert.
 
 ## Bestleistungen und Rekorde
 
@@ -132,7 +149,7 @@ Die App sucht die letzte erledigte Einheit mit positiven Arbeitssätzen vor dem 
 
 ### BR-017 · Wie entsteht die persönliche Bestleistung?
 
-Die App vergleicht ganze Einheiten. Entscheidend ist die höchste Summe der Arbeitssätze bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.
+Die App vergleicht ganze Satzfolgen. Bei MK mit Wiederholungen heißt die Zeile „Wiederholungsbestwert“ und umfasst nur die Plansätze. Entscheidend ist die höchste Summe bei der einheitlichen Last der letzten Leistung. Vorgeschriebene Satzanzahl, Wiederholungsbereich, Einheit, Pause und Ausführung müssen übereinstimmen. RIR ist für diese Summe optional.
 
 | Frühere Einheit bei 6 kg | Summe |
 | --- | --- |
@@ -148,7 +165,7 @@ Beim nächsten Training steht der 7. Dezember oben als Bestleistung und der 12. 
 | --- | --- |
 | Nur die letzte Leistung ist sichtbar | Für eine Bestleistung braucht es mindestens zwei vergleichbare frühere Einheiten. |
 | Du hast die Last gewechselt | Die letzte Leistung legt die Gewichtsklasse für den Vergleich fest. |
-| Du hast Sätze ergänzt oder ausgelassen | Die Anzahl positiver Arbeitssätze muss zum Plan passen. |
+| Du hast Sätze ergänzt oder ausgelassen | Bei MK mit Wiederholungen müssen die Plansätze vollständig sein. Zusatzsätze sind erlaubt. Sonst muss die Anzahl zum Plan passen. |
 | Du hast die Vorgabe geändert | Auch andere Pausen oder Ausführungshinweise ändern die Vergleichsbasis. |
 | Du trainierst explosiv | Für explosive Hauptübungen gilt BR-014. |
 
@@ -162,7 +179,7 @@ Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleich
 
 | Messung | Vergleich |
 | --- | --- |
-| MK mit Wiederholungen | Höchste Last pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen. |
+| MK mit Wiederholungen | Höchste Last eines Plansatzes pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen. |
 | Andere auswertbare Übungen | Summe der Wiederholungen, Meter oder Sekunden bei gleicher Last und vollständiger Satzanzahl. |
 | Explosive Hauptübungen | Keine Leistungskurve aus Wiederholungen allein. |
 
@@ -280,7 +297,8 @@ Prüfe zuerst den ausgewählten Monat, die genaue Adresse und das Browserprofil.
 
 | Stand | Änderung |
 | --- | --- |
-| Aktuell | Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen. |
+| Aktuell | MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen. |
+| Pull Request 17 | Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen. |
 | Pull Request 16 | Bestleistung, letzte Trainingsleistung und Empfehlung getrennt. Satzdetails sind aufklappbar. |
 | Version 5 | Zentraler Übungskatalog, Archiv, Muskelzuordnung und eigene Scrollbereiche für Dialoge. |
 | Version 4 | Leistungsdiagramme, Trainingshäufigkeit und Muskelgruppen. |

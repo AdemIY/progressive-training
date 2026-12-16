@@ -329,6 +329,10 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
       state.sessions = {};
       for (const [date, counts] of [['2026-01-01',[5,5,5,5]], ['2026-01-09',[5,5,4,4]]]) {
         const sets = counts.map(count => ({type:'work', repetitions:String(count), weight:'5', rir:'1'}));
+        if (date === '2026-01-09') {
+          sets.unshift({type:'warmup', repetitions:'8', weight:'0', rir:''});
+          sets.push({type:'work', repetitions:'3', weight:'7', rir:'0'});
+        }
         state.sessions[date] = {status:'done', split:'pull', phase:'MK', exercises:{pullup:{sets}},
           planSnapshot:planSnapshot(getExercises('pull','MK'))};
       }
@@ -338,10 +342,16 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await comparison.waitFor({state:'visible'});
     const rows = comparison.locator('summary');
     assert.equal(await rows.count(),2);
-    assert.match(await rows.first().innerText(),/Persönliche Bestleistung[\s\S]*20 Wdh\./);
+    assert.match(await rows.first().innerText(),/Wiederholungsbestwert[\s\S]*20 Wdh\./);
     assert.match(await rows.last().innerText(),/Letzte Trainingsleistung[\s\S]*18 Wdh\./);
     assert.match(await comparison.innerText(),/Empfehlung für heute/);
+    assert.match(await rows.last().innerText(),/1 Zusatzsatz · 3 Wdh. zusätzlich/);
+    assert.match(await comparison.innerText(),/Last beibehalten \(5 kg\)/);
+    assert.match(await comparison.innerText(),/4 × 5 Wdh. mit mindestens 1 Wdh. Reserve/);
+    assert.match(await comparison.innerText(),/Gleiche Last, weniger Wiederholungen/);
+    assert.match(await session.locator('[data-exercise="pullup"]').innerText(),/Aufwärmen ohne Zusatzgewicht.*4 × 3–5 Wdh. · 3–4 min Pause/);
     await rows.last().click();
+    assert.match(await comparison.innerText(),/Zusatzsatz 1 · 3 Wdh. · 7 kg · RIR 0/);
     assert.match(await comparison.innerText(),/RIR 1/);
     assert.ok(await comparison.evaluate(element => element.scrollWidth <= element.clientWidth));
     assert.deepEqual(errors,[]);

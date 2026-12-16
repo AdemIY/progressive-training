@@ -37,5 +37,5 @@ test('BR-012, BR-013 and BR-017 examples match the actual coaching rules', () =>
   assert.equal(context.progressionAdvice(history, exercise, 'MK').best.date, '7');
   assert.match(context.progressionAdvice(history.slice(0,2),exercise,'MK').message, /Last beibehalten/);
   const complete = {matches:true, sets:Array.from({length:4}, () => ({repetitions:'5', weight:'6', rir:'1'}))};
-  assert.match(context.progressionAdvice([complete],exercise,'MK').message, /7,25–8,5 kg/);
+  assert.match(context.progressionAdvice([complete],exercise,'MK').message, /kleinste verfügbare Laststeigerung/);
 });

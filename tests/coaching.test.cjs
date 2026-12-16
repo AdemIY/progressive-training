@@ -51,3 +51,74 @@ test('Do not rank isolated, incomplete, unweighted-by-omission or explosive effo
   }
   assert.equal(context.progressionAdvice([workout(),workout()],exercise,'EK').best, undefined);
 });
+
+function loggedStrength(sets, date = '2026-01-02') {
+  const session = {split:'pull', phase:'MK', planSnapshot:[exercise], exercises:{pullup:{sets}}};
+  return context.comparableExerciseHistory([[date,session]], 'pull', 'MK', exercise)[0];
+}
+
+test('MK keeps warmups and additional volume out of the training target and rep best', () => {
+  const work = workout(5, '1', '6').sets;
+  const warmup = {...work[0], type:'warmup', weight:'0'};
+  const extra = {...work[0], repetitions:'8', weight:'2', rir:'0'};
+  const latest = loggedStrength([warmup, ...work, extra]);
+  const advice = context.progressionAdvice([workout(5,'1','6'),latest], exercise,'MK');
+  assert.equal(latest.sets.length,4);
+  assert.equal(latest.extraSets[0],extra);
+  assert.equal(advice.record,false);
+  assert.match(advice.message,/Laststeigerung/);
+  assert.match(advice.target,/4 × 5 Wdh.*mindestens 1 Wdh. Reserve/);
+});
+
+test('MK never fills a blank or zero planned set with a later extra set', () => {
+  for (const gap of ['', '0']) {
+    const work = workout().sets;
+    work[1].repetitions = gap;
+    const latest = loggedStrength([...work, work[0]]);
+    assert.equal(latest.positions.join(','),'1,3,4');
+    assert.equal(latest.extraSets.length,1);
+    const advice = context.progressionAdvice([workout(),latest],exercise,'MK');
+    assert.match(advice.message,/3 von 4/);
+    assert.equal(advice.best,undefined);
+  }
+});
+
+test('MK keeps the last weight when one planned set misses the target despite a high total', () => {
+  const latest = workout(5,'0','6');
+  latest.sets[1].repetitions = '6';
+  latest.sets[3].repetitions = '4';
+  const advice = context.progressionAdvice([latest],exercise,'MK');
+  assert.match(advice.message,/Last beibehalten \(6 kg\).*Satz 4.*4 von 5.*ohne Reserve/);
+  assert.doesNotMatch(advice.message,/Laststeigerung/);
+});
+
+test('MK checks reserve and distribution before reporting three unchanged efforts', () => {
+  const prior = workout(4,'1');
+  const compare = latest => context.progressionAdvice([prior,prior,latest],exercise,'MK');
+  const moreReserve = compare(workout(4,'2'));
+  assert.equal(moreReserve.stagnation,false);
+  assert.match(moreReserve.comparison,/Mehr geschätzte Reserve/);
+  const redistributed = workout(4,'1');
+  redistributed.sets[0].repetitions = '5';
+  redistributed.sets[3].repetitions = '3';
+  assert.equal(compare(redistributed).stagnation,false);
+  assert.match(compare(redistributed).comparison,/andere Satzverteilung/);
+  assert.equal(context.progressionAdvice([workout(),workout(),workout()],exercise,'MK').stagnation,false);
+  const incomplete = workout(4,'');
+  assert.equal(context.progressionAdvice([incomplete,incomplete,incomplete],exercise,'MK').stagnation,false);
+  assert.match(compare(incomplete).comparison,/RIR fehlt/);
+});
+
+test('MK reports load changes without claiming progress when effort increases or reps fall', () => {
+  const compare = latest => context.progressionAdvice([workout(4,'2','5'),latest],exercise,'MK');
+  assert.match(compare(workout(4,'2','6')).comparison,/5 → 6 kg.*Möglicher Fortschritt/);
+  assert.match(compare(workout(4,'1','6')).comparison,/Reserve geringer/);
+  assert.match(compare(workout(3,'2','6')).comparison,/Kein eindeutiger/);
+  assert.equal(compare(workout(4,'2','6')).record,false);
+  const mixed = workout();
+  mixed.sets[0].weight = '4';
+  assert.match(compare(mixed).message,/unterschiedlich/);
+  assert.match(compare(workout(4,'1','0')).message,/0 kg/);
+  assert.match(compare(workout(4,'1','')).message,/Gewicht fehlt/);
+  assert.equal(context.progressionAdvice([{...workout(),matches:false},workout()],exercise,'MK').comparison,'');
+});

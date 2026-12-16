@@ -35,7 +35,8 @@ function analyticsRecords(history) {
   return history.filter(([,session])=>session.status==='done').flatMap(([date,session])=>(session.planSnapshot??[]).flatMap(exercise=>{
     const record=session.exercises?.[exercise.id],sets=analyticsWorkSets(record);
     if(!sets.length)return [];
-    return [{date,splitId:session.split,phaseId:session.phase,exercise,sets,key:analyticsExerciseKey(session.split,exercise,record.variant),name:analyticsExerciseName(exercise,record.variant),variant:record.variant}];
+    const plannedSets = isStrengthExercise(session.phase, exercise) ? strengthSetGroups(record.sets, exercise.sets).sets : sets;
+    return [{date,plannedSets,splitId:session.split,phaseId:session.phase,exercise,sets,key:analyticsExerciseKey(session.split,exercise,record.variant),name:analyticsExerciseName(exercise,record.variant),variant:record.variant}];
   })).sort((first,second)=>first.date.localeCompare(second.date));
 }
 function analyticsCatalog(records, plans) {
@@ -64,7 +65,7 @@ function analyticsSeries(records, exerciseKey, phaseId) {
     const {exercise,sets}=record;
     if(phaseId==='MK'&&exercise.unit==='Wdh.'){
       // Best documented load at exactly the same repetition count and reserve.
-      for(const set of sets){const load=analyticsLoad(set),reserve=analyticsReserve(set);if(load===null||reserve===null)continue;
+      for(const set of record.plannedSets){const load=analyticsLoad(set),reserve=analyticsReserve(set);if(load===null||reserve===null)continue;
         const repetitions=Number(set.repetitions);
         add(record,['load',repetitions,reserve],`${repetitions} Wdh. · RIR ${reserve}`,'kg',load);
       }
