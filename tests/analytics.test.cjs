@@ -69,3 +69,59 @@ test('Explosive primary exercises keep the extra volume without generating speed
   assert.equal(records[0].sets.length,3);
   assert.equal(context.analyticsSeries(records,key,'EK').length,0);
 });
+
+const period = {start:'2026-12-01', end:'2026-12-31', future:false};
+
+test('BR-036 keeps missing weights visible alongside genuine zeroes without creating records', () => {
+  const entries = [
+    session('2026-12-01',[{...work('','8'),type:'warmup'},work('','6'),work('','7'),work('','4')],'KA'),
+    session('2026-12-02',[work('0','8'),work('','8')],'KA'),
+    session('2026-12-03',[work('0','6'),work('0','6'),work('','8')],'KA'),
+    session('2026-12-04',[work('0','7'),work('0','7')],'KA'),
+    session('2026-12-05',[work('','7'),work('','7')],'KA','planned')
+  ];
+  const original = JSON.stringify(entries);
+  const records = context.analyticsRecords(entries);
+  const [log] = context.documentedSeries(records,key,'KA',period);
+  assert.equal(log.points.map(point => point.value).join(','),'13,16,12,14');
+  assert.equal(log.points.map(point => point.overall).join(','),'17,16,20,14');
+  assert.equal(log.points[0].load,null);
+  assert.equal(log.points[2].load,0);
+  assert.equal(log.points.filter(point => point.missingLoad).length,2);
+  assert.ok(log.points.every(point => !point.personalRecord));
+  const [comparison] = context.analyticsSeries(records,key,'KA');
+  assert.equal(comparison.points.map(point => point.value).join(','),'12,14');
+  assert.equal(comparison.points[1].personalRecord,true);
+  assert.equal(JSON.stringify(entries),original);
+  assert.equal(context.documentedSeries(records,key,'KA',{...period,start:'2026-12-03'}).length,0);
+  assert.equal(context.documentedSeries(records,key,'KA',{...period,future:true}).length,0);
+});
+
+test('BR-036 separates plans, excludes gaps and distinguishes changing loads from missing loads', () => {
+  const records = context.analyticsRecords([
+    session('2026-12-01',[work('4'),work('6')],'KA'),
+    session('2026-12-02',[work(''),work('')],'KA','done',{...exercise,rest:'5 min'}),
+    session('2026-12-03',[work(''),work('',''),work('')],'KA'),
+    session('2026-12-04',[work(''),work('')],'EK')
+  ]);
+  const logs = context.documentedSeries(records,key,'KA',period);
+  assert.equal(logs.length,2);
+  assert.equal(logs[0].points.length,1);
+  assert.equal(logs[1].points.length,1);
+  assert.equal(logs[1].points[0].missingLoad,false);
+  assert.equal(logs[1].points[0].mixedLoad,true);
+  assert.equal(context.documentedSeries(records,key,'EK',period).length,0);
+  assert.equal(context.analyticsSeries(records,key,'KA').length,0);
+});
+
+test('BR-036 missing RIR gives a repetition log and preserves valid MK load points', () => {
+  const records = context.analyticsRecords([session('2026-12-01',[work('6','4',''),work('6','5','1')])]);
+  const [log] = context.documentedSeries(records,key,'MK',period);
+  assert.equal(log.unit,'Wdh.');
+  assert.equal(log.points[0].value,9);
+  assert.equal(log.points[0].missingReserve,true);
+  assert.equal(log.points[0].missingLoad,false);
+  const [comparison] = context.analyticsSeries(records,key,'MK');
+  assert.equal(comparison.unit,'kg');
+  assert.equal(comparison.points[0].value,6);
+});

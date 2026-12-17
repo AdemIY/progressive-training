@@ -92,6 +92,7 @@ Die folgenden Modulpfade beginnen unter [assets/js](assets/js). Die Tests stehen
 | BR-033 · Maximalkraft | domain/coaching.js → groupWorkSets, strengthComparison, strengthAdvice und domain/analytics.js → analyticsSeries | coaching.test.cjs, analytics.test.cjs, browser-smoke.cjs |
 | BR-034 · Plansätze und Zusatzsätze | domain/coaching.js → groupWorkSets, progressionAdvice, domain/analytics.js → analyticsRecords und components/training-session.js → setSummary | coaching.test.cjs, analytics.test.cjs, browser-smoke.cjs |
 | BR-035 · Last bei Körpergewichtsübungen | domain/training-plan.js → initialSetWeight und components/training-session.js → makeNewSet, loadExercises, addSet | numeric-persistence.test.cjs, browser-smoke.cjs |
+| BR-036 · Protokoll bei fehlender Last | domain/analytics.js → documentedSeries, components/training-analytics.js → refreshPerformance und ui/analytics-chart.js → analyticsChartModel | analytics.test.cjs, browser-smoke.cjs |
 
 ## Datenformat und Migration
 
@@ -104,7 +105,7 @@ Der einzige LocalStorage-Schlüssel ist `progressive-training` unter der jeweili
 
 ## Handbuch pflegen
 
-1. Ändere [FEATURES.md](FEATURES.md) im gleichen Branch wie die Funktion. Verwende eine H1, H2 für Kapitel und H3 im Format `### BR-036 · Frage`. Trenne Absätze und Tabellen durch Leerzeilen. Pro Absatz eine Quellzeile. Entscheidungstabellen haben zwei Spalten mit senkrechten Strichen an beiden Rändern. Im Artikeltext ist nur Klartext vorgesehen.
+1. Ändere [FEATURES.md](FEATURES.md) im gleichen Branch wie die Funktion. Verwende eine H1, H2 für Kapitel und H3 im Format `### BR-037 · Frage`. Trenne Absätze und Tabellen durch Leerzeilen. Pro Absatz eine Quellzeile. Entscheidungstabellen haben zwei Spalten mit senkrechten Strichen an beiden Rändern. Im Artikeltext ist nur Klartext vorgesehen.
 2. Erzeuge die eingebettete Hilfe mit `node scripts/sync-handbook.cjs`. Der Generator ersetzt nur den markierten Abschnitt in index.html. Das Deployment liefert die fertige Datei aus. Die Suche braucht keinen Netzwerkzugriff.
 3. Aktualisiere betroffene Tests und die Zuordnung oben. Bei Änderungen an CSS oder JavaScript erneuere die jeweilige Ressourcenkennung in index.html.
 4. Führe `node --test tests/*.test.cjs` aus. Die Tests erkennen unter anderem veraltete Hilfetexte und doppelte Regelnummern. Ob der Text eine fachliche Änderung korrekt beschreibt, bleibt Teil der Prüfung im Pull Request.

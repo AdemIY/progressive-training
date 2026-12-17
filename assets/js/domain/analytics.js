@@ -49,10 +49,47 @@ function analyticsCatalog(records, plans) {
 function analyticsExplosive(record) {
   return isExplosiveExercise(record.phaseId, record.exercise);
 }
+function analyticsProtocolKey(exercise, comparison) {
+  return JSON.stringify([exercise.rest, exercise.guidance, exercise.sets, exercise.repetitions, exercise.unit, ...comparison]);
+}
+
+// Keep observations separate from eligible records. Include known loads in the
+// same log so a later zero does not hide earlier sessions with an unknown load.
+function documentedSeries(records, exerciseKey, phaseId, period) {
+  if (period.future) return [];
+  const groups = new Map();
+  const total = sets => sets.reduce((sum, set) => sum + Number(set.repetitions), 0);
+  for (const record of records) {
+    if (record.key !== exerciseKey || record.phaseId !== phaseId ||
+        record.date < period.start || record.date > period.end || analyticsExplosive(record)) continue;
+    const {exercise, plannedSets} = record;
+    if (plannedSets.length !== exercise.sets) continue;
+    const key = analyticsProtocolKey(exercise, ['log']);
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key, documented: true, unit: exercise.unit, points: [],
+        label: 'Protokoll · ' + exercise.sets + ' × ' + exercise.repetitions + ' ' + exercise.unit + ' · ' + exercise.rest + ' Pause'
+      });
+    }
+    const missingLoad = plannedSets.some(set => analyticsLoad(set) === null);
+    const load = uniformLoad(plannedSets);
+    const strength = isStrengthExercise(phaseId, exercise);
+    const missingReserve = strength && plannedSets.some(set => analyticsReserve(set) === null);
+    groups.get(key).points.push({
+      date: record.date, value: total(plannedSets), overall: total(record.sets), load, missingLoad,
+      mixedLoad: !missingLoad && load === null,
+      missingReserve,
+      requiresLog: missingLoad || missingReserve || (!strength && load === null)
+    });
+  }
+  return [...groups.values()].filter(group => group.points.some(point => point.requiresLog))
+    .sort((first, second) => second.points.at(-1).date.localeCompare(first.points.at(-1).date));
+}
+
 function analyticsSeries(records, exerciseKey, phaseId) {
   const groups=new Map();
   function add(record, comparison, label, unit, value) {
-    const key=JSON.stringify([record.exercise.rest,record.exercise.guidance,record.exercise.sets,record.exercise.repetitions,record.exercise.unit,...comparison]);
+    const key = analyticsProtocolKey(record.exercise, comparison);
     if(!groups.has(key))groups.set(key,{key,label:`${label} · ${record.exercise.rest} Pause · Plan ${record.exercise.sets} × ${record.exercise.repetitions}`,unit,points:[]});
     const points=groups.get(key).points,previous=points.at(-1);
     if(previous?.date===record.date)previous.value=Math.max(previous.value,value);

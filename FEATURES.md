@@ -205,7 +205,7 @@ Prüfe auch leere Gewichtsfelder. Bei Körpergewicht ist 0 kg ein gültiger Wert
 
 ### BR-019 · Warum zeigt das Diagramm einen anderen Rekord?
 
-Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet.
+Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet. Für Einträge mit fehlender Last gibt es zusätzlich das Protokoll aus BR-036.
 
 | Messung | Vergleich |
 | --- | --- |
@@ -219,7 +219,26 @@ Beispiel für Klimmzüge mit fünf Wiederholungen und RIR 1. Der Wechsel von 6 a
 
 Monat, Quartal und Jahr umfassen einen, drei oder zwölf Kalendermonate bis zum ausgewählten Monat. Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats. In zukünftigen Monaten fehlen Messwerte.
 
-Die Veränderung ist der letzte minus der erste sichtbare Wert. Bei nur einem Punkt erscheint ein Strich. Ein umrandeter Punkt markiert einen neuen Rekord gegenüber allen früheren Werten derselben Gruppe, auch vor dem sichtbaren Zeitraum. Der erste Wert setzt die Basis. Technik, tatsächliche Pausendauer, Bandunterstützung und Körpergewicht misst die App nicht. Die aufklappbare Tabelle zeigt die Einzelwerte.
+Bei einer vergleichbaren Messreihe ist die Veränderung der letzte minus der erste sichtbare Wert. Bei nur einem Punkt erscheint ein Strich. Ein umrandeter Punkt markiert einen neuen Rekord gegenüber allen früheren Werten derselben Gruppe, auch vor dem sichtbaren Zeitraum. Der erste Wert setzt die Basis. Technik, tatsächliche Pausendauer, Bandunterstützung und Körpergewicht misst die App nicht. Die aufklappbare Tabelle zeigt die Einzelwerte.
+
+### BR-036 · Wie sehe ich meine Leistung, wenn früher das Gewicht fehlte?
+
+Öffne „Verlauf“ → „Leistung pro Übung“ und wähle Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ steht das Protokoll zuerst zur Auswahl, wenn für vollständige Plansätze Angaben zum Vergleich fehlen. Die gestrichelte Kurve zeigt die Summe der Plansätze in Wiederholungen, Metern oder Sekunden. „Gesamt zuletzt“ schließt Zusatzsätze ein. Aufwärmsätze zählen in beiden Summen nicht mit.
+
+„Eingeschränkt vergleichbar“ erklärt den Grund und nennt die Anzahl der betroffenen Einheiten im gewählten Zeitraum. Öffne „Sätze und Last anzeigen“ für die Werte pro Tag. Änderungen und Rekorde werden nur in den getrennten Vergleichsreihen aus BR-019 ausgewiesen.
+
+| Situation | Was erscheint im Verlauf? |
+| --- | --- |
+| Gewicht in mindestens einem Plansatz unbekannt | Das Protokoll enthält vollständige Satzfolgen mit und ohne Gewichtsangabe bei gleicher Vorgabe. Ein leeres Feld bleibt unbekannt. |
+| Spätere Einheiten mit 0 kg | Die älteren Werte bleiben im Protokoll sichtbar. Die Gruppe für 0 kg enthält nur passende dokumentierte Werte. |
+| Unterschiedliche Gewichte innerhalb einer Satzfolge | Bei Summen zeigt das Protokoll den Hinweis „Last wechselt“. Bei MK mit Wiederholungen können einzelne Sätze vergleichbar bleiben. |
+| RIR fehlt bei MK mit Wiederholungen | Das Protokoll zeigt Wiederholungen. Für die Lastkurve werden weiterhin nur Plansätze mit bekannter Last und RIR verwendet. |
+| Plansätze fehlen oder sind leer | Keine Summe im Diagramm für diese Einheit. Die erfassten Sätze bleiben im Trainingsdialog sichtbar. |
+| Explosive Hauptübung | Weiterhin keine Leistungskurve aus Wiederholungen allein. |
+
+Beispiel mit vier Plansätzen und einem Zusatzsatz. 8 / 7 / 7 / 6 ergibt 28 Wiederholungen. Mit 4 weiteren Wiederholungen sind es insgesamt 32. Bei unbekannter Last zeigt das Protokoll beide Zahlen. Erst wenn die Gewichte bekannt sind, ist ein Vergleich bei gleicher Last möglich.
+
+Die App berechnet diese Ansicht beim Anzeigen. Sie schreibt keine Gewichte in frühere Einträge. Neue Körpergewichtssätze folgen BR-035.
 
 ### BR-021 · Wie zählt die App die Muskelgruppen?
 
@@ -327,7 +346,8 @@ Prüfe zuerst den ausgewählten Monat, die genaue Adresse und das Browserprofil.
 
 | Stand | Änderung |
 | --- | --- |
-| Aktuell | Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten. |
+| Aktuell | Das Diagramm zeigt auch vollständige Plansätze mit fehlender Gewichtsangabe. Das Protokoll erklärt die Einschränkung und zeigt das Gesamtvolumen. |
+| Pull Request 20 | Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten. |
 | Pull Request 19 | Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen. |
 | Pull Request 18 | MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen. |
 | Pull Request 17 | Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen. |

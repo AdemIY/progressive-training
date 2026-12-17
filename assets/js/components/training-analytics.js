@@ -64,13 +64,16 @@ document.addEventListener('alpine:init', () => {
       this.refreshMuscles();
       this.refreshProgress(history);
     },
-    changeExercise(event) { this.exerciseKey = event.target.value; this.refreshPerformance(); },
-    changePhase(event) { this.phaseId = event.target.value; this.refreshPerformance(); },
-    changeRange(event) { this.range = event.target.value; this.refreshPerformance(); },
+    changeExercise(event) { this.exerciseKey = event.target.value; this.protocolKey = ''; this.refreshPerformance(); },
+    changePhase(event) { this.phaseId = event.target.value; this.protocolKey = ''; this.refreshPerformance(); },
+    changeRange(event) { this.range = event.target.value; this.protocolKey = ''; this.refreshPerformance(); },
     changeProtocol(event) { this.protocolKey = event.target.value; this.refreshChart(); },
     refreshPerformance() {
-      this.series = analyticsSeries(this.records, this.exerciseKey, this.phaseId);
       const period = analyticsPeriod(this.range);
+      this.series = [
+        ...documentedSeries(this.records, this.exerciseKey, this.phaseId, period),
+        ...analyticsSeries(this.records, this.exerciseKey, this.phaseId)
+      ];
       const visibleSeries = this.series.filter(series => !period.future && series.points.some(point => point.date >= period.start && point.date <= period.end));
       this.protocolOptions = visibleSeries.map(series => ({value: series.key, label: series.label}));
       if (!this.protocolOptions.some(option => option.value === this.protocolKey)) this.protocolKey = this.protocolOptions[0]?.value ?? '';
@@ -87,8 +90,11 @@ document.addEventListener('alpine:init', () => {
       this.chart = null;
       const selectedRecords = this.records.filter(record => record.key === this.exerciseKey && record.phaseId === this.phaseId);
       const explosive = selectedRecords.some(analyticsExplosive) || (this.phaseId === 'EK' && this.catalog.some(item => item.key === this.exerciseKey && analyticsExplosive({...item, phaseId: this.phaseId})));
-      this.emptyTitle = explosive ? 'Explosivkraft ist nicht aus Wiederholungen messbar.' : 'Noch keine vergleichbaren Werte.';
-      this.emptyDescription = explosive ? 'Für eine echte Leistungsentwicklung fehlen Messwerte zur Geschwindigkeit oder Bewegungshöhe.' : 'Für MK mit Wiederholungen trage Gewicht und RIR je Plansatz ein. Sonst zählen vollständige Plansätze mit gleicher Last. Zusatzsätze sind erlaubt.';
+      const inPeriod = !period.future && selectedRecords.some(record => record.date >= period.start && record.date <= period.end);
+      this.emptyTitle = explosive ? 'Explosivkraft ist nicht aus Wiederholungen messbar.' : 'Keine Messwerte für diese Auswahl.';
+      this.emptyDescription = explosive ? 'Für eine echte Leistungsentwicklung fehlen Messwerte zur Geschwindigkeit oder Bewegungshöhe.' : inPeriod
+        ? 'Für die Summe fehlen Werte in den Plansätzen. Zusatzsätze ersetzen keine leeren Plansätze.'
+        : 'Für diese Übung und Kraftart sind im Zeitraum keine abgeschlossenen Einheiten mit erfassten Arbeitssätzen vorhanden.';
     },
     refreshFrequency(history) {
       const period = analyticsPeriod(this.range);
