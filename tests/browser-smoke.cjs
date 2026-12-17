@@ -343,6 +343,45 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await pikeWeights.last().inputValue(),'2.5');
     await session.locator('#close-dialog').click();
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    // Synthetic entries are held in memory only. Check both the log and strict comparison.
+    const enduranceKey = await page.evaluate(() => {
+      selectedMonth = new Date(2025, 0, 1);
+      state.sessions = {};
+      const plan = planSnapshot(getExercises('push','KA'));
+      const exercise = plan.find(item => item.id === 'pushup');
+      for (const [day,weight,reps] of [['02','',[7,7,6,6,4]],['06','',[8,7,7,6]],['10','',[8,8,7,7]]]) {
+        const sets = reps.map(count => ({type:'work',repetitions:String(count),weight,rir:''}));
+        state.sessions['2025-01-' + day] = {split:'push',phase:'KA',status:'done',planSnapshot:plan,exercises:{pushup:{sets}}};
+      }
+      refreshTrainingAnalytics();
+      return analyticsExerciseKey('push',exercise,'decline');
+    });
+    await analytics.locator('#analytics-exercise').selectOption(enduranceKey);
+    await analytics.locator('#analytics-phase').selectOption('KA');
+    await analytics.locator('#analytics-range').selectOption('1');
+    const performance = analytics.locator('#analytics-performance');
+    await performance.locator('.analytics-notice').waitFor();
+    assert.match(await performance.innerText(),/Bei 3 Einheiten fehlt die Gewichtsangabe/);
+    assert.equal(await performance.locator('.analytics-chart circle').count(),3);
+    assert.equal(await performance.locator('.chart-record').count(),0);
+    assert.doesNotMatch(await performance.innerText(),/Veränderung im Zeitraum|Vergleichbare Einheiten/);
+    await performance.locator('.analytics-values summary').click();
+    assert.match(await performance.locator('tbody tr').first().innerText(),/Gewicht fehlt[\s\S]*26 Wdh.[\s\S]*30 Wdh./);
+    assert.ok(await performance.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await page.evaluate(() => {
+      const session = structuredClone(state.sessions['2025-01-02']);
+      session.exercises.pushup.sets.forEach(set => { set.weight = '0'; });
+      state.sessions['2025-01-15'] = session;
+      refreshTrainingAnalytics();
+    });
+    assert.equal(await performance.locator('.analytics-chart circle').count(),4);
+    assert.match(await performance.locator('tbody tr').last().innerText(),/0 kg/);
+    await analytics.locator('#analytics-protocol').selectOption({index:1});
+    assert.equal(await performance.locator('.analytics-notice').count(),0);
+    assert.equal(await performance.locator('.analytics-chart circle').count(),1);
+    assert.match(await performance.innerText(),/Vergleichbare Einheiten/);
+    await analytics.locator('#analytics-protocol').selectOption({index:0});
+    assert.equal(await performance.locator('.analytics-chart circle').count(),4);
     // Synthetic history in this tab only. Do not persist the fixture.
     await page.evaluate(() => {
       state.sessions = {};

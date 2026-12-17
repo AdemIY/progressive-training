@@ -322,6 +322,11 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
 .chart-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
 .chart-series{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart-point{fill:var(--ink)}.chart-record{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.analytics-notice{margin:16px 0;padding:12px 14px;border-left:3px solid var(--ink);background:var(--surface);font-size:.9rem;line-height:1.5}
+.analytics-notice strong{display:block;margin-bottom:3px}
+.analytics-values .data-table th:nth-child(1){width:42%}
+.analytics-values .data-table th:nth-child(2),.analytics-values .data-table th:nth-child(3){width:29%}
+.analytics-values .data-table td{font-variant-numeric:tabular-nums}
 .analytics-empty{border-top:1px solid var(--line);padding:24px 0;margin-top:15px}
 .analytics-values{margin-top:12px;border-top:1px solid var(--line)}
 .analytics-frequency-row{margin-top:16px}.analytics-frequency-row>div{display:flex;justify-content:space-between;font-size:.9rem}

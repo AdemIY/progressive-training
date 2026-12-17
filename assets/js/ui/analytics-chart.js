@@ -2,6 +2,20 @@
 // Pure chart geometry and labels; no DOM or HTML generation.
 const analyticsNumber=value=>Number(value).toLocaleString('de-DE',{maximumFractionDigits:2});
 function analyticsDateLabel(date){return new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}).format(parseDate(date));}
+function documentedLimitations(points) {
+  const reasons = [];
+  for (const [field, reason] of [['missingLoad', 'fehlt die Gewichtsangabe'], ['mixedLoad', 'wechselt die Last zwischen den Plansätzen'], ['missingReserve', 'fehlt die Reserve (RIR)']]) {
+    const count = points.filter(point => point[field]).length;
+    if (count) reasons.push('Bei ' + (count === 1 ? 'einer Einheit' : count + ' Einheiten') + ' ' + reason + '.');
+  }
+  return reasons.join(' ');
+}
+
+function documentedLoadLabel(point) {
+  const load = point.missingLoad ? 'Gewicht fehlt' : point.mixedLoad ? 'Last wechselt' : analyticsNumber(point.load) + ' kg';
+  return load + (point.missingReserve ? ' · RIR fehlt' : '');
+}
+
 function analyticsChartModel(points,series,phase){
   const first=points[0],last=points.at(-1),delta=last.value-first.value,unit=series.unit;
   const format=value=>`${analyticsNumber(value)} ${unit}`;
@@ -17,20 +31,39 @@ function analyticsChartModel(points,series,phase){
   const ticks=Array.from({length:Math.round((upper-lower)/step)+1},(_,index)=>lower+step*index);
   const graph={
     viewBox:'0 0 '+width+' '+height,
-    label:'Leistungsentwicklung, '+format(first.value)+' bis '+format(last.value),
+    documented: Boolean(series.documented),
+    label:(series.documented ? 'Protokoll der Plansätze, eingeschränkt vergleichbar, ' : 'Leistungsentwicklung, ')+format(first.value)+' bis '+format(last.value),
     gridlines:ticks.map(value=>({value,x1:left,x2:width-right,y:y(value),textX:left-7,textY:y(value)+4,label:analyticsNumber(value)})),
     polyline:points.map((point,index)=>x(index)+','+y(point.value)).join(' '),
     points:points.map((point,index)=>({key:point.date,cx:x(index),cy:y(point.value),radius:point.personalRecord?5:3.5,className:point.personalRecord?'chart-record':'chart-point',title:analyticsDateLabel(point.date)+': '+format(point.value)+(point.personalRecord?' · Rekord':'')})),
     dates:tickIndexes.map(index=>({key:points[index].date,x:x(index),y:height-10,anchor:points.length===1?'middle':index===0?'start':index===points.length-1?'end':'middle',label:analyticsDateLabel(points[index].date)}))
   };
+  if (series.documented) {
+    return {
+      graph, documented: true, warning: documentedLimitations(points),
+      latest: format(last.value), latestLabel: 'Plansätze zuletzt',
+      secondary: format(last.overall), secondaryLabel: 'Gesamt zuletzt',
+      count: points.length, countLabel: 'Einheiten',
+      explanation: 'Die Kurve zeigt die Summe der Plansätze. Die Gesamtsumme enthält auch Zusatzsätze. Aus diesem Protokoll berechnet die App keine Rekorde.',
+      valuesLabel: 'Sätze und Last anzeigen',
+      valueLabel: 'Plan', detailLabel: 'Gesamt',
+      values: points.map(point => ({
+        date: point.date, dateLabel: analyticsDateLabel(point.date), note: documentedLoadLabel(point),
+        value: format(point.value), detail: format(point.overall)
+      }))
+    };
+  }
   return {
+    documented: false, warning: '',
+    latestLabel: 'Letzter Wert', secondaryLabel: 'Veränderung im Zeitraum', countLabel: 'Vergleichbare Einheiten',
+    valueLabel: 'Wert', detailLabel: 'Rekord',
     latest:format(last.value),
-    change:points.length<2?'–':(delta>0?'+':'')+format(delta),
+    secondary:points.length<2?'–':(delta>0?'+':'')+format(delta),
     count:points.length,
     graph,
     explanation:phase==='MK'&&unit==='kg'?'Höchste Last eines Plansatzes bei gleicher Wiederholungszahl und gleichem RIR (keine 1RM-Schätzung).':'Summe der Plansätze bei gleicher Last und Vorgabe. Zusatzsätze zählen separat zum Volumen.',
     valuesLabel:'Messwerte anzeigen ('+unit+')',
-    values:points.map(point=>({date:point.date,dateLabel:analyticsDateLabel(point.date),value:format(point.value),record:point.personalRecord?'Ja':'–'}))
+    values:points.map(point=>({date:point.date,dateLabel:analyticsDateLabel(point.date),note:'',value:format(point.value),detail:point.personalRecord?'Ja':'–'}))
   };
 }
 
@@ -51,7 +84,7 @@ document.addEventListener('alpine:init',()=>{
         svg.append(svgElement('line',{x1:line.x1,x2:line.x2,y1:line.y,y2:line.y,class:'chart-gridline'}));
         svg.append(svgElement('text',{x:line.textX,y:line.textY,'text-anchor':'end'},line.label));
       }
-      svg.append(svgElement('polyline',{class:'chart-series',points:graph.polyline}));
+      svg.append(svgElement('polyline',{class:'chart-series',points:graph.polyline,'stroke-dasharray':graph.documented?'7 6':'none'}));
       for(const point of graph.points){
         const circle=svgElement('circle',{class:point.className,cx:point.cx,cy:point.cy,r:point.radius});
         circle.append(svgElement('title',{},point.title));

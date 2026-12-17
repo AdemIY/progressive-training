@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafaf8">
   <title>Training · Calisthenics</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=5.1.9">
+  <link rel="stylesheet" href="assets/css/styles.css?v=5.3.0">
   <script src="assets/js/domain/training-plan.js?v=5.2.2" defer></script>
   <script src="assets/js/domain/coaching.js?v=5.2.1" defer></script>
   <script src="assets/js/ui/ui.js?v=5.2.1" defer></script>
-  <script src="assets/js/domain/analytics.js?v=5.2.1" defer></script>
-  <script src="assets/js/ui/analytics-chart.js?v=5.2.1" defer></script>
-  <script src="assets/js/components/training-analytics.js?v=5.2.1" defer></script>
+  <script src="assets/js/domain/analytics.js?v=5.3.0" defer></script>
+  <script src="assets/js/ui/analytics-chart.js?v=5.3.0" defer></script>
+  <script src="assets/js/components/training-analytics.js?v=5.3.0" defer></script>
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/dialog-manager.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
@@ -61,7 +61,7 @@
     <section id="progress" class="section" x-data="trainingAnalytics" x-on:training-analytics-refresh="refresh">
       <p class="eyebrow">DEINE ENTWICKLUNG</p><h2>Fortschritt sichtbar machen.</h2><p class="lead">Vergleiche deine Leistung unter ähnlichen Bedingungen. Nicht jede Einheit muss ein Rekord sein.</p>
       <div class="analytics-section" id="analytics">
-        <article class="plan-card analytics-card"><h3>Leistung pro Übung</h3><p class="small muted">Nur vergleichbare, dokumentierte Arbeitssätze. Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats.</p>
+        <article class="plan-card analytics-card"><h3>Leistung pro Übung</h3><p class="small muted">Bei fehlenden Gewichtsangaben zeigt das Protokoll die erfassten Plansätze. Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats.</p>
           <div class="analytics-filters">
             <label>Übung<select id="analytics-exercise" x-bind:value="exerciseKey" x-bind:disabled="exerciseOptions.length === 0" x-on:change="changeExercise"><template x-for="option in exerciseOptions" x-bind:key="option.value"><option x-bind:value="option.value" x-bind:selected="option.value === exerciseKey" x-text="option.label"></option></template></select></label>
             <label>Kraftart<select id="analytics-phase" x-bind:value="phaseId" x-on:change="changePhase"><template x-for="phase in phases" x-bind:key="phase.value"><option x-bind:value="phase.value" x-bind:selected="phase.value === phaseId" x-text="phase.label"></option></template></select></label>
@@ -71,10 +71,13 @@
           <div id="analytics-performance" aria-live="polite">
             <template x-if="!hasChart"><div class="analytics-empty"><strong x-text="emptyTitle"></strong><p class="small muted" x-text="emptyDescription"></p></div></template>
             <template x-if="hasChart"><div>
-              <div class="analytics-stats"><div><span class="small muted">Letzter Wert</span><strong x-text="chart.latest"></strong></div><div><span class="small muted">Veränderung im Zeitraum</span><strong x-text="chart.change"></strong></div><div><span class="small muted">Vergleichbare Einheiten</span><strong x-text="chart.count"></strong></div></div>
+              <template x-if="chart.documented">
+                <div class="analytics-notice"><strong>Eingeschränkt vergleichbar</strong><div x-text="chart.warning"></div></div>
+              </template>
+              <div class="analytics-stats"><div><span class="small muted" x-text="chart.latestLabel"></span><strong x-text="chart.latest"></strong></div><div><span class="small muted" x-text="chart.secondaryLabel"></span><strong x-text="chart.secondary"></strong></div><div><span class="small muted" x-text="chart.countLabel"></span><strong x-text="chart.count"></strong></div></div>
               <div x-training-chart="chart.graph"></div>
-              <p class="small muted">◉ Umrandeter Punkt = neuer dokumentierter Rekord derselben Vergleichsbasis, auch gegenüber älteren Einheiten. <span x-text="chart.explanation"></span> Tatsächliche Technik, Körpergewicht und Pausendauer werden nicht gemessen.</p>
-              <details class="analytics-values"><summary x-text="chart.valuesLabel"></summary><table class="data-table"><thead><tr><th>Datum</th><th>Wert</th><th>Rekord</th></tr></thead><tbody><template x-for="point in chart.values" x-bind:key="point.date"><tr><td x-text="point.dateLabel"></td><td x-text="point.value"></td><td x-text="point.record"></td></tr></template></tbody></table></details>
+              <p class="small muted"><span x-text="chart.explanation"></span> <span x-bind:hidden="chart.documented">Ein umrandeter Punkt markiert einen Rekord auf derselben Vergleichsbasis. Technik, Körpergewicht und Pausendauer werden nicht gemessen.</span></p>
+              <details class="analytics-values"><summary x-text="chart.valuesLabel"></summary><table class="data-table"><thead><tr><th>Datum</th><th x-text="chart.valueLabel"></th><th x-text="chart.detailLabel"></th></tr></thead><tbody><template x-for="point in chart.values" x-bind:key="point.date"><tr><td><span x-text="point.dateLabel"></span><div class="muted" x-text="point.note"></div></td><td x-text="point.value"></td><td x-text="point.detail"></td></tr></template></tbody></table></details>
             </div></template>
           </div>
         </article>
@@ -294,7 +297,7 @@
 <h3>Verlauf und Statistik</h3>
 <details id="help-BR-019">
 <summary><span>Warum zeigt das Diagramm einen anderen Rekord?</span><small>BR-019</small></summary>
-<p>Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet.</p>
+<p>Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet. Für Einträge mit fehlender Last gibt es zusätzlich das Protokoll aus BR-036.</p>
 <table><thead><tr><th scope="col">Messung</th><th scope="col">Vergleich</th></tr></thead><tbody>
 <tr><th scope="row">MK mit Wiederholungen</th><td>Höchste Last eines Plansatzes pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen.</td></tr>
 <tr><th scope="row">Andere auswertbare Übungen</th><td>Summe der Wiederholungen, Meter oder Sekunden in den vollständigen Plansätzen bei gleicher Last.</td></tr>
@@ -305,7 +308,22 @@
 <details id="help-BR-020">
 <summary><span>Was bedeuten Zeitraum, Punkte und Veränderung?</span><small>BR-020</small></summary>
 <p>Monat, Quartal und Jahr umfassen einen, drei oder zwölf Kalendermonate bis zum ausgewählten Monat. Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats. In zukünftigen Monaten fehlen Messwerte.</p>
-<p>Die Veränderung ist der letzte minus der erste sichtbare Wert. Bei nur einem Punkt erscheint ein Strich. Ein umrandeter Punkt markiert einen neuen Rekord gegenüber allen früheren Werten derselben Gruppe, auch vor dem sichtbaren Zeitraum. Der erste Wert setzt die Basis. Technik, tatsächliche Pausendauer, Bandunterstützung und Körpergewicht misst die App nicht. Die aufklappbare Tabelle zeigt die Einzelwerte.</p>
+<p>Bei einer vergleichbaren Messreihe ist die Veränderung der letzte minus der erste sichtbare Wert. Bei nur einem Punkt erscheint ein Strich. Ein umrandeter Punkt markiert einen neuen Rekord gegenüber allen früheren Werten derselben Gruppe, auch vor dem sichtbaren Zeitraum. Der erste Wert setzt die Basis. Technik, tatsächliche Pausendauer, Bandunterstützung und Körpergewicht misst die App nicht. Die aufklappbare Tabelle zeigt die Einzelwerte.</p>
+</details>
+<details id="help-BR-036">
+<summary><span>Wie sehe ich meine Leistung, wenn früher das Gewicht fehlte?</span><small>BR-036</small></summary>
+<p>Öffne „Verlauf“ → „Leistung pro Übung“ und wähle Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ steht das Protokoll zuerst zur Auswahl, wenn für vollständige Plansätze Angaben zum Vergleich fehlen. Die gestrichelte Kurve zeigt die Summe der Plansätze in Wiederholungen, Metern oder Sekunden. „Gesamt zuletzt“ schließt Zusatzsätze ein. Aufwärmsätze zählen in beiden Summen nicht mit.</p>
+<p>„Eingeschränkt vergleichbar“ erklärt den Grund und nennt die Anzahl der betroffenen Einheiten im gewählten Zeitraum. Öffne „Sätze und Last anzeigen“ für die Werte pro Tag. Änderungen und Rekorde werden nur in den getrennten Vergleichsreihen aus BR-019 ausgewiesen.</p>
+<table><thead><tr><th scope="col">Situation</th><th scope="col">Was erscheint im Verlauf?</th></tr></thead><tbody>
+<tr><th scope="row">Gewicht in mindestens einem Plansatz unbekannt</th><td>Das Protokoll enthält vollständige Satzfolgen mit und ohne Gewichtsangabe bei gleicher Vorgabe. Ein leeres Feld bleibt unbekannt.</td></tr>
+<tr><th scope="row">Spätere Einheiten mit 0 kg</th><td>Die älteren Werte bleiben im Protokoll sichtbar. Die Gruppe für 0 kg enthält nur passende dokumentierte Werte.</td></tr>
+<tr><th scope="row">Unterschiedliche Gewichte innerhalb einer Satzfolge</th><td>Bei Summen zeigt das Protokoll den Hinweis „Last wechselt“. Bei MK mit Wiederholungen können einzelne Sätze vergleichbar bleiben.</td></tr>
+<tr><th scope="row">RIR fehlt bei MK mit Wiederholungen</th><td>Das Protokoll zeigt Wiederholungen. Für die Lastkurve werden weiterhin nur Plansätze mit bekannter Last und RIR verwendet.</td></tr>
+<tr><th scope="row">Plansätze fehlen oder sind leer</th><td>Keine Summe im Diagramm für diese Einheit. Die erfassten Sätze bleiben im Trainingsdialog sichtbar.</td></tr>
+<tr><th scope="row">Explosive Hauptübung</th><td>Weiterhin keine Leistungskurve aus Wiederholungen allein.</td></tr>
+</tbody></table>
+<p>Beispiel mit vier Plansätzen und einem Zusatzsatz. 8 / 7 / 7 / 6 ergibt 28 Wiederholungen. Mit 4 weiteren Wiederholungen sind es insgesamt 32. Bei unbekannter Last zeigt das Protokoll beide Zahlen. Erst wenn die Gewichte bekannt sind, ist ein Vergleich bei gleicher Last möglich.</p>
+<p>Die App berechnet diese Ansicht beim Anzeigen. Sie schreibt keine Gewichte in frühere Einträge. Neue Körpergewichtssätze folgen BR-035.</p>
 </details>
 <details id="help-BR-021">
 <summary><span>Wie zählt die App die Muskelgruppen?</span><small>BR-021</small></summary>
@@ -407,7 +425,8 @@
 <details id="help-LOG-01">
 <summary><span>Welche Funktionen sind hinzugekommen?</span><small>LOG-01</small></summary>
 <table><thead><tr><th scope="col">Stand</th><th scope="col">Änderung</th></tr></thead><tbody>
-<tr><th scope="row">Aktuell</th><td>Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten.</td></tr>
+<tr><th scope="row">Aktuell</th><td>Das Diagramm zeigt auch vollständige Plansätze mit fehlender Gewichtsangabe. Das Protokoll erklärt die Einschränkung und zeigt das Gesamtvolumen.</td></tr>
+<tr><th scope="row">Pull Request 20</th><td>Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten.</td></tr>
 <tr><th scope="row">Pull Request 19</th><td>Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen.</td></tr>
 <tr><th scope="row">Pull Request 18</th><td>MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen.</td></tr>
 <tr><th scope="row">Pull Request 17</th><td>Durchsuchbare Hilfe mit Regelnummern, Beispielen und Entscheidungstabellen.</td></tr>
