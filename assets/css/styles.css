@@ -387,7 +387,9 @@ dialog form{min-height:0;overflow:hidden}
 }
 
 /* Today's recommendation, monthly progress and alternate splits */
-.today-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+[data-view="overview"]{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:18px;align-items:start}
+[data-view="overview"] .page-heading,.split-selection{grid-column:1/-1}
+.goal-card{grid-column:2;grid-row:2}
 .recommendation-card,.goal-card,.rotation-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0;box-shadow:0 3px 8px #11131903}
 .workout-banner{position:relative;isolation:isolate;background:#191b1d;color:white;padding:25px 28px;border-radius:var(--radius);overflow:hidden}
 .workout-banner:not(.rest-day)::before{content:"";position:absolute;inset:0;z-index:-1;background:url("../dumbbell.svg") no-repeat right 2% center / auto 115%,radial-gradient(ellipse at 86% 22%,#383a3e,transparent 58%)}
@@ -439,7 +441,8 @@ dialog form{min-height:0;overflow:hidden}
   .goal-content{flex:1;align-content:space-evenly}
 }
 @media(max-width:760px){
-  .today-grid{grid-template-columns:1fr;gap:12px}
+  [data-view="overview"]{grid-template-columns:minmax(0,1fr)}
+  .goal-card{grid-column:auto;grid-row:auto;margin-top:14px}
   .workout-banner{padding:18px 20px}
   .workout-banner:not(.rest-day)::before{background-size:auto 82%,cover;background-position:right 1% top -7px,center}
   .workout-banner .eyebrow{font-size:.63rem;margin-bottom:8px}
@@ -463,15 +466,15 @@ dialog form{min-height:0;overflow:hidden}
   .goal-split{gap:5px;grid-template-columns:36px minmax(0,1fr) 28px;font-size:.8rem}
   .goal-split .split-boxes{gap:3px}
   .goal-split .split-boxes i{height:6px}
-  .rotation-grid{grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
-  .rotation-card{border:0;box-shadow:none;background:transparent}
-  .rotation-card+.rotation-card{border-top:1px solid var(--line);border-radius:0}
-  .rotation-card button{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"symbol copy phase arrow";column-gap:9px;padding:9px 13px;min-height:56px}
-  .split-symbol{width:34px;height:34px;border-radius:10px;font-size:1.2rem}
-  .rotation-copy{gap:1px;line-height:1.3}
-  .rotation-copy strong{font-size:.96rem}
-  .rotation-copy small{font-size:.73rem}
-  .rotation-phase{font-size:.76rem;margin:0}
+  .rotation-grid{gap:8px}
+  .rotation-card{border-radius:14px}
+  .rotation-card button{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"symbol arrow" "copy copy" "phase phase";gap:3px;padding:12px}
+  .split-symbol{width:30px;height:30px;border-radius:9px;font-size:1.13rem}
+  .rotation-copy{gap:1px;line-height:1.3;margin-top:5px}
+  .rotation-copy strong{font-size:1rem}
+  .rotation-copy small{display:none}
+  .rotation-phase{font-size:clamp(.68rem,3.2vw,.82rem);font-weight:500;line-height:1.4;margin:0;color:var(--muted);overflow-wrap:anywhere}
+  .rotation-card .icon{width:15px}
 }
 @media(max-width:480px){
   .workout-banner:not(.rest-day)::before{background-size:min(50%,184px) auto,cover;background-position:right -1% top 2px,center}
@@ -483,8 +486,8 @@ dialog form{min-height:0;overflow:hidden}
   .heading-row h2{font-size:1rem}
   .goal-content{gap:14px}
   .goal-card,.daily-controls{padding-inline:12px}
-  .rotation-card button{column-gap:6px;padding:10px}
-  .rotation-copy small{display:none}
+  .rotation-grid{gap:5px}
+  .rotation-card button{padding:9px 6px}
 }
 
 /* Training plan, analysis and settings */
@@ -522,6 +525,8 @@ dialog form{min-height:0;overflow:hidden}
   .analytics-card .data-table{font-size:.8rem}
   .analytics-card .data-table td,.analytics-card .data-table th{padding:9px 5px;white-space:normal}
   .analytics-values .data-table{table-layout:fixed}
+  [data-analysis="tests"] th:nth-child(2){white-space:nowrap}
+  [data-analysis="tests"] th:last-child{width:37%}
   .analytics-filters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
   .analytics-filters select{padding-inline:6px}
   .analytics-stats{font-size:.9rem}
@@ -567,7 +572,8 @@ dialog form{min-height:0;overflow:hidden}
 .exercise-status{font-size:.8rem;font-weight:620;margin-bottom:5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .exercise-picker{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center}
 .exercise-picker .icon-button{width:44px;min-height:44px}
-.exercise-name[role=status]{max-height:4.9em;overflow:auto}
+.exercise-name[role=status]{max-width:100%}
+.exercise-switcher:has(.exercise-name.long-name){position:static}
 .exercise-picker label{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--soft);border-radius:10px;padding:8px 26px 8px 10px;font-size:1rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .exercise-picker label::after{content:"";position:absolute;right:13px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
 #session-content #session-exercise-picker{position:absolute;inset:0;height:100%;margin:0;cursor:pointer;opacity:0}

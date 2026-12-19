@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f7">
   <title>Training · Calisthenics</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=5.4.0">
+  <link rel="stylesheet" href="assets/css/styles.css?v=5.4.1">
   <script src="assets/js/domain/training-plan.js?v=5.2.2" defer></script>
   <script src="assets/js/domain/coaching.js?v=5.2.1" defer></script>
   <script src="assets/js/ui/ui.js?v=5.4.0" defer></script>
@@ -18,7 +18,7 @@
   <script src="assets/js/components/exercise-catalog.js?v=5.1.5" defer></script>
   <script src="assets/js/components/plan-editor.js?v=5.4.0" defer></script>
   <script src="assets/js/components/training-session.js?v=5.4.0" defer></script>
-  <script src="assets/js/components/training-calendar.js?v=5.4.0" defer></script>
+  <script src="assets/js/components/training-calendar.js?v=5.4.1" defer></script>
   <script src="assets/js/ui/handbook.js?v=5.4.0" defer></script>
   <script src="assets/js/app.js?v=5.4.0" defer></script>
   <script src="assets/js/vendor/alpine.min.js?v=3.17.5" defer></script>
@@ -44,41 +44,41 @@
     <div id="overview" x-data="trainingCalendar" x-on:training-calendar-refresh="refresh">
       <section class="section" data-view="overview" aria-labelledby="today-title">
         <div class="page-heading"><h1 id="today-title" tabindex="-1">Heute</h1><p class="muted" x-text="todayLabel"></p></div>
-        <div class="today-grid">
-          <div id="recommendation-card" class="recommendation-card"></div>
-          <aside class="goal-card">
-            <a href="#month" class="goal-heading" x-on:click="currentMonth"><h2>Monatsziel</h2><span x-text="currentMonthName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-            <div class="goal-content">
-              <div class="goal-ring" x-bind:style="todayGoalStyle">
-                <div><strong x-text="todayCount"></strong><span x-text="goalDenominator"></span><small>Einheiten</small></div>
-              </div>
-              <div class="goal-breakdown">
-                <template x-for="summary in todaySummaries" x-bind:key="summary.id">
-                  <div class="goal-split">
-                    <strong x-text="summary.name"></strong>
-                    <div class="split-boxes" aria-hidden="true"><template x-for="box in summary.boxes" x-bind:key="box.index"><i x-bind:class="{done: box.done}"></i></template></div>
-                    <span x-text="summary.countLabel"></span>
-                  </div>
-                </template>
-              </div>
+        <div id="recommendation-card" class="recommendation-card"></div>
+        <div class="split-selection">
+          <div class="heading-row">
+            <h2 x-text="rotationTitle">Split wählen</h2>
+            <button type="button" class="help-link" data-help="BR-005">Wie wechselt die Kraftart?</button>
+          </div>
+          <div id="rotation-cards" class="rotation-grid">
+            <template x-for="rotation in rotationCards" x-bind:key="rotation.id">
+              <article class="rotation-card">
+                <button type="button" x-bind:data-start="rotation.id" x-bind:aria-label="rotation.actionLabel" x-on:click="chooseRotation(rotation)">
+                  <span class="split-symbol" aria-hidden="true" x-text="rotation.symbol"></span>
+                  <span class="rotation-copy"><strong x-text="rotation.name"></strong><small x-text="rotation.muscles"></small></span>
+                  <span class="rotation-phase" x-text="rotation.phaseName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+              </article>
+            </template>
+          </div>
+        </div>
+        <aside class="goal-card">
+          <a href="#month" class="goal-heading" x-on:click="currentMonth"><h2>Monatsziel</h2><span x-text="currentMonthName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+          <div class="goal-content">
+            <div class="goal-ring" x-bind:style="todayGoalStyle">
+              <div><strong x-text="todayCount"></strong><span x-text="goalDenominator"></span><small>Einheiten</small></div>
             </div>
-          </aside>
-        </div>
-        <div class="heading-row">
-          <h2 x-text="rotationTitle">Split wählen</h2>
-          <button type="button" class="help-link" data-help="BR-005">Wie wechselt die Kraftart?</button>
-        </div>
-        <div id="rotation-cards" class="rotation-grid">
-          <template x-for="rotation in rotationCards" x-bind:key="rotation.id">
-            <article class="rotation-card">
-              <button type="button" x-bind:data-start="rotation.id" x-bind:aria-label="rotation.actionLabel" x-on:click="chooseRotation(rotation)">
-                <span class="split-symbol" aria-hidden="true" x-text="rotation.symbol"></span>
-                <span class="rotation-copy"><strong x-text="rotation.name"></strong><small x-text="rotation.muscles"></small></span>
-                <span class="rotation-phase" x-text="rotation.phaseName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-              </button>
-            </article>
-          </template>
-        </div>
+            <div class="goal-breakdown">
+              <template x-for="summary in todaySummaries" x-bind:key="summary.id">
+                <div class="goal-split">
+                  <strong x-text="summary.name"></strong>
+                  <div class="split-boxes" aria-hidden="true"><template x-for="box in summary.boxes" x-bind:key="box.index"><i x-bind:class="{done: box.done}"></i></template></div>
+                  <span x-text="summary.countLabel"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </aside>
       </section>
       <section class="section" id="month" data-view="month" aria-labelledby="calendar-title" hidden>
         <div class="page-heading"><h1 id="calendar-title" tabindex="-1">Kalender</h1><button type="button" class="help-link" data-help="BR-003">So planst du</button></div>
@@ -95,17 +95,17 @@
             <div class="calendar-legend"><span><i class="status-dot planned"></i> Geplant</span><span><i class="status-dot done"></i> Erledigt</span><span>Tag antippen</span></div>
             <div class="calendar-weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
             <div id="calendar" class="calendar" aria-label="Trainingskalender">
-        <template x-for="cell in calendarCells" x-bind:key="cell.key">
-          <div class="calendar-cell">
-            <template x-if="cell.outside"><div class="calendar-day outside" aria-hidden="true"></div></template>
-            <template x-if="!cell.outside">
-              <button class="calendar-day" x-bind:class="cell.buttonClass" x-bind:data-date="cell.key" x-bind:aria-label="cell.label" x-bind:aria-current="cell.ariaCurrent" x-on:click="openDay(cell.key)">
-                <span class="day-number" x-text="cell.day"></span>
-                <template x-if="cell.status"><span class="day-training"><span x-text="cell.splitName"></span><small x-text="cell.trainingLabel"></small></span></template>
-              </button>
-            </template>
-          </div>
-        </template>
+              <template x-for="cell in calendarCells" x-bind:key="cell.key">
+                <div class="calendar-cell">
+                  <template x-if="cell.outside"><div class="calendar-day outside" aria-hidden="true"></div></template>
+                  <template x-if="!cell.outside">
+                    <button class="calendar-day" x-bind:class="cell.buttonClass" x-bind:data-date="cell.key" x-bind:aria-label="cell.label" x-bind:aria-current="cell.ariaCurrent" x-on:click="openDay(cell.key)">
+                      <span class="day-number" x-text="cell.day"></span>
+                      <template x-if="cell.status"><span class="day-training"><span x-text="cell.splitName"></span><small x-text="cell.trainingLabel"></small></span></template>
+                    </button>
+                  </template>
+                </div>
+              </template>
             </div>
             <div class="calendar-hint">
               <button id="suggest-month" class="small-button" x-on:click="planMonth">Monat vorplanen</button>
@@ -127,8 +127,8 @@
         <div id="tracker" x-bind:hidden="!showTracker">
           <div class="subsection-heading"><h3 tabindex="-1">Monatstracker</h3><p class="muted">Tippe auf ein Kästchen, um genau diesen Split und diese Kraftart zu wählen. Wische seitlich für weitere Tage.</p></div>
           <div class="tracker-wrap" tabindex="0" aria-label="Monatstracker, horizontal scrollbar"><table id="habit-tracker" class="habit-tracker">
-        <thead><tr><th scope="col">Einheit</th><template x-for="day in monthDays" x-bind:key="day.key"><th scope="col" x-bind:class="{weekend: day.weekend}" x-text="day.day"></th></template></tr></thead>
-        <tbody><template x-for="row in trackerRows" x-bind:key="row.key"><tr x-bind:class="{ 'group-start': row.groupStart }"><th scope="row" x-text="row.label"></th><template x-for="cell in row.cells" x-bind:key="cell.key"><td x-bind:class="{weekend: cell.weekend}"><button x-bind:class="cell.status" x-bind:data-date="cell.key" x-bind:data-split="row.splitId" x-bind:data-phase="row.phaseId" x-bind:aria-label="cell.label" x-text="cell.symbol" x-on:click="openTrackerDay(cell.key, row.splitId, row.phaseId)"></button></td></template></tr></template></tbody>
+            <thead><tr><th scope="col">Einheit</th><template x-for="day in monthDays" x-bind:key="day.key"><th scope="col" x-bind:class="{weekend: day.weekend}" x-text="day.day"></th></template></tr></thead>
+            <tbody><template x-for="row in trackerRows" x-bind:key="row.key"><tr x-bind:class="{ 'group-start': row.groupStart }"><th scope="row" x-text="row.label"></th><template x-for="cell in row.cells" x-bind:key="cell.key"><td x-bind:class="{weekend: cell.weekend}"><button x-bind:class="cell.status" x-bind:data-date="cell.key" x-bind:data-split="row.splitId" x-bind:data-phase="row.phaseId" x-bind:aria-label="cell.label" x-text="cell.symbol" x-on:click="openTrackerDay(cell.key, row.splitId, row.phaseId)"></button></td></template></tr></template></tbody>
           </table></div>
         </div>
       </section>
@@ -617,7 +617,7 @@
           <div class="exercise-picker">
             <button type="button" id="previous-exercise" aria-label="Vorherige Übung" class="icon-button" x-bind:disabled="activeExerciseIndex === 0" x-on:click="previousExercise">‹</button>
             <label>
-              <span class="exercise-name" role="status" x-text="activeExerciseName"></span>
+              <span class="exercise-name" role="status" x-bind:class="{ 'long-name': activeExerciseName.length > 50 }" x-text="activeExerciseName"></span>
               <select id="session-exercise-picker" aria-label="Übung auswählen" x-on:change="selectExercise" x-bind:value="activeExerciseIndex">
                 <template x-for="(exercise, exerciseIndex) in exercises" x-bind:key="exercise.id">
                   <option x-bind:value="exerciseIndex" x-bind:selected="exerciseIndex === activeExerciseIndex" x-text="exerciseOption(exercise, exerciseIndex)"></option>
@@ -645,25 +645,25 @@
                   <span class="coaching-label">Satzdetails &amp; Empfehlung</span>
                 </summary>
                 <div class="session-coaching" data-session-coaching>
-                <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
-                  <details class="session-performance">
-                    <summary>
-                      <span class="performance-heading"><strong x-text="entry.label"></strong><span class="muted" x-text="entry.date"></span></span>
-                      <span class="performance-values"><strong x-text="entry.summary"></strong><span x-text="entry.sequence"></span></span>
-                      <template x-if="entry.extra"><span class="performance-values muted" x-text="entry.extra"></span></template>
-                    </summary>
-                    <template x-for="detail in entry.details" x-bind:key="detail">
-                      <div class="performance-detail muted" x-text="detail"></div>
-                    </template>
-                  </details>
-                </template>
-                <div class="session-recommendation">
-                  <template x-if="exercise.advice.record"><strong x-text="exercise.advice.record"></strong></template>
-                  <template x-if="exercise.advice.comparison"><span class="muted" x-text="exercise.advice.comparison"></span></template>
-                  <strong>Empfehlung für heute</strong>
-                  <span x-text="exercise.advice.message"></span>
-                  <template x-if="exercise.advice.target"><span class="muted" x-text="exercise.advice.target"></span></template>
-                </div>
+                  <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
+                    <details class="session-performance">
+                      <summary>
+                        <span class="performance-heading"><strong x-text="entry.label"></strong><span class="muted" x-text="entry.date"></span></span>
+                        <span class="performance-values"><strong x-text="entry.summary"></strong><span x-text="entry.sequence"></span></span>
+                        <template x-if="entry.extra"><span class="performance-values muted" x-text="entry.extra"></span></template>
+                      </summary>
+                      <template x-for="detail in entry.details" x-bind:key="detail">
+                        <div class="performance-detail muted" x-text="detail"></div>
+                      </template>
+                    </details>
+                  </template>
+                  <div class="session-recommendation">
+                    <template x-if="exercise.advice.record"><strong x-text="exercise.advice.record"></strong></template>
+                    <template x-if="exercise.advice.comparison"><span class="muted" x-text="exercise.advice.comparison"></span></template>
+                    <strong>Empfehlung für heute</strong>
+                    <span x-text="exercise.advice.message"></span>
+                    <template x-if="exercise.advice.target"><span class="muted" x-text="exercise.advice.target"></span></template>
+                  </div>
                 </div>
               </details>
               <div class="set-list" x-bind:class="{measured: exercise.unit !== 'Wdh.'}">

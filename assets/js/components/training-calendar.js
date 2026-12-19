@@ -75,6 +75,18 @@ document.addEventListener('alpine:init', () => {
       const current = monthEntries(now).filter(([, session]) => session.status === 'done');
       this.todayCount = current.length;
       this.todaySummaries = summarizeMonth(current);
+      this.trackerRows = TRAINING_PLAN.splits.flatMap(split => TRAINING_PLAN.phases.map((phase, index) => ({
+        key: PLAN_KEY(split.id, phase.id), splitId: split.id, phaseId: phase.id,
+        label: split.name + ' · ' + phase.id, groupStart: index === 0,
+        cells: days.map(day => {
+          const status = day.splitId === split.id && day.phaseId === phase.id ? day.status : '';
+          return {
+            key: day.key, weekend: day.weekend, status,
+            symbol: status === 'done' ? '✓' : status === 'planned' ? '○' : '',
+            label: day.day + '. ' + this.monthTitle + ', ' + split.name + ' ' + phase.name + (status ? ', ' + (status === 'done' ? 'erledigt' : 'geplant') : '')
+          };
+        })
+      })));
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const beforeDate = dateKey(tomorrow);
