@@ -25,7 +25,7 @@ Ohne Direktlink öffnet sich „Heute“. Der Zurück-Knopf des Browsers führt 
 | --- | --- |
 | Kalender oder Verlauf | Beide zeigen denselben ausgewählten Monat. Mit „Heute“ neben dem Monatsnamen wechselst du zurück zum aktuellen Monat. |
 | Heute → Monatsziel | Der Kalender öffnet sich im aktuellen Monat, auch wenn du vorher andere Monate angesehen hast. |
-| Heute ohne Eintrag | „Split wählen“ öffnet die gewünschte Einheit für heute. Bei einer Erholungsempfehlung gibt es keinen hervorgehobenen Trainingsstart. |
+| Heute ohne Eintrag | „Split wählen“ öffnet die gewünschte Einheit für heute. Der im Kalender ausgewählte Monat bleibt erhalten. Bei einer Erholungsempfehlung gibt es keinen hervorgehobenen Trainingsstart. |
 | Heute schon geplant oder erledigt | Die große Karte öffnet deinen Eintrag. „Nächste Pläne“ zeigt die folgende Kraftart je Split und öffnet die entsprechende Planansicht. |
 
 Beispiel mit einem Ziel von 16 Einheiten. Hast du im Mai 8 und im Juni bisher 3 Einheiten erledigt, zeigt der Kalender für Mai 8/16. Im Juni bleibt der Ring auf „Heute“ bei 3/16. BR-004 erklärt, welche Einheiten zählen.
@@ -286,7 +286,9 @@ Unter „Verlauf“ → „Muskeln“ findest du die Auswertung „Muskelgruppen
 
 ### BR-022 · Wo vergleiche ich Monatstests und Trainingshäufigkeit?
 
-Wähle im „Verlauf“ oben den Monat und öffne „Protokoll“. „Trainingshäufigkeit“ vergleicht Abschlüsse je Split mit dem Ziel. „Verlauf der Einheiten“ zeigt die sechs Monate bis zur Auswahl. Über die Liste kannst du gespeicherte Trainings wieder öffnen.
+Wähle im „Verlauf“ oben den Monat und öffne „Protokoll“. Oben stehen die drei zuletzt abgeschlossenen Trainings des ausgewählten Monats. Tippe auf einen Eintrag, um ihn zu öffnen. Gibt es mehr als drei Einträge, zeigt „Alle … anzeigen“ die vollständige Monatsliste. „Nur letzte 3“ oder ein Monatswechsel verkürzt sie wieder.
+
+„Trainingshäufigkeit“ vergleicht Abschlüsse je Split mit dem Ziel. „Verlauf der Einheiten“ zeigt die sechs Monate bis zur Auswahl.
 
 Unter „Verlauf“ → „Monatstest“ trägst du die sauberen Wiederholungen für den ausgewählten Monat ein. Die Startwerte sind feste Referenzen. Ein leeres Testfeld entfernt den Monatswert. Monatstests ändern keine Trainingsrekorde.
 

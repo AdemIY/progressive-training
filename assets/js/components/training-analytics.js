@@ -47,7 +47,16 @@ document.addEventListener('alpine:init', () => {
     testStatus: '',
     historyBars: [],
     sessionEntries: [],
+    sessionPreviewSize: 3,
+    showAllSessions: false,
 
+    get visibleSessions() {
+      return this.showAllSessions ? this.sessionEntries : this.sessionEntries.slice(0, this.sessionPreviewSize);
+    },
+    get sessionListLabel() {
+      return this.showAllSessions ? 'Nur letzte ' + this.sessionPreviewSize : 'Alle ' + this.sessionEntries.length + ' anzeigen';
+    },
+    toggleSessionList() { this.showAllSessions = !this.showAllSessions; },
     get hasProtocols() { return this.protocolOptions.length > 0; },
     get hasChart() { return this.chart !== null; },
     get hasUnassigned() { return this.unassignedLabel !== ''; },
@@ -121,7 +130,9 @@ document.addEventListener('alpine:init', () => {
     },
     refreshProgress(history) {
       const key = monthKey(selectedMonth);
-      this.testMonthLabel = MONTH_FORMATTER.format(selectedMonth);
+      const monthLabel = MONTH_FORMATTER.format(selectedMonth);
+      if (this.testMonthLabel !== monthLabel) this.showAllSessions = false;
+      this.testMonthLabel = monthLabel;
       this.testStatus = '';
       this.testRows = TRAINING_PLAN.baseline.map(([id,name,baseline]) => ({id,name,baseline,label:name+', Monatstest',value:state.tests[key]?.[id]??''}));
       const months = Array.from({length:6},(_,index) => {

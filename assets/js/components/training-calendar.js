@@ -123,7 +123,6 @@ document.addEventListener('alpine:init', () => {
         location.hash = 'plan';
         return;
       }
-      showCurrentMonth();
       openSession(dateKey(new Date()), rotation.id);
     }
   }));

@@ -118,6 +118,14 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.goBack();
     await page.locator('#month').waitFor();
     await page.locator('#next-month').click();
+    const browsingMonth = await page.locator('#month-title').textContent();
+    await navigate('overview');
+    await page.locator('#rotation-cards [data-start="legs"]').click();
+    await page.locator('#session-dialog').waitFor();
+    assert.equal(await page.locator('#session-split').inputValue(), 'legs');
+    await closeModal();
+    await navigate('month');
+    assert.equal(await page.locator('#month-title').textContent(), browsingMonth);
     await page.locator('#previous-month').click();
     assert.equal(await page.locator('#month-title').textContent(),initialMonth);
     await page.locator('#current-month').click();
@@ -305,6 +313,13 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await page.locator('#goal-progress').getAttribute('aria-valuenow'),'1');
     assert.equal(await start.innerText(), 'Eintrag ansehen');
     assert.equal(await page.locator('.goal-ring strong').textContent(), '1');
+    // When today is taken the split shortcut previews the next plan without changing the saved session.
+    await page.locator('#rotation-cards [data-start="push"]').click();
+    await page.locator('#plan').waitFor();
+    assert.equal(await page.locator('[data-plan-split="push"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-plan-phase="KA"]').getAttribute('aria-pressed'), 'true');
+    assert.ok(await session.isHidden());
+    assert.deepEqual((await storage()).sessions[sessionDate], savedSession);
     await navigate('progress');
     const analytics=page.locator('#analytics');
     const pushupKey=JSON.stringify(['push','pushup','Liegestütze','']);
@@ -347,6 +362,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal((await storage()).tests[sessionDate.slice(0,7)][testId],'25');
     await navigate('log');
     assert.equal(await page.locator('#session-log .log-item:visible').count(),1);
+    assert.ok(await page.locator('#toggle-session-log').isHidden());
     await navigate('month');
     assert.ok(await page.locator('#calendar [data-date="'+sessionDate+'"]').evaluate(element=>element.classList.contains('done')));
     assert.equal(await page.locator('#habit-tracker [data-date="'+sessionDate+'"][data-split="push"][data-phase="MK"]').textContent(),'✓');
@@ -471,6 +487,22 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.match(await performance.innerText(),/Vergleichbare Einheiten/);
     await analytics.locator('#analytics-protocol').selectOption({index:0});
     assert.equal(await performance.locator('.analytics-chart circle').count(),4);
+    await navigate('log');
+    const recentEntries = page.locator('#session-log .log-item:visible');
+    const expandLog = page.locator('#toggle-session-log');
+    assert.equal(await recentEntries.count(), 3);
+    assert.equal(await recentEntries.first().getAttribute('data-date'), '2025-01-15');
+    await expandLog.click();
+    assert.equal(await recentEntries.count(), 4);
+    assert.equal(await recentEntries.last().getAttribute('data-date'), '2025-01-02');
+    await expandLog.click();
+    assert.equal(await recentEntries.count(), 3);
+    await expandLog.click();
+    await page.locator('#progress [aria-label="Nächster Monat"]').click();
+    assert.equal(await recentEntries.count(), 0);
+    await page.locator('#progress [aria-label="Vorheriger Monat"]').click();
+    assert.equal(await recentEntries.count(), 3);
+    await navigate('progress');
     // Synthetic history in this tab only. Do not persist the fixture.
     await page.evaluate(() => {
       state.sessions = {};
