@@ -79,7 +79,7 @@ let state = loadState();
 let selectedMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedSplitId = 'push';
 let selectedPhaseId = 'MK';
-function persistState() {try {if(storageReadFailed)throw Error('Import erforderlich');localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageWarning='';byId('storage-status').textContent='Lokal gespeichert.';byId('storage-status').classList.remove('warning');} catch(error){storageWarning='Speichern nicht möglich. Exportiere deine Daten vor dem Schließen.';byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}}
+function persistState() {try {if(storageReadFailed)throw Error('Import erforderlich');localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageWarning='';showStorageStatus('Lokal gespeichert.');} catch(error){storageWarning='Speichern nicht möglich. Exportiere deine Daten vor dem Schließen.';showStorageStatus(storageWarning, true);}}
 function completedSessions(beforeDate=null) {return Object.entries(state.sessions).filter(([key,session])=>session.status==='done' && (!beforeDate || key<beforeDate)).sort(([first],[second])=>first.localeCompare(second));}
 function nextPhase(splitId,beforeDate=null,includePlanned=false) {
   const sessions = includePlanned ? Object.entries(state.sessions).filter(([key])=>!beforeDate || key<beforeDate).sort(([first],[second])=>first.localeCompare(second)) : completedSessions(beforeDate);
@@ -90,6 +90,7 @@ function nextPhase(splitId,beforeDate=null,includePlanned=false) {
 }
 function monthEntries(month=selectedMonth) {return Object.entries(state.sessions).filter(([key])=>key.startsWith(monthKey(month)+'-')).sort(([first],[second])=>first.localeCompare(second));}
 function refreshCalendar(){
+  byId('print-month').textContent = MONTH_FORMATTER.format(selectedMonth);
   byId('overview').dispatchEvent(new CustomEvent('training-calendar-refresh'));
 }
 function planTable(splitId,phaseId) {
@@ -99,7 +100,21 @@ function renderPlan() {
   const split=getSplit(selectedSplitId),phase=getPhase(selectedPhaseId);
   byId('plan-splits').innerHTML=TRAINING_PLAN.splits.map(item=>`<button data-plan-split="${item.id}" aria-pressed="${item.id===selectedSplitId}">${item.name}</button>`).join('');
   byId('plan-phases').innerHTML=TRAINING_PLAN.phases.map(item=>`<button data-plan-phase="${item.id}" aria-pressed="${item.id===selectedPhaseId}">${item.name}</button>`).join('');
-  byId('plan-detail').innerHTML=`<article class="plan-card"><p class="eyebrow">${split.muscles}</p><h3>${split.name} · ${phase.name}</h3><p class="muted">${phase.description}</p><div class="table-wrap" tabindex="0" aria-label="Übungstabelle">${planTable(split.id,phase.id)}</div><p class="small muted">${split.note}</p><div class="button-row plan-actions"><button class="primary-button" id="add-catalog-exercise">+ Übung hinzufügen</button><button class="secondary-button" id="edit-plan">Trainingsplan bearbeiten</button><button class="secondary-button" id="manage-exercise-catalog">Übungskatalog verwalten</button></div></article>`;
+  byId('plan-detail').innerHTML = `
+    <article class="plan-card">
+      <div class="plan-heading">
+        <div><h3>${split.name} · ${phase.name}</h3><p class="small muted">${split.muscles}</p></div>
+        <div class="button-row plan-actions">
+          <button class="primary-button" id="edit-plan">Plan bearbeiten</button>
+          <button class="secondary-button" id="add-catalog-exercise" aria-label="Übung hinzufügen">+ Übung</button>
+          <button class="secondary-button" id="manage-exercise-catalog" aria-label="Übungskatalog verwalten">Katalog</button>
+        </div>
+      </div>
+      <p class="small muted">${phase.description}</p>
+      <div id="plan-progression" class="plan-progression"></div>
+      <div class="table-wrap" tabindex="0" aria-label="Übungstabelle">${planTable(split.id,phase.id)}</div>
+      <p class="small muted">${split.note}</p>
+    </article>`;
   renderPlanProgression();
 }
 function renderPrintPlan() {
@@ -108,6 +123,11 @@ function renderPrintPlan() {
 }
 function renderAll() {refreshCalendar();renderRecommendation();refreshTrainingAnalytics();renderPlanProgression();}
 function selectMonth(offset) {selectedMonth=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()+offset,1);renderAll();}
+function showCurrentMonth() {
+  const now = new Date();
+  selectedMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  renderAll();
+}
 function chooseDefaultSplit(key) {
   const ranked=rankTrainingOptions(TRAINING_PLAN.splits,completedSessions(key),key,state.readiness[key]);
   return ranked[0]?.splitId??'pull';
@@ -142,6 +162,6 @@ function dateParts(key){const [year,month,day]=key.split('-').map(Number);return
 byId('plan-splits').addEventListener('click',event=>{const button=event.target.closest('[data-plan-split]');if(button&&!byId('plan-editor-dialog').open){selectedSplitId=button.dataset.planSplit;renderPlan();}});
 byId('plan-phases').addEventListener('click',event=>{const button=event.target.closest('[data-plan-phase]');if(button&&!byId('plan-editor-dialog').open){selectedPhaseId=button.dataset.planPhase;renderPlan();}});
 byId('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`training-backup-${dateKey(new Date())}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;storageReadFailed=false;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();byId('storage-status').textContent=storageWarning||'Sicherung importiert.';}}catch(error){byId('storage-status').textContent='Import fehlgeschlagen: '+error.message;byId('storage-status').classList.add('warning');}finally{event.target.value='';}});
+byId('import-data').addEventListener('click',()=>byId('import-file').click());byId('import-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=sanitizeState(JSON.parse(await file.text()));if(confirm('Alle vorhandenen Trainingsdaten, Pläne und Einstellungen durch diese Sicherung ersetzen?')){state=imported;storageReadFailed=false;persistState();applyTheme();renderPlan();renderPrintPlan();renderAll();showStorageStatus(storageWarning || 'Sicherung importiert.', Boolean(storageWarning));}}catch(error){showStorageStatus('Import fehlgeschlagen. ' + error.message, true);}finally{event.target.value='';}});
 byId('print-plan').addEventListener('click',()=>window.print());
-initializeTrainingUI();initializeExerciseCatalogUI();renderPlan();renderPrintPlan();renderAll();if(storageWarning){byId('storage-status').textContent=storageWarning;byId('storage-status').classList.add('warning');}
+initializeNavigation();initializeTrainingUI();initializeExerciseCatalogUI();renderPlan();renderPrintPlan();renderAll();if(storageWarning){showStorageStatus(storageWarning, true);}

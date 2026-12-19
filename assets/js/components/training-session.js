@@ -8,8 +8,48 @@ document.addEventListener('alpine:init', () => {
     notes: '',
     existingStatus: '',
     splits: TRAINING_PLAN.splits.map(({id, name}) => ({id, name})),
-    phases: TRAINING_PLAN.phases.map(({id, name}) => ({id, label: name + ' (' + id + ')'})),
+    phases: TRAINING_PLAN.phases.map(({id, name}) => ({id, name})),
     exercises: [],
+    activeExerciseIndex: 0,
+    showNotes: false,
+    showSetHelp: false,
+    get isFuture() { return this.date > dateKey(new Date()); },
+    get activeExerciseName() { return this.exercises[this.activeExerciseIndex]?.name ?? ''; },
+    get exercisePosition() {
+      return this.exercises.length ? 'Übung ' + (this.activeExerciseIndex + 1) + ' von ' + this.exercises.length : 'Keine Übungen im Plan';
+    },
+    get planProgress() {
+      let measured = 0;
+      let total = 0;
+      for (const exercise of this.exercises) {
+        measured += this.measuredCount(exercise);
+        total += exercise.prescribedSets;
+      }
+      return measured + '/' + total + ' Plansätze';
+    },
+    get notesLabel() { return this.notes.trim() ? 'Notiz ansehen' : 'Notizen'; },
+    get saveLabel() { return this.isCompleted ? 'Änderungen speichern' : 'Als erledigt speichern'; },
+    measuredCount(exercise) {
+      return groupWorkSets(exercise.setRecords, exercise.prescribedSets).sets.length;
+    },
+    exerciseOption(exercise, index) {
+      return (index + 1) + '. ' + exercise.name + ' · ' + this.measuredCount(exercise) + '/' + exercise.prescribedSets;
+    },
+    selectExercise(event) { this.goToExercise(Number(event.target.value)); },
+    previousExercise() { this.goToExercise(this.activeExerciseIndex - 1); },
+    nextExercise() { this.goToExercise(this.activeExerciseIndex + 1); },
+    goToExercise(index) {
+      if (!this.exercises[index]) return;
+      this.activeExerciseIndex = index;
+      this.showNotes = false;
+      this.showSetHelp = false;
+      this.$nextTick(() => { byId('session-content').scrollTop = 0; });
+    },
+    toggleNotes() {
+      this.showNotes = !this.showNotes;
+      if (this.showNotes) this.$nextTick(() => byId('session-notes').focus());
+    },
+    toggleSetHelp() { this.showSetHelp = !this.showSetHelp; },
     draftRecords: {},
     draftSnapshots: {},
     nextSetId: 0,
@@ -18,10 +58,10 @@ document.addEventListener('alpine:init', () => {
     get isCompleted() { return this.existingStatus === 'done'; },
     get recommendation() {
       if (!this.date || !this.splitId) return '';
-      return 'Rotation: empfohlen ' + getPhase(nextPhase(this.splitId, this.date, this.date > dateKey(new Date()))).name + '. Du kannst den Schwerpunkt bei Bedarf ändern.';
+      return 'Laut Rotation ist ' + getPhase(nextPhase(this.splitId, this.date, this.isFuture)).name + ' vorgesehen. Du kannst die Kraftart ändern.';
     },
     get snapshotNote() {
-      return this.draftSnapshots[PLAN_KEY(this.splitId, this.phaseId)] ? 'Gespeicherte Trainingsvorgabe dieser Einheit – unabhängig von späteren Planänderungen.' : '';
+      return this.draftSnapshots[PLAN_KEY(this.splitId, this.phaseId)] ? 'Gespeicherte Trainingsvorgabe dieser Einheit. Spätere Planänderungen gelten hier nicht.' : '';
     },
     open(event) {
       const dialog = byId('session-dialog');
@@ -39,12 +79,16 @@ document.addEventListener('alpine:init', () => {
       if (existing?.planSnapshot) this.draftSnapshots[PLAN_KEY(existing.split, existing.phase)] = planSnapshot(existing.planSnapshot);
       if (existing) this.draftRecords[PLAN_KEY(existing.split, existing.phase)] = structuredClone(existing.exercises);
       this.loadExercises();
-      this.$nextTick(() => openManagedDialog(dialog));
+      this.$nextTick(() => {
+        openManagedDialog(dialog);
+        byId('session-content').scrollTop = 0;
+      });
     },
     close() { byId('session-dialog').close(); },
     clear() {
       if (byId('session-dialog').open) return;
       this.exercises = [];
+      this.activeExerciseIndex = 0;
       this.draftRecords = {};
       this.draftSnapshots = {};
       this.date = '';
@@ -67,6 +111,9 @@ document.addEventListener('alpine:init', () => {
     },
     markWeightEdited(set) { set.prefilledZero = false; },
     loadExercises() {
+      this.activeExerciseIndex = 0;
+      this.showNotes = false;
+      this.showSetHelp = false;
       const planKey = PLAN_KEY(this.splitId, this.phaseId);
       const saved = this.draftRecords[planKey] ?? {};
       const hasSnapshot = Boolean(this.draftSnapshots[planKey]);
@@ -108,6 +155,8 @@ document.addEventListener('alpine:init', () => {
       const weight = load === null ? '' : ' · ' + load.toLocaleString('de-DE') + ' kg';
       return {
         label,
+        shortLabel: label === 'Letzte Trainingsleistung' ? 'Zuletzt' : 'Bestwert',
+        value: total + ' ' + unit + weight,
         date: session.date.split('-').reverse().join('.'),
         summary: (session.extraSets.length ? 'Plan · ' : '') + total + ' ' + unit + weight,
         extra: extraSetSummary(session, unit),
@@ -150,11 +199,13 @@ document.addEventListener('alpine:init', () => {
       this.phaseId = event.target.value;
       this.loadExercises();
     },
-    setLabel(exercise, setIndex) {
+    setLabel(exercise, setIndex, compact = false) {
       const set = exercise.setRecords[setIndex];
       if (!set) return '';
       const ordinal = exercise.setRecords.slice(0, setIndex + 1).filter(record => record.type === set.type).length;
-      return set.type === 'warmup' ? 'Aufwärmsatz ' + ordinal : 'Arbeitssatz ' + ordinal + (ordinal > exercise.prescribedSets ? ' · zusätzlich' : '');
+      if (set.type === 'warmup') return (compact ? 'A' : 'Aufwärmsatz ') + ordinal;
+      if (ordinal > exercise.prescribedSets) return (compact ? '+' : 'Zusatzsatz ') + (ordinal - exercise.prescribedSets);
+      return (compact ? '' : 'Plansatz ') + ordinal;
     },
     removeLabel(exercise, setIndex) { return this.setLabel(exercise, setIndex) + ' entfernen'; },
     setSummary(exercise) {
@@ -182,7 +233,14 @@ document.addEventListener('alpine:init', () => {
       this.$nextTick(() => byId('session-exercises').querySelector('[data-exercise="' + exercise.id + '"] [data-add-set="work"]')?.focus());
     },
     save(status) {
-      if (!byId('session-form').reportValidity()) return;
+      // A field on another exercise can block submission. Reveal it before native validation.
+      const invalid = byId('session-form').querySelector('input:invalid, select:invalid, textarea:invalid');
+      if (invalid) {
+        const exerciseId = invalid.closest('[data-exercise]')?.dataset.exercise;
+        this.goToExercise(this.exercises.findIndex(exercise => exercise.id === exerciseId));
+        this.$nextTick(() => invalid.reportValidity());
+        return;
+      }
       if (status === 'done' && this.date > dateKey(new Date())) {
         alert('Ein zukünftiges Training kannst du planen, aber erst am Trainingstag als erledigt speichern.');
         return;

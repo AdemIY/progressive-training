@@ -3,65 +3,168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#f5f6f7">
   <title>Training · Calisthenics</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=5.3.0">
+  <link rel="stylesheet" href="assets/css/styles.css?v=5.4.2">
   <script src="assets/js/domain/training-plan.js?v=5.2.2" defer></script>
   <script src="assets/js/domain/coaching.js?v=5.2.1" defer></script>
-  <script src="assets/js/ui/ui.js?v=5.2.1" defer></script>
+  <script src="assets/js/ui/ui.js?v=5.4.0" defer></script>
   <script src="assets/js/domain/analytics.js?v=5.3.0" defer></script>
   <script src="assets/js/ui/analytics-chart.js?v=5.3.0" defer></script>
-  <script src="assets/js/components/training-analytics.js?v=5.3.0" defer></script>
+  <script src="assets/js/components/training-analytics.js?v=5.4.2" defer></script>
   <script src="assets/js/storage.js?v=5.0.1" defer></script>
   <script src="assets/js/ui/dialog-manager.js?v=5.0.1" defer></script>
   <script src="assets/js/domain/exercise-catalog.js?v=5.0.1" defer></script>
   <script src="assets/js/components/exercise-catalog.js?v=5.1.5" defer></script>
-  <script src="assets/js/components/plan-editor.js?v=5.1.0" defer></script>
-  <script src="assets/js/components/training-session.js?v=5.2.2" defer></script>
-  <script src="assets/js/components/training-calendar.js?v=5.1.2" defer></script>
-  <script src="assets/js/ui/handbook.js?v=5.1.9" defer></script>
-  <script src="assets/js/app.js?v=5.1.5" defer></script>
+  <script src="assets/js/components/plan-editor.js?v=5.4.0" defer></script>
+  <script src="assets/js/components/training-session.js?v=5.4.0" defer></script>
+  <script src="assets/js/components/training-calendar.js?v=5.4.2" defer></script>
+  <script src="assets/js/ui/handbook.js?v=5.4.0" defer></script>
+  <script src="assets/js/app.js?v=5.4.0" defer></script>
   <script src="assets/js/vendor/alpine.min.js?v=3.17.5" defer></script>
 </head>
 <body>
-  <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="#overview">Training<span>.</span></a><nav aria-label="Hauptnavigation"><a href="#overview">Übersicht</a><a href="#plan">Trainingsplan</a><a href="#progress">Verlauf</a><button type="button" id="open-handbook" aria-haspopup="dialog" aria-controls="handbook" aria-label="Hilfe &amp; Dokumentation">Hilfe</button></nav></div></header>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#overview" aria-label="Training – Heute"><svg viewBox="0 0 37 26" aria-hidden="true"><path d="M10 1h7L7 25H0zm10 0h7L17 25h-7zm10 0h7L27 25h-7z"/></svg>Training</a>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <a href="#overview" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg>Heute</a>
+        <a href="#month"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM7 3v4m10-4v4M3 10h18M8 15h2"/></svg>Kalender</a>
+        <a href="#plan"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 14 14m-17-11 4-4M2 5l3-3m12 19 4-4m-2 5 3-3M4 10l6-6m4 16 6-6"/></svg>Plan</a>
+        <a href="#progress"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6m6 6V9m6 11V4m5 16H2"/></svg>Verlauf</a>
+      </nav>
+      <div class="utilities">
+        <button type="button" id="open-handbook" aria-haspopup="dialog" aria-controls="handbook" aria-label="Hilfe &amp; Dokumentation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.5 9.5a2.5 2.5 0 1 1 4 2L12 13v.5m0 3h.01"/></svg>Hilfe</button>
+        <a href="#settings" aria-label="Einstellungen und Daten" title="Einstellungen und Daten"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm7 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="shell storage-notice"><p id="storage-status" role="status" class="small muted"></p></div>
   <main class="shell">
-    <section id="overview" class="section hero" x-data="trainingCalendar" x-on:training-calendar-refresh="refresh">
-      <p class="eyebrow">DEIN TRAININGSSYSTEM</p><h1>Training mit Plan.</h1><p class="lead">Drei Splits. Drei Kraftarten. Dein eigener Rhythmus.</p>
-      <div class="month-heading"><div><p class="eyebrow">MONATSÜBERSICHT</p><h2 id="month-title" aria-live="polite" x-text="monthTitle"></h2></div><div class="month-controls"><button id="previous-month" class="icon-button" x-on:click="previousMonth" aria-label="Vorheriger Monat">‹</button><button id="current-month" class="small-button" x-on:click="currentMonth">Heute</button><button id="next-month" class="icon-button" x-on:click="nextMonth" aria-label="Nächster Monat">›</button></div></div>
-      <div class="overview-grid"><div class="calendar-panel"><div class="calendar-legend"><span><i class="status-dot planned"></i> Geplant</span><span><i class="status-dot done"></i> Erledigt</span><span>Tag antippen zum Eintragen</span></div><div class="calendar-weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div id="calendar" class="calendar" aria-label="Trainingskalender">
-        <template x-for="cell in calendarCells" x-bind:key="cell.key">
-          <div class="calendar-cell">
-            <template x-if="cell.outside"><div class="calendar-day outside" aria-hidden="true"></div></template>
-            <template x-if="!cell.outside">
-              <button class="calendar-day" x-bind:class="cell.buttonClass" x-bind:data-date="cell.key" x-bind:aria-label="cell.label" x-bind:aria-current="cell.ariaCurrent" x-on:click="openDay(cell.key)">
-                <span class="day-number" x-text="cell.day"></span>
-                <template x-if="cell.status"><span class="day-training"><span x-text="cell.splitName"></span><small x-text="cell.trainingLabel"></small></span></template>
-              </button>
+    <div id="overview" x-data="trainingCalendar" x-on:training-calendar-refresh="refresh">
+      <section class="section" data-view="overview" aria-labelledby="today-title">
+        <div class="page-heading"><h1 id="today-title" tabindex="-1">Heute</h1><p class="muted" x-text="todayLabel"></p></div>
+        <div id="recommendation-card" class="recommendation-card"></div>
+        <div class="split-selection">
+          <div class="heading-row">
+            <h2 x-text="rotationTitle">Split wählen</h2>
+            <button type="button" class="help-link" data-help="BR-005">Wie wechselt die Kraftart?</button>
+          </div>
+          <div id="rotation-cards" class="rotation-grid">
+            <template x-for="rotation in rotationCards" x-bind:key="rotation.id">
+              <article class="rotation-card">
+                <button type="button" x-bind:data-start="rotation.id" x-bind:aria-label="rotation.actionLabel" x-on:click="chooseRotation(rotation)">
+                  <span class="split-symbol" aria-hidden="true" x-text="rotation.symbol"></span>
+                  <span class="rotation-copy"><strong x-text="rotation.name"></strong><small x-text="rotation.muscles"></small></span>
+                  <span class="rotation-phase" x-text="rotation.phaseName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+              </article>
             </template>
           </div>
-        </template>
-      </div><div class="calendar-hint"><p class="muted small">Keine festen Wochentage. Plane bei Bedarf oder trage dein Training direkt ein.</p><button id="suggest-month" class="small-button" x-on:click="planMonth">Monat vorplanen</button></div></div><aside class="month-summary"><p class="eyebrow">MONATSZIEL</p><div class="big-number"><span id="total-completed" x-text="completedCount">0</span><span class="denominator" x-text="goalDenominator"> / 16</span></div><p class="muted">abgeschlossene Einheiten</p><div id="goal-progress" class="progress-track" role="progressbar" aria-label="Monatsziel" aria-valuemin="0" x-bind:aria-valuemax="monthlyGoal" x-bind:aria-valuenow="goalProgress" x-bind:aria-valuetext="goalProgressLabel"><div x-bind:style="goalProgressStyle"></div></div><div id="split-summary"><template x-for="summary in splitSummaries" x-bind:key="summary.id"><div class="split-summary-row"><strong x-text="summary.name"></strong><div class="split-boxes" aria-hidden="true"><template x-for="box in summary.boxes" x-bind:key="box.index"><i x-bind:class="{done: box.done}"></i></template></div><small x-text="summary.countLabel"></small></div></template></div><p class="small muted">Richtwert: 6 Push, 6 Pull, 4 Legs. Regeneration geht vor.</p></aside></div>
-      <div class="subsection-heading"><h3>Nächste Einheiten</h3><p class="muted">Jeder Split rotiert unabhängig. Nur abgeschlossene Einheiten zählen.</p></div><div id="recommendation-card" class="plan-card recommendation-card"></div><div id="rotation-cards" class="rotation-grid">
-        <template x-for="rotation in rotationCards" x-bind:key="rotation.id">
-          <article class="rotation-card">
-            <header><h4 x-text="rotation.name"></h4><span class="small muted">Als Nächstes</span></header>
-            <div class="rotation-steps"><template x-for="phase in rotation.phases" x-bind:key="phase.id"><span class="rotation-step" x-bind:class="{active: phase.active}" x-bind:title="phase.name" x-text="phase.id"></span></template></div>
-            <p class="small"><strong x-text="rotation.phaseName"></strong></p><p class="small muted" x-text="rotation.muscles"></p>
-            <button class="small-button" x-bind:data-start="rotation.id" x-on:click="startToday(rotation.id)">Heute eintragen</button>
+        </div>
+        <aside class="goal-card">
+          <a href="#month" class="goal-heading" x-on:click="currentMonth"><h2>Monatsziel</h2><span x-text="currentMonthName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+          <div class="goal-content">
+            <div class="goal-ring" x-bind:style="todayGoalStyle">
+              <div><strong x-text="todayCount"></strong><span x-text="goalDenominator"></span><small>Einheiten</small></div>
+            </div>
+            <div class="goal-breakdown">
+              <template x-for="summary in todaySummaries" x-bind:key="summary.id">
+                <div class="goal-split">
+                  <strong x-text="summary.name"></strong>
+                  <div class="split-boxes" aria-hidden="true"><template x-for="box in summary.boxes" x-bind:key="box.index"><i x-bind:class="{done: box.done}"></i></template></div>
+                  <span x-text="summary.countLabel"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <section class="section" id="month" data-view="month" aria-labelledby="calendar-title" hidden>
+        <div class="page-heading"><h1 id="calendar-title" tabindex="-1">Kalender</h1><button type="button" class="help-link" data-help="BR-003">So planst du</button></div>
+        <div class="month-heading">
+          <h2 id="month-title" aria-live="polite" x-text="monthTitle"></h2>
+          <div class="month-controls">
+            <button id="previous-month" class="icon-button" x-on:click="previousMonth" aria-label="Vorheriger Monat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button id="current-month" class="small-button" x-on:click="currentMonth">Heute</button>
+            <button id="next-month" class="icon-button" x-on:click="nextMonth" aria-label="Nächster Monat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="overview-grid">
+          <div class="calendar-panel">
+            <div class="calendar-legend"><span><i class="status-dot planned"></i> Geplant</span><span><i class="status-dot done"></i> Erledigt</span><span>Tag antippen</span></div>
+            <div class="calendar-weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+            <div id="calendar" class="calendar" aria-label="Trainingskalender">
+              <template x-for="cell in calendarCells" x-bind:key="cell.key">
+                <div class="calendar-cell">
+                  <template x-if="cell.outside"><div class="calendar-day outside" aria-hidden="true"></div></template>
+                  <template x-if="!cell.outside">
+                    <button class="calendar-day" x-bind:class="cell.buttonClass" x-bind:data-date="cell.key" x-bind:aria-label="cell.label" x-bind:aria-current="cell.ariaCurrent" x-on:click="openDay(cell.key)">
+                      <span class="day-number" x-text="cell.day"></span>
+                      <template x-if="cell.status"><span class="day-training"><span x-text="cell.splitName"></span><small x-text="cell.trainingLabel"></small></span></template>
+                    </button>
+                  </template>
+                </div>
+              </template>
+            </div>
+            <div class="calendar-hint">
+              <button id="suggest-month" class="small-button" x-on:click="planMonth">Monat vorplanen</button>
+              <button type="button" id="show-tracker" class="text-button" x-bind:aria-expanded="showTracker" aria-controls="tracker" x-on:click="toggleTracker" x-text="trackerButton"></button>
+            </div>
+          </div>
+          <aside class="month-summary">
+            <p class="eyebrow">Monatsziel</p>
+            <div class="big-number"><span id="total-completed" x-text="completedCount">0</span><span class="denominator" x-text="goalDenominator"></span></div>
+            <p class="small muted">Einheiten erledigt</p>
+            <div id="goal-progress" class="progress-track" role="progressbar" aria-label="Monatsziel" aria-valuemin="0" x-bind:aria-valuemax="monthlyGoal" x-bind:aria-valuenow="goalProgress" x-bind:aria-valuetext="goalProgressLabel"><div x-bind:style="goalProgressStyle"></div></div>
+            <div id="split-summary">
+              <template x-for="summary in splitSummaries" x-bind:key="summary.id">
+                <div class="split-summary-row"><strong x-text="summary.name"></strong><div class="split-boxes" aria-hidden="true"><template x-for="box in summary.boxes" x-bind:key="box.index"><i x-bind:class="{done: box.done}"></i></template></div><small x-text="summary.countLabel"></small></div>
+              </template>
+            </div>
+          </aside>
+        </div>
+        <div id="tracker" x-bind:hidden="!showTracker">
+          <div class="subsection-heading"><h3 tabindex="-1">Monatstracker</h3><p class="muted">Tippe auf ein Kästchen, um genau diesen Split und diese Kraftart zu wählen. Wische seitlich für weitere Tage.</p></div>
+          <div class="tracker-wrap" tabindex="0" aria-label="Monatstracker, horizontal scrollbar"><table id="habit-tracker" class="habit-tracker">
+            <thead><tr><th scope="col">Einheit</th><template x-for="day in monthDays" x-bind:key="day.key"><th scope="col" x-bind:class="{weekend: day.weekend}" x-text="day.day"></th></template></tr></thead>
+            <tbody><template x-for="row in trackerRows" x-bind:key="row.key"><tr x-bind:class="{ 'group-start': row.groupStart }"><th scope="row" x-text="row.label"></th><template x-for="cell in row.cells" x-bind:key="cell.key"><td x-bind:class="{weekend: cell.weekend}"><button x-bind:class="cell.status" x-bind:data-date="cell.key" x-bind:data-split="row.splitId" x-bind:data-phase="row.phaseId" x-bind:aria-label="cell.label" x-text="cell.symbol" x-on:click="openTrackerDay(cell.key, row.splitId, row.phaseId)"></button></td></template></tr></template></tbody>
+          </table></div>
+        </div>
+      </section>
+    </div>
+    <section id="plan" class="section" data-view="plan" aria-labelledby="plan-title" hidden>
+      <div class="page-heading"><h1 tabindex="-1" id="plan-title">Trainingsplan</h1><button class="help-link" type="button" data-help="BR-002">Kraftarten erklärt</button></div>
+      <div id="plan-splits" class="segmented" role="group" aria-label="Split auswählen"></div>
+      <div id="plan-phases" class="phase-selector" role="group" aria-label="Kraftart auswählen"></div>
+      <div id="plan-detail"></div>
+      <details class="plan-card training-tips"><summary>Steigerung, Pausen und Technik</summary>
+        <div class="rules-grid">
+          <article><h3>Progression</h3>
+            <p><strong>Maximalkraft</strong> · Wenn du die Obergrenze in allen Sätzen mit Reserve erreichst, prüfe einen kleinen Schritt beim Zusatzgewicht.</p>
+            <p><strong>Kraftausdauer</strong> · Steigere die Gesamtwiederholungen bei gleichen Pausen und gleicher Ausführung.</p>
+            <p><strong>Explosivkraft</strong> · Arbeite an Geschwindigkeit und Höhe. Stoppe, sobald die Bewegung deutlich langsamer wird.</p>
+            <p><strong>Muskelaufbau</strong> · Erhöhe den Widerstand, wenn alle Sätze sauber an der oberen Grenze liegen.</p>
           </article>
-        </template>
-      </div>
-      <div class="subsection-heading"><h3>Monat auf einen Blick</h3><p class="muted">Die Heftansicht: neun Zeilen, ein Kästchen pro Tag. Querformat zum Drucken.</p></div><div class="tracker-wrap" tabindex="0" aria-label="Monatstracker, horizontal scrollbar"><table id="habit-tracker" class="habit-tracker">
-        <thead><tr><th scope="col">Einheit</th><template x-for="day in monthDays" x-bind:key="day.key"><th scope="col" x-bind:class="{weekend: day.weekend}" x-text="day.day"></th></template></tr></thead>
-        <tbody><template x-for="row in trackerRows" x-bind:key="row.key"><tr x-bind:class="{ 'group-start': row.groupStart }"><th scope="row" x-text="row.label"></th><template x-for="cell in row.cells" x-bind:key="cell.key"><td x-bind:class="{weekend: cell.weekend}"><button x-bind:class="cell.status" x-bind:data-date="cell.key" x-bind:data-split="row.splitId" x-bind:data-phase="row.phaseId" x-bind:aria-label="cell.label" x-text="cell.symbol" x-on:click="openTrackerDay(cell.key, row.splitId, row.phaseId)"></button></td></template></tr></template></tbody>
-      </table></div>
+          <article><h3>Regeneration &amp; Technik</h3><p>5–10 Minuten aufwärmen, dann leichte Vorbereitungssätze. Kontrolliert absenken, bei Explosivkraft explosiv hoch.</p><p>Zwischen intensiven Einheiten derselben Muskelgruppe etwa 48–72 Stunden oder länger. Muskelkater allein entscheidet nicht.</p><p>Bei Müdigkeit Volumen reduzieren. Bei Schmerzen die betroffene Übung stoppen. Grundübungen meist mit 1–2 Wiederholungen in Reserve, Explosivkraft niemals bis zum Versagen.</p></article>
+        </div>
+      </details>
     </section>
-    <section id="plan" class="section"><p class="eyebrow">DIE GRUNDLAGE</p><h2>Dein Trainingsplan.</h2><p class="lead">Wähle einen Split und eine Kraftart. Die Grundübungen wechseln den Reiz, die Ergänzungsübungen bleiben überwiegend auf Muskelaufbau ausgerichtet.</p><div id="plan-splits" class="segmented" aria-label="Split auswählen"></div><div id="plan-phases" class="phase-selector" aria-label="Kraftart auswählen"></div><div id="plan-detail"></div><div id="plan-progression" class="plan-progression"></div><div class="rules-grid"><article><h3>Progression</h3><p><strong>MK:</strong> Obergrenze in allen Sätzen sauber mit Reserve erreicht? Zusatzgewicht um 1,25–2,5 kg steigern, soweit möglich.</p><p><strong>KA:</strong> Gesamtwiederholungen bei gleichen Pausen und gleicher Ausführung steigern.</p><p><strong>EK:</strong> Geschwindigkeit und Höhe verbessern. Stoppen, sobald die Bewegung deutlich langsamer wird.</p><p><strong>HT:</strong> Widerstand erhöhen, wenn alle Sätze sauber an der oberen Grenze liegen.</p></article><article><h3>Regeneration &amp; Technik</h3><p>5–10 Minuten aufwärmen, dann leichte Vorbereitungssätze. Kontrolliert absenken, bei EK explosiv hoch.</p><p>Zwischen intensiven Einheiten derselben Muskelgruppe etwa 48–72 Stunden oder länger. Muskelkater allein entscheidet nicht.</p><p>Bei Müdigkeit Volumen reduzieren. Bei Schmerzen die betroffene Übung stoppen. Grundübungen meist mit 1–2 Wiederholungen in Reserve, EK niemals bis zum Versagen.</p></article></div></section>
-    <section id="progress" class="section" x-data="trainingAnalytics" x-on:training-analytics-refresh="refresh">
-      <p class="eyebrow">DEINE ENTWICKLUNG</p><h2>Fortschritt sichtbar machen.</h2><p class="lead">Vergleiche deine Leistung unter ähnlichen Bedingungen. Nicht jede Einheit muss ein Rekord sein.</p>
+    <section id="progress" class="section" data-view="progress" aria-labelledby="progress-title" x-data="trainingAnalytics" x-on:training-analytics-refresh="refresh" hidden>
+      <div class="page-heading"><h1 id="progress-title" tabindex="-1">Verlauf</h1><button type="button" class="help-link" data-help="BR-019">Werte verstehen</button></div>
+      <div class="month-heading">
+        <h2 aria-live="polite" x-text="testMonthLabel"></h2>
+        <div class="month-controls">
+          <button class="icon-button" aria-label="Vorheriger Monat" x-on:click="previousMonth"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="small-button" x-on:click="currentMonth">Heute</button>
+          <button class="icon-button" aria-label="Nächster Monat" x-on:click="nextMonth"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <nav class="view-switch" aria-label="Auswertung wählen">
+        <a href="#progress">Leistung</a><a href="#log">Protokoll</a><a href="#muscles">Muskeln</a><a href="#tests">Monatstest</a>
+      </nav>
       <div class="analytics-section" id="analytics">
-        <article class="plan-card analytics-card"><h3>Leistung pro Übung</h3><p class="small muted">Bei fehlenden Gewichtsangaben zeigt das Protokoll die erfassten Plansätze. Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats.</p>
+        <article class="plan-card analytics-card" data-analysis="progress"><h3>Leistung pro Übung</h3><p class="small muted">Der Zeitraum endet heute oder am Ende des gewählten vergangenen Monats.</p>
           <div class="analytics-filters">
             <label>Übung<select id="analytics-exercise" x-bind:value="exerciseKey" x-bind:disabled="exerciseOptions.length === 0" x-on:change="changeExercise"><template x-for="option in exerciseOptions" x-bind:key="option.value"><option x-bind:value="option.value" x-bind:selected="option.value === exerciseKey" x-text="option.label"></option></template></select></label>
             <label>Kraftart<select id="analytics-phase" x-bind:value="phaseId" x-on:change="changePhase"><template x-for="phase in phases" x-bind:key="phase.value"><option x-bind:value="phase.value" x-bind:selected="phase.value === phaseId" x-text="phase.label"></option></template></select></label>
@@ -81,24 +184,50 @@
             </div></template>
           </div>
         </article>
-        <div class="analytics-grid">
-          <article class="plan-card analytics-card"><h3>Trainingshäufigkeit</h3><p class="small muted" id="analytics-frequency-period" x-text="frequencyPeriod"></p><div id="analytics-frequency"><template x-for="frequency in frequencies" x-bind:key="frequency.name"><div class="analytics-frequency-row"><div><strong x-text="frequency.name"></strong><span x-text="frequency.countLabel"></span></div><progress x-bind:max="frequency.goal" x-bind:value="frequency.progress" x-bind:aria-label="frequency.label"></progress></div></template></div></article>
-          <article class="plan-card analytics-card"><h3>Muskelgruppen · 7 Tage</h3><p class="small muted" id="analytics-muscle-period" x-text="musclePeriod"></p>
+        <article class="plan-card analytics-card" data-analysis="log" hidden>
+          <div class="plan-heading">
+            <h3>Trainingsprotokoll</h3>
+            <button type="button" class="small-button" id="toggle-session-log" aria-controls="session-log"
+              x-bind:hidden="sessionEntries.length <= sessionPreviewSize" x-bind:aria-expanded="showAllSessions"
+              x-on:click="toggleSessionList" x-text="sessionListLabel"></button>
+          </div>
+          <div id="session-log">
+            <template x-for="entry in visibleSessions" x-bind:key="entry.date">
+              <button type="button" class="log-item" x-bind:data-date="entry.date" x-on:click="openLoggedSession(entry.date)">
+                <span><strong x-text="entry.title"></strong><span x-text="entry.description"></span></span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </template>
+            <template x-if="sessionEntries.length === 0"><p class="small muted">Noch keine abgeschlossenen Einheiten in diesem Monat.</p></template>
+          </div>
+        </article>
+        <article class="plan-card analytics-card" data-analysis="log" hidden><h3>Trainingshäufigkeit</h3><p class="small muted" id="analytics-frequency-period" x-text="frequencyPeriod"></p><div id="analytics-frequency"><template x-for="frequency in frequencies" x-bind:key="frequency.name"><div class="analytics-frequency-row"><div><strong x-text="frequency.name"></strong><span x-text="frequency.countLabel"></span></div><progress x-bind:max="frequency.goal" x-bind:value="frequency.progress" x-bind:aria-label="frequency.label"></progress></div></template></div></article>
+        <article class="plan-card analytics-card" data-analysis="log" hidden><h3>Verlauf der Einheiten</h3><p class="small muted">Abgeschlossene Trainings pro Monat.</p><div id="history-chart" class="history-chart"><template x-for="month in historyBars" x-bind:key="month.key"><div class="history-column"><strong x-text="month.count"></strong><div class="history-bar" x-bind:style="month.style" aria-hidden="true"></div><span x-text="month.label"></span></div></template></div></article>
+          <article class="plan-card analytics-card" data-analysis="muscles" hidden><h3>Muskelgruppen · 7 Tage</h3><p class="small muted" id="analytics-muscle-period" x-text="musclePeriod"></p>
             <div id="analytics-muscles"><p class="small muted muscle-legend"><span>■ Hauptbeanspruchung</span><span>□ Nebenbeanspruchung</span></p>
               <template x-for="muscle in muscleRows" x-bind:key="muscle.name"><div class="muscle-row"><span x-text="muscle.name"></span><div class="muscle-bars" aria-hidden="true"><i x-bind:style="muscle.primaryStyle"></i><i x-bind:style="muscle.secondaryStyle"></i></div><span class="muscle-count" x-bind:aria-label="muscle.label" x-text="muscle.countLabel"></span></div></template>
               <p class="small muted">Ein Satz kann mehrere Muskeln beanspruchen. Das sind geschätzte Übungszuordnungen, keine Messung der Ermüdung und keine Volumenzielwerte.</p><p class="small muted" x-bind:hidden="!hasUnassigned" x-text="unassignedLabel"></p>
             </div><button type="button" class="secondary-button" id="analytics-muscle-open" x-on:click="openMuscleEditor">Muskelgruppen zuordnen</button>
           </article>
-        </div>
-      </div>
-      <div class="progress-grid">
-        <article><h3>Ausgangswerte &amp; Monatstest</h3><p class="small muted">Maximale saubere Wiederholungen, etwa alle vier Wochen. Der ausgewählte Monat gilt auch hier.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Übung</th><th>Start</th><th id="test-month-label" x-text="testMonthLabel">Monat</th></tr></thead><tbody id="baseline-table"><template x-for="row in testRows" x-bind:key="row.id"><tr><td x-text="row.name"></td><td x-text="row.baseline"></td><td><input class="test-input" type="number" min="0" max="9999" step="1" inputmode="numeric" x-bind:aria-label="row.label" x-bind:data-test="row.id" x-bind:value="row.value" x-on:change="saveTest(row, $event)" placeholder="–"></td></tr></template></tbody></table></div><p id="test-status" role="status" class="small muted" x-text="testStatus"></p></article>
-        <article><h3>Verlauf der Einheiten</h3><p class="small muted">Abgeschlossene Trainings pro Monat.</p><div id="history-chart" class="history-chart"><template x-for="month in historyBars" x-bind:key="month.key"><div class="history-column"><strong x-text="month.count"></strong><div class="history-bar" x-bind:style="month.style" aria-hidden="true"></div><span x-text="month.label"></span></div></template></div><h3 class="log-heading">Trainingsprotokoll</h3><div id="session-log"><template x-for="entry in sessionEntries" x-bind:key="entry.date"><button class="log-item" x-bind:data-date="entry.date" x-on:click="openLoggedSession(entry.date)"><div><strong x-text="entry.title"></strong><span x-text="entry.description"></span></div><span aria-hidden="true">›</span></button></template><template x-if="sessionEntries.length === 0"><p class="small muted">Noch keine abgeschlossenen Einheiten in diesem Monat.</p></template></div></article>
+        <article class="plan-card analytics-card" data-analysis="tests" hidden><h3>Ausgangswerte &amp; Monatstest</h3><p class="small muted">Maximale saubere Wiederholungen, etwa alle vier Wochen. Der ausgewählte Monat gilt auch hier.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Übung</th><th>Start</th><th id="test-month-label" x-text="testMonthLabel">Monat</th></tr></thead><tbody id="baseline-table"><template x-for="row in testRows" x-bind:key="row.id"><tr><td x-text="row.name"></td><td x-text="row.baseline"></td><td><input class="test-input" type="number" min="0" max="9999" step="1" inputmode="numeric" x-bind:aria-label="row.label" x-bind:data-test="row.id" x-bind:value="row.value" x-on:change="saveTest(row, $event)" placeholder="–"></td></tr></template></tbody></table></div><p id="test-status" role="status" class="small muted" x-text="testStatus"></p></article>
       </div>
     </section>
-    <section class="section data-section"><h2>Einstellungen &amp; Daten.</h2><label class="theme-setting">Darstellung<select id="theme-setting"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><p class="muted">Alles bleibt in diesem Browser. Sichere deine Einträge regelmäßig als JSON-Datei. Ein Wechsel des Geräts erfolgt über Export und Import.</p><div class="button-row"><button id="export-data" class="secondary-button">Daten exportieren</button><button id="import-data" class="secondary-button">Daten importieren</button><button id="print-plan" class="secondary-button">Heftansicht drucken</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><p id="storage-status" role="status" class="small muted"></p></section>
+    <section id="settings" class="section data-section" data-view="settings" aria-labelledby="settings-title" hidden>
+      <div class="page-heading"><h1 id="settings-title" tabindex="-1">Einstellungen</h1></div>
+      <div class="plan-card">
+        <h2>Darstellung</h2>
+        <label class="theme-setting">Farbschema<select id="theme-setting"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
+      </div>
+      <div class="plan-card">
+        <h2>Daten sichern</h2>
+        <p class="muted">Deine Einträge liegen nur in diesem Browser. Exportiere eine JSON-Datei als Sicherung oder zum Wechsel auf ein anderes Gerät.</p>
+        <div class="button-row"><button id="export-data" class="primary-button">Daten exportieren</button><button id="import-data" class="secondary-button">Daten importieren</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+        <button type="button" class="help-link" data-help="BR-030">Wie übertrage ich meine Daten?</button>
+      </div>
+      <div class="plan-card"><h2>Drucken</h2><p class="muted">Monatstracker für <a href="#month" id="print-month"></a> und alle neun Trainingskarten im Querformat.</p><button id="print-plan" class="secondary-button">Heftansicht drucken</button></div>
+    </section>
   </main>
-  <footer class="shell footer">Calisthenics · Version 5 <span>Offline nutzbar · Keine Anmeldung</span></footer>
+
   <dialog id="handbook" aria-labelledby="handbook-title">
     <div class="handbook-inner">
       <div class="dialog-header">
@@ -120,8 +249,27 @@
 <h3>Überblick</h3>
 <details id="help-BR-001">
 <summary><span>Wo finde ich welche Funktion?</span><small>BR-001</small></summary>
-<p>Unter „Übersicht“ planst du Termine und öffnest dein Training. „Trainingsplan“ zeigt Übungen, Pausen und die Vorgaben für die nächsten Einheiten. „Verlauf“ zeigt gespeicherte Leistungen, Monatstests und Muskelgruppen. Ganz unten findest du „Einstellungen &amp; Daten“.</p>
-<p>Für den ersten Eintrag tippst du im Kalender auf heute, wählst Split und Kraftart und erfasst deine Sätze. Tippe auf „Als erledigt speichern“. Kontrolliere unten auf der Seite den Speicherstatus.</p>
+<p>„Heute“ zeigt deinen heutigen Vorschlag oder Eintrag. Tippe auf „Training starten“, prüfe Split und Kraftart und trage deine Sätze ein. „Als erledigt speichern“ speichert die ganze Einheit. Achte auf die Bestätigung „Lokal gespeichert.“ oder einen Warnhinweis.</p>
+<p>Über die vier Bereiche kommst du direkt zu deiner Aufgabe. Auf dem Handy steht die Leiste unten, auf größeren Bildschirmen oben. Das Symbol mit den zwei Reglern neben „Hilfe“ öffnet die Einstellungen für Darstellung, Sicherungen und Druck.</p>
+<table><thead><tr><th scope="col">Aufgabe</th><th scope="col">Weg</th></tr></thead><tbody>
+<tr><th scope="row">Heute trainieren oder den heutigen Eintrag öffnen</th><td>Heute → Vorschlag, geplante Einheit oder Eintrag</td></tr>
+<tr><th scope="row">Anderen Tag öffnen oder vorplanen</th><td>Kalender → Tag oder Monat vorplanen</td></tr>
+<tr><th scope="row">Split und Kraftart im Raster auswählen</th><td>Kalender → Monatstracker</td></tr>
+<tr><th scope="row">Übungen, Sätze oder Pausen ändern</th><td>Plan → Split und Kraftart → Plan bearbeiten</td></tr>
+<tr><th scope="row">Letzte Leistung und Bestwert ansehen</th><td>Training öffnen → Übung auswählen → Satzdetails &amp; Empfehlung</td></tr>
+<tr><th scope="row">Leistungskurve, frühere Trainings, Muskelgruppen oder Tests anzeigen</th><td>Verlauf → Leistung, Protokoll, Muskeln oder Monatstest</td></tr>
+</tbody></table>
+</details>
+<details id="help-BR-037">
+<summary><span>Was passiert beim Wechsel der Ansicht?</span><small>BR-037</small></summary>
+<p>Ohne Direktlink öffnet sich „Heute“. Der Zurück-Knopf des Browsers führt zur vorherigen Ansicht. Der Wechsel schreibt keine Trainingsdaten. Der gewählte Monat und deine Filter bleiben während des Wechsels erhalten. Nach dem Neuladen gilt wieder der aktuelle Monat.</p>
+<table><thead><tr><th scope="col">Auswahl</th><th scope="col">Ergebnis</th></tr></thead><tbody>
+<tr><th scope="row">Kalender oder Verlauf</th><td>Beide zeigen denselben ausgewählten Monat. Mit „Heute“ neben dem Monatsnamen wechselst du zurück zum aktuellen Monat.</td></tr>
+<tr><th scope="row">Heute → Monatsziel</th><td>Der Kalender öffnet sich im aktuellen Monat, auch wenn du vorher andere Monate angesehen hast.</td></tr>
+<tr><th scope="row">Heute ohne Eintrag</th><td>„Split wählen“ öffnet die gewünschte Einheit für heute. Der im Kalender ausgewählte Monat bleibt erhalten. Bei einer Erholungsempfehlung gibt es keinen hervorgehobenen Trainingsstart.</td></tr>
+<tr><th scope="row">Heute schon geplant oder erledigt</th><td>Die große Karte öffnet deinen Eintrag. „Nächste Pläne“ zeigt die folgende Kraftart je Split und öffnet die entsprechende Planansicht.</td></tr>
+</tbody></table>
+<p>Beispiel mit einem Ziel von 16 Einheiten. Hast du im Mai 8 und im Juni bisher 3 Einheiten erledigt, zeigt der Kalender für Mai 8/16. Im Juni bleibt der Ring auf „Heute“ bei 3/16. BR-004 erklärt, welche Einheiten zählen.</p>
 </details>
 <details id="help-BR-002">
 <summary><span>Welche Splits und Kraftarten gibt es?</span><small>BR-002</small></summary>
@@ -133,7 +281,7 @@
 <h3>Kalender und Planung</h3>
 <details id="help-BR-003">
 <summary><span>Wie plane oder verschiebe ich einen Termin?</span><small>BR-003</small></summary>
-<p>Pro Kalendertag gibt es einen Eintrag. Tippe auf einen freien Tag oder auf ein Kästchen der gewünschten Kombination im Monatstracker. Ein belegter Tag öffnet seinen bestehenden Eintrag. „Heute eintragen“ springt in den aktuellen Monat.</p>
+<p>Pro Kalendertag gibt es einen Eintrag. Tippe auf einen freien Tag oder auf ein Kästchen der gewünschten Kombination im Monatstracker. Ein belegter Tag öffnet seinen bestehenden Eintrag. Den Monatstracker öffnest du unter dem Kalender. Für einen zukünftigen Tag steht nur „Planen“ zur Verfügung. Bei einem erledigten Training sichert „Änderungen speichern“ deine Korrekturen.</p>
 <table><thead><tr><th scope="col">Aktion</th><th scope="col">Ergebnis</th></tr></thead><tbody>
 <tr><th scope="row">Planen</th><td>Ein Kreis markiert den Termin im Tracker.</td></tr>
 <tr><th scope="row">Als erledigt speichern</th><td>Ein Haken zählt zum Monatsziel. Das geht ab dem Trainingstag, auch ohne Satzwerte.</td></tr>
@@ -148,7 +296,7 @@
 </details>
 <details id="help-BR-005">
 <summary><span>Wie wechselt die Kraftart?</span><small>BR-005</small></summary>
-<p>Jeder Split beginnt mit MK und rotiert unabhängig über KA und EK wieder zu MK. Die Karten „Nächste Einheiten“ berücksichtigen abgeschlossene Trainings bis einschließlich heute. Die letzte tatsächlich gespeicherte Kraftart bestimmt den nächsten Vorschlag.</p>
+<p>Jeder Split beginnt mit MK und rotiert unabhängig über KA und EK wieder zu MK. Die Split-Auswahl unter „Heute“ berücksichtigt abgeschlossene Trainings bis einschließlich heute. Die letzte tatsächlich gespeicherte Kraftart bestimmt den nächsten Vorschlag.</p>
 <p>Beispiel nach Pull MK, Push KA und Legs EK. Als Nächstes stehen Pull KA, Push EK und Legs MK an. Für einen zukünftigen Termin berücksichtigt die App zusätzlich die davor geplanten Einheiten. Du kannst den Vorschlag im Dialog ändern.</p>
 </details>
 <details id="help-BR-006">
@@ -159,6 +307,19 @@
 </section>
 <section>
 <h3>Training eintragen</h3>
+<details id="help-BR-038">
+<summary><span>Wie springe ich zur nächsten Übung?</span><small>BR-038</small></summary>
+<p>Die Einheit öffnet zuerst die erste Übung. Tippe auf den Übungsnamen, um direkt zu einer beliebigen Übung zu wechseln. Die Pfeile führen zur vorigen oder nächsten Übung. Du kannst in jeder Reihenfolge eintragen. Der Wechsel behält die Eingaben, bis du speicherst oder den Dialog schließt. „Notizen“ gilt für die gesamte Einheit.</p>
+<p>„Last, RIR &amp; Sätze erklärt“ erläutert die Eingabefelder und die vorgeschlagene Kraftart. Die Zahl neben der Übung in der Liste zeigt die erfassten Plansätze dieser Übung. Über dem Namen steht der Stand der ganzen Einheit.</p>
+<table><thead><tr><th scope="col">Eingabe</th><th scope="col">Auswirkung auf den Zähler</th></tr></thead><tbody>
+<tr><th scope="row">Positiver Wert in einem Plansatz</th><td>Zählt einmal, auch wenn Last oder RIR fehlen.</td></tr>
+<tr><th scope="row">Null oder leeres Feld bei Wiederholungen, Metern oder Sekunden</th><td>Dieser Plansatz bleibt offen.</td></tr>
+<tr><th scope="row">A1, A2 oder +1, +2</th><td>Aufwärm- und Zusatzsätze erhöhen den Zähler nicht. Der Plan bleibt gleich.</td></tr>
+<tr><th scope="row">Ungültige Eingabe beim Speichern</th><td>Der Dialog zeigt die betroffene Übung zur Korrektur.</td></tr>
+<tr><th scope="row">Leerer Plan</th><td>Die Übungsauswahl entfällt. Du kannst die Einheit weiterhin ohne Satzwerte speichern.</td></tr>
+</tbody></table>
+<p>Beispiel mit vier Plansätzen bei Liegestützen und zwei bei Dips. Drei erfasste Plansätze bei Liegestützen und ein erfasster Satz bei Dips ergeben 4/6 Plansätze. Ein Aufwärmsatz ändert daran nichts. Die Anzeige dient zur Orientierung. Für den Abschluss musst du keine Mindestzahl eintragen. Vorhandene Einträge behalten ihre ursprünglichen Vorgaben und Satzwerte.</p>
+</details>
 <details id="help-BR-007">
 <summary><span>Welche Sätze zählen?</span><small>BR-007</small></summary>
 <p>„Aufwärmsatz“ fügt einen Satz vor den Arbeitssätzen ein. Zusätzliche Arbeitssätze landen am Ende. Entfernst du einen ausgefüllten Satz, fragt die App nach. Die Planvorgabe bleibt erhalten.</p>
@@ -210,7 +371,7 @@
 </details>
 <details id="help-BR-011">
 <summary><span>Was ändert die Trainingsbereitschaft?</span><small>BR-011</small></summary>
-<p>Die Auswahl unter „Empfehlung für heute“ gilt für den heutigen Tag. Die erste zutreffende Zeile entscheidet über die Anzeige.</p>
+<p>Die Auswahl „Tagesform“ auf „Heute“ gilt für den heutigen Tag. Die erste zutreffende Zeile entscheidet über die Anzeige.</p>
 <table><thead><tr><th scope="col">Situation</th><th scope="col">Anzeige</th></tr></thead><tbody>
 <tr><th scope="row">Heute bereits abgeschlossen</th><td>Der vorhandene Eintrag bleibt erhalten.</td></tr>
 <tr><th scope="row">Schmerzen</th><td>Hinweis, betroffene Übungen auszulassen.</td></tr>
@@ -227,7 +388,7 @@
 <details id="help-BR-012">
 <summary><span>Warum soll ich das Gewicht beibehalten?</span><small>BR-012</small></summary>
 <p>Die Obergrenze gilt für jeden einzelnen geplanten Arbeitssatz. Bei 4 × 3–5 müssen alle vier Sätze mindestens fünf Wiederholungen erreichen. 5 / 6 / 5 / 4 ergibt zwar 20, im letzten Satz fehlt aber eine Wiederholung.</p>
-<p>Den Vergleich findest du im Trainingsdialog und unter dem ausgewählten Trainingsplan. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder fehlenden Plansätzen gibt sie keinen konkreten Gewichtsschritt vor.</p>
+<p>Den Vergleich findest du im Trainingsdialog unter „Satzdetails &amp; Empfehlung“ und im Plan unter „Leistungsvergleich &amp; Empfehlungen“. Die App nutzt die letzte passende Trainingseinheit als Orientierung. Bei geänderter Vorgabe, fehlender oder gemischter Last oder fehlenden Plansätzen gibt sie keinen konkreten Gewichtsschritt vor.</p>
 </details>
 <details id="help-BR-013">
 <summary><span>Wann empfiehlt die App mehr Gewicht?</span><small>BR-013</small></summary>
@@ -268,7 +429,7 @@
 <h3>Bestleistungen und Rekorde</h3>
 <details id="help-BR-016">
 <summary><span>Was bedeutet „Letzte Trainingsleistung“?</span><small>BR-016</small></summary>
-<p>Öffne eine Trainingseinheit und tippe bei der Übung auf die Leistungszeile. Du siehst Datum, Summe und Satzfolge. Aufgeklappt stehen dort auch Gewicht und RIR, soweit erfasst.</p>
+<p>Wähle die Übung in der Einheit aus. „Zuletzt“ zeigt die letzte Summe der Plansätze, „Bestwert“ den vergleichbaren Höchstwert, sofern vorhanden. Öffne „Satzdetails &amp; Empfehlung“ für Datum, Satzfolge und Hinweise. Tippe dort auf die Leistungszeile für Gewicht und RIR je Satz, soweit erfasst.</p>
 <p>Die App sucht die letzte erledigte Einheit mit positiven Arbeitssätzen vor dem geöffneten Tag mit derselben Übung, demselben Split, derselben Kraftart und passender Variante. Eine frühere Leistung kann auch bei geänderter Vorgabe sichtbar bleiben. Spätere Einträge zählen beim Nachtragen nicht mit.</p>
 </details>
 <details id="help-BR-017">
@@ -297,7 +458,7 @@
 <h3>Verlauf und Statistik</h3>
 <details id="help-BR-019">
 <summary><span>Warum zeigt das Diagramm einen anderen Rekord?</span><small>BR-019</small></summary>
-<p>Unter „Verlauf“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet. Für Einträge mit fehlender Last gibt es zusätzlich das Protokoll aus BR-036.</p>
+<p>Unter „Verlauf“ → „Leistung“ wählst du Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ kannst du zwischen verfügbaren Gruppen wechseln. Abweichende Vorgaben werden getrennt ausgewertet. Für Einträge mit fehlender Last gibt es zusätzlich das Protokoll aus BR-036.</p>
 <table><thead><tr><th scope="col">Messung</th><th scope="col">Vergleich</th></tr></thead><tbody>
 <tr><th scope="row">MK mit Wiederholungen</th><td>Höchste Last eines Plansatzes pro Tag bei exakt gleicher Wiederholungszahl und gleichem RIR. Beide Angaben sowie das Gewicht müssen vorliegen.</td></tr>
 <tr><th scope="row">Andere auswertbare Übungen</th><td>Summe der Wiederholungen, Meter oder Sekunden in den vollständigen Plansätzen bei gleicher Last.</td></tr>
@@ -312,7 +473,7 @@
 </details>
 <details id="help-BR-036">
 <summary><span>Wie sehe ich meine Leistung, wenn früher das Gewicht fehlte?</span><small>BR-036</small></summary>
-<p>Öffne „Verlauf“ → „Leistung pro Übung“ und wähle Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ steht das Protokoll zuerst zur Auswahl, wenn für vollständige Plansätze Angaben zum Vergleich fehlen. Die gestrichelte Kurve zeigt die Summe der Plansätze in Wiederholungen, Metern oder Sekunden. „Gesamt zuletzt“ schließt Zusatzsätze ein. Aufwärmsätze zählen in beiden Summen nicht mit.</p>
+<p>Öffne „Verlauf“ → „Leistung“ und wähle Übung, Kraftart und Zeitraum. Unter „Vergleichsbasis“ steht das Protokoll zuerst zur Auswahl, wenn für vollständige Plansätze Angaben zum Vergleich fehlen. Die gestrichelte Kurve zeigt die Summe der Plansätze in Wiederholungen, Metern oder Sekunden. „Gesamt zuletzt“ schließt Zusatzsätze ein. Aufwärmsätze zählen in beiden Summen nicht mit.</p>
 <p>„Eingeschränkt vergleichbar“ erklärt den Grund und nennt die Anzahl der betroffenen Einheiten im gewählten Zeitraum. Öffne „Sätze und Last anzeigen“ für die Werte pro Tag. Änderungen und Rekorde werden nur in den getrennten Vergleichsreihen aus BR-019 ausgewiesen.</p>
 <table><thead><tr><th scope="col">Situation</th><th scope="col">Was erscheint im Verlauf?</th></tr></thead><tbody>
 <tr><th scope="row">Gewicht in mindestens einem Plansatz unbekannt</th><td>Das Protokoll enthält vollständige Satzfolgen mit und ohne Gewichtsangabe bei gleicher Vorgabe. Ein leeres Feld bleibt unbekannt.</td></tr>
@@ -327,20 +488,21 @@
 </details>
 <details id="help-BR-021">
 <summary><span>Wie zählt die App die Muskelgruppen?</span><small>BR-021</small></summary>
-<p>„Muskelgruppen · 7 Tage“ umfasst den letzten Tag des Betrachtungszeitraums und die sechs Tage davor. Jeder positive Arbeitssatz zählt einmal pro zugeordnetem Haupt- oder Nebenmuskel. Drei Sätze können so bei Brust und Trizeps jeweils drei ergeben. Das ändert die Gesamtzahl von drei Sätzen nicht.</p>
+<p>Unter „Verlauf“ → „Muskeln“ findest du die Auswertung „Muskelgruppen · 7 Tage“. Sie umfasst den letzten Tag des Betrachtungszeitraums und die sechs Tage davor. Jeder positive Arbeitssatz zählt einmal pro zugeordnetem Haupt- oder Nebenmuskel. Drei Sätze können so bei Brust und Trizeps jeweils drei ergeben. Das ändert die Gesamtzahl von drei Sätzen nicht.</p>
 <p>Über „Muskelgruppen zuordnen“ kannst du Rollen ändern und den Standard wiederherstellen. Eine zentrale Zuordnung hat Vorrang vor früheren Einzelzuordnungen und wirkt auch auf alte Auswertungen. Übungen ohne passende Zuordnung erscheinen gesondert. Die Balken zeigen gezählte Sätze und sagen nichts über die tatsächliche Ermüdung aus.</p>
 </details>
 <details id="help-BR-022">
 <summary><span>Wo vergleiche ich Monatstests und Trainingshäufigkeit?</span><small>BR-022</small></summary>
-<p>Wähle oben den Monat. „Trainingshäufigkeit“ vergleicht Abschlüsse je Split mit dem Ziel. „Verlauf der Einheiten“ zeigt die sechs Monate bis zur Auswahl. Über die Liste kannst du gespeicherte Trainings wieder öffnen.</p>
-<p>Unter „Ausgangswerte &amp; Monatstest“ trägst du die sauberen Wiederholungen für den ausgewählten Monat ein. Die Startwerte sind feste Referenzen. Ein leeres Testfeld entfernt den Monatswert. Monatstests ändern keine Trainingsrekorde.</p>
+<p>Wähle im „Verlauf“ oben den Monat und öffne „Protokoll“. Oben stehen die drei zuletzt abgeschlossenen Trainings des ausgewählten Monats. Tippe auf einen Eintrag, um ihn zu öffnen. Gibt es mehr als drei Einträge, zeigt „Alle … anzeigen“ die vollständige Monatsliste. „Nur letzte 3“ oder ein Monatswechsel verkürzt sie wieder.</p>
+<p>„Trainingshäufigkeit“ vergleicht Abschlüsse je Split mit dem Ziel. „Verlauf der Einheiten“ zeigt die sechs Monate bis zur Auswahl.</p>
+<p>Unter „Verlauf“ → „Monatstest“ trägst du die sauberen Wiederholungen für den ausgewählten Monat ein. Die Startwerte sind feste Referenzen. Ein leeres Testfeld entfernt den Monatswert. Monatstests ändern keine Trainingsrekorde.</p>
 </details>
 </section>
 <section>
 <h3>Trainingsplan und Katalog</h3>
 <details id="help-BR-023">
 <summary><span>Wie ändere ich Übungen, Sätze und Pausen?</span><small>BR-023</small></summary>
-<p>Wähle unter „Trainingsplan“ den Split und die Kraftart. Öffne „Trainingsplan bearbeiten“. Verschiebe Übungen mit den Pfeilen, entferne sie oder wähle „Aus Katalog hinzufügen“. Speichere zum Schluss.</p>
+<p>Wähle unter „Plan“ den Split und die Kraftart. Öffne „Plan bearbeiten“. Mit „Zur Übung springen“ erreichst du die gewünschte Übung direkt. Verschiebe Übungen mit den Pfeilen, entferne sie oder wähle „Aus Katalog hinzufügen“. Speichere zum Schluss.</p>
 <p>Pro Plan sind bis zu 50 Übungen mit je 1 bis 30 vorgegebenen Sätzen möglich. Gib eine positive Zahl oder einen Bereich wie 8–12 an. Wähle Wdh., m oder s und trage die Pause ein. Der Hinweis zur Ausführung kann auch beeinflussen, welche Empfehlung du bekommst.</p>
 </details>
 <details id="help-BR-024">
@@ -350,8 +512,8 @@
 </details>
 <details id="help-BR-025">
 <summary><span>Wie vermeide ich doppelte Übungen?</span><small>BR-025</small></summary>
-<p>Suche zuerst unter „Übung hinzufügen“ nach einem vorhandenen Eintrag. Beim Anlegen prüft die App den Namen unabhängig von Großschreibung, Akzenten, Leerzeichen und Satzzeichen. Ähnliche Namen sind ein Hinweis, gleiche Namen blockieren das Speichern.</p>
-<p>Wähle einen oder mehrere Zielpläne mit eigenen Vorgaben. Bereits enthaltene Übungen änderst du im Planeditor. Über „Übungskatalog verwalten“ kannst du eine Übung auch ohne Zuordnung anlegen und Haupt- und Nebenmuskeln festlegen.</p>
+<p>Suche zuerst unter „Plan“ → „+ Übung“ nach einem vorhandenen Eintrag. Beim Anlegen prüft die App den Namen unabhängig von Großschreibung, Akzenten, Leerzeichen und Satzzeichen. Ähnliche Namen sind ein Hinweis, gleiche Namen blockieren das Speichern.</p>
+<p>Wähle einen oder mehrere Zielpläne mit eigenen Vorgaben. Bereits enthaltene Übungen änderst du im Planeditor. Über „Plan“ → „Katalog“ kannst du eine Übung auch ohne Plan anlegen. Öffne „Muskelgruppen zuordnen“, um Haupt- und Nebenmuskeln festzulegen.</p>
 </details>
 <details id="help-BR-026">
 <summary><span>Was bewirken Umbenennen und Archivieren?</span><small>BR-026</small></summary>
@@ -367,12 +529,12 @@
 <h3>Einstellungen und Bedienung</h3>
 <details id="help-BR-027">
 <summary><span>Wo stelle ich den Dark Mode ein?</span><small>BR-027</small></summary>
-<p>Gehe zu „Einstellungen &amp; Daten“ und wähle unter „Darstellung“ Hell, Dunkel oder Systemeinstellung. Die App speichert die Wahl lokal. Die Systemeinstellung folgt der Darstellung deines Geräts.</p>
+<p>Gehe zu „Einstellungen“ über die Regler oben rechts und wähle unter „Darstellung“ Hell, Dunkel oder Systemeinstellung. Die App speichert die Wahl lokal. Die Systemeinstellung folgt der Darstellung deines Geräts.</p>
 </details>
 <details id="help-BR-028">
 <summary><span>Wie nutze ich Dialoge und Druckansicht?</span><small>BR-028</small></summary>
 <p>Während ein Dialog offen ist, scrollt nur sein Inhalt. Schließe ihn über das Kreuz oder die Escape-Taste, um an deine vorherige Position zurückzukehren. Speichere Änderungen vor dem Schließen.</p>
-<p>„Heftansicht drucken“ öffnet den Druckdialog für Monatstracker und Trainingskarten. Wähle vorher den passenden Monat. Für die neun Kombinationen aus Split und Kraftart eignet sich Querformat.</p>
+<p>„Heftansicht drucken“ unter „Einstellungen“ öffnet den Druckdialog für Monatstracker und Trainingskarten. Wähle vorher den passenden Monat. Für die neun Kombinationen aus Split und Kraftart eignet sich Querformat.</p>
 </details>
 </section>
 <section>
@@ -384,7 +546,7 @@
 </details>
 <details id="help-BR-030">
 <summary><span>Wie erstelle ich ein Backup und spiele es wieder ein?</span><small>BR-030</small></summary>
-<p>Öffne „Einstellungen &amp; Daten“ und tippe auf „Daten exportieren“. Bewahre die JSON-Datei geschützt auf. Sichere bei einem Wechsel auch vorhandene Daten am Zielgerät separat.</p>
+<p>Öffne „Einstellungen“ über die Regler oben rechts und tippe auf „Daten exportieren“. Bewahre die JSON-Datei geschützt auf. Sichere bei einem Wechsel auch vorhandene Daten am Zielgerät separat.</p>
 <p>Wähle dort „Daten importieren“ und die gewünschte Datei. Die App prüft das Format und unterstützt Sicherungen der Datenversionen 1 bis 5. Nach Bestätigung ersetzt die Sicherung den bisherigen Bestand einschließlich Einstellungen. Es gibt keine Zusammenführung. Kontrolliere die Speicheranzeige und einige bekannte Einträge.</p>
 </details>
 <details id="help-BR-031">
@@ -401,7 +563,7 @@
 <h3>Hilfe verwenden</h3>
 <details id="help-BR-032">
 <summary><span>Wie finde ich eine bestimmte Regel?</span><small>BR-032</small></summary>
-<p>Öffne „Hilfe“ oben im Menü. Tippe ein Stichwort wie Rekord, RIR oder Kniebeugen ein. Mehrere Wörter müssen im selben Beitrag oder seiner Kapitelüberschrift vorkommen. Über die Kapitelauswahl kannst du das Ergebnis eingrenzen.</p>
+<p>Die Fragezeichen neben den Überschriften öffnen den passenden Beitrag. „Hilfe“ oben öffnet das ganze Handbuch. Tippe ein Stichwort wie Rekord, RIR oder Kniebeugen ein. Mehrere Wörter müssen im selben Beitrag oder seiner Kapitelüberschrift vorkommen. Über die Kapitelauswahl kannst du das Ergebnis eingrenzen.</p>
 <p>Eine vollständige Regelnummer wie BR-017 öffnet direkt den zugehörigen Beitrag, sofern das Kapitel zum Filter passt. „Filter löschen“ zeigt wieder das ganze Handbuch.</p>
 </details>
 </section>
@@ -409,7 +571,7 @@
 <h3>Häufige Fragen</h3>
 <details id="help-FAQ-01">
 <summary><span>Warum stehen zweimal Kniebeugen bei Legs?</span><small>FAQ-01</small></summary>
-<p>Im Standardplan für Explosivkraft sind zuerst drei Sätze mit je fünf Sprungkniebeugen vorgesehen. Nach dem Schlitten folgen zwei kontrollierte Sätze mit acht bis zehn Wiederholungen. Zum Anpassen öffne Legs → Explosivkraft → Trainingsplan bearbeiten und wähle die aktuelle Kraftart.</p>
+<p>Im Standardplan für Explosivkraft sind zuerst drei Sätze mit je fünf Sprungkniebeugen vorgesehen. Nach dem Schlitten folgen zwei kontrollierte Sätze mit acht bis zehn Wiederholungen. Zum Anpassen öffne Plan → Legs → Explosivkraft → Plan bearbeiten und wähle die aktuelle Kraftart.</p>
 </details>
 <details id="help-FAQ-02">
 <summary><span>Warum sehe ich nach einer Planänderung alte Vorgaben?</span><small>FAQ-02</small></summary>
@@ -425,7 +587,8 @@
 <details id="help-LOG-01">
 <summary><span>Welche Funktionen sind hinzugekommen?</span><small>LOG-01</small></summary>
 <table><thead><tr><th scope="col">Stand</th><th scope="col">Änderung</th></tr></thead><tbody>
-<tr><th scope="row">Aktuell</th><td>Das Diagramm zeigt auch vollständige Plansätze mit fehlender Gewichtsangabe. Das Protokoll erklärt die Einschränkung und zeigt das Gesamtvolumen.</td></tr>
+<tr><th scope="row">Aktuell</th><td>Eigene Ansichten für Heute, Kalender, Plan und Verlauf. Direkte Übungsauswahl, Plansatzzähler und Erklärungen am Eingabefeld.</td></tr>
+<tr><th scope="row">Pull Request 21</th><td>Das Diagramm zeigt auch vollständige Plansätze mit fehlender Gewichtsangabe. Das Protokoll erklärt die Einschränkung und zeigt das Gesamtvolumen.</td></tr>
 <tr><th scope="row">Pull Request 20</th><td>Neue Körpergewichtssätze starten mit editierbaren 0 kg. Bewusst geleerte und gespeicherte Felder bleiben erhalten.</td></tr>
 <tr><th scope="row">Pull Request 19</th><td>Alle Kraftarten zeigen Plansätze, Zusatzsätze und Gesamtleistung getrennt. Bei Kraftausdauer siehst du, wie viele Plansätze die Obergrenze erreichen.</td></tr>
 <tr><th scope="row">Pull Request 18</th><td>MK vergleicht Gewicht, Wiederholungen und Reserve je Plansatz. Zusatzsätze zählen separat zum Volumen.</td></tr>
@@ -443,52 +606,94 @@
     </div>
   </dialog>
   <dialog id="session-dialog" aria-labelledby="dialog-title" x-data="trainingSession" x-on:training-session-open="open" x-on:close="clear">
-    <form id="session-form" x-on:submit.prevent="saveDone">
-      <div class="dialog-header"><div><p class="eyebrow">TRAININGSEINHEIT</p><h2 id="dialog-title" x-text="title"></h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Schließen" x-on:click="close">×</button></div>
-      <div class="dialog-body">
+    <form id="session-form" novalidate x-on:submit.prevent="saveDone">
+      <div class="dialog-header">
+        <h2 id="dialog-title" x-text="title"></h2>
+        <button id="close-dialog" type="button" class="icon-button" aria-label="Schließen" x-on:click="close">×</button>
+      </div>
+      <div class="dialog-body" id="session-content">
         <div class="form-grid">
           <label>Split<select id="session-split" name="split" x-bind:value="splitId" x-on:change="changeSplit"><template x-for="split in splits" x-bind:key="split.id"><option x-bind:value="split.id" x-text="split.name" x-bind:selected="split.id === splitId"></option></template></select></label>
-          <label>Kraftart<select id="session-phase" name="phase" x-bind:value="phaseId" x-on:change="changePhase"><template x-for="phase in phases" x-bind:key="phase.id"><option x-bind:value="phase.id" x-text="phase.label" x-bind:selected="phase.id === phaseId"></option></template></select></label>
+          <label>Kraftart<select id="session-phase" name="phase" x-bind:value="phaseId" x-on:change="changePhase"><template x-for="phase in phases" x-bind:key="phase.id"><option x-bind:value="phase.id" x-text="phase.name" x-bind:selected="phase.id === phaseId"></option></template></select></label>
         </div>
-        <p id="session-recommendation" class="small muted" x-text="recommendation"></p>
-        <p id="session-snapshot-note" class="small muted" x-text="snapshotNote"></p>
-        <p class="small muted">Bei Körpergewichtsübungen ist 0 kg vorausgefüllt. Bei Zusatzgewicht den Wert ändern. Ist die Last unbekannt, das Feld leeren. RIR = geschätzte verbleibende Wiederholungen (0 = keine). Aufwärmsätze zählen nicht zum Arbeitsvolumen.</p>
-        <div id="session-exercises">
-          <template x-for="exercise in exercises" x-bind:key="exercise.id">
-            <article class="session-exercise" x-bind:data-exercise="exercise.id">
-              <h4 x-text="exercise.name"></h4>
-              <p class="small muted" x-text="exercise.advice.plan"></p>
-              <template x-if="exercise.id === 'decline'"><label class="alternative-select">Variante<select data-variant x-bind:value="exercise.variant" x-on:change="updateVariant(exercise, $event)"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips (5–7 Wdh.)</option></select></label></template>
-              <div class="session-coaching" data-session-coaching>
-                <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
-                  <details class="session-performance">
-                    <summary>
-                      <span class="performance-heading"><strong x-text="entry.label"></strong><span class="muted" x-text="entry.date"></span></span>
-                      <span class="performance-values"><strong x-text="entry.summary"></strong><span x-text="entry.sequence"></span></span>
-                      <template x-if="entry.extra"><span class="performance-values muted" x-text="entry.extra"></span></template>
-                    </summary>
-                    <template x-for="detail in entry.details" x-bind:key="detail">
-                      <div class="performance-detail muted" x-text="detail"></div>
-                    </template>
-                  </details>
+        <div class="session-tools">
+          <button type="button" class="help-link" aria-controls="set-help" x-bind:aria-expanded="showSetHelp" x-on:click="toggleSetHelp">Last, RIR &amp; Sätze erklärt</button>
+          <button type="button" class="text-button" id="toggle-notes" aria-controls="note-field" x-bind:aria-expanded="showNotes" x-text="notesLabel" x-on:click="toggleNotes"></button>
+        </div>
+        <div id="set-help" class="small" x-bind:hidden="!showSetHelp">
+          <p><strong>Last</strong> ist das Trainingsgewicht in kg. Bei Körpergewicht zählt nur das Zusatzgewicht. 0 bedeutet ohne Zusatzgewicht, leer bedeutet unbekannt.</p>
+          <p><strong>RIR</strong> ist optional. Trage ein, wie viele saubere Wiederholungen noch möglich gewesen wären. 2 bedeutet zwei weitere.</p>
+          <p><strong>A</strong> steht für Aufwärmsatz, <strong>+</strong> für Zusatzsatz. Der Zähler erfasst nur Plansätze mit positivem Wert. Du kannst auch ohne Werte speichern.</p>
+          <p x-text="recommendation" id="session-recommendation"></p>
+        </div>
+        <label id="note-field" x-bind:hidden="!showNotes">Notizen zur Einheit<textarea id="session-notes" rows="2" placeholder="Energie, Technik, Beschwerden …" x-model="notes"></textarea></label>
+        <p id="session-snapshot-note" class="small muted" x-bind:hidden="!snapshotNote" x-text="snapshotNote"></p>
+        <p class="small muted" x-bind:hidden="!isFuture">Für diesen Tag kannst du jetzt planen und ab dem Trainingstag abschließen.</p>
+        <div class="exercise-switcher" x-bind:hidden="!exercises.length">
+          <div class="exercise-status"><span x-text="exercisePosition"></span><span id="session-progress" x-text="planProgress"></span></div>
+          <div class="exercise-picker">
+            <button type="button" id="previous-exercise" aria-label="Vorherige Übung" class="icon-button" x-bind:disabled="activeExerciseIndex === 0" x-on:click="previousExercise">‹</button>
+            <label>
+              <span class="exercise-name" role="status" x-bind:class="{ 'long-name': activeExerciseName.length > 50 }" x-text="activeExerciseName"></span>
+              <select id="session-exercise-picker" aria-label="Übung auswählen" x-on:change="selectExercise" x-bind:value="activeExerciseIndex">
+                <template x-for="(exercise, exerciseIndex) in exercises" x-bind:key="exercise.id">
+                  <option x-bind:value="exerciseIndex" x-bind:selected="exerciseIndex === activeExerciseIndex" x-text="exerciseOption(exercise, exerciseIndex)"></option>
                 </template>
-                <div class="session-recommendation">
-                  <template x-if="exercise.advice.record"><strong x-text="exercise.advice.record"></strong></template>
-                  <template x-if="exercise.advice.comparison"><span class="muted" x-text="exercise.advice.comparison"></span></template>
-                  <strong>Empfehlung für heute</strong>
-                  <span x-text="exercise.advice.message"></span>
-                  <template x-if="exercise.advice.target"><span class="muted" x-text="exercise.advice.target"></span></template>
+              </select>
+            </label>
+            <button type="button" id="next-exercise" aria-label="Nächste Übung" class="icon-button" x-bind:disabled="activeExerciseIndex === exercises.length - 1" x-on:click="nextExercise">›</button>
+          </div>
+        </div>
+        <p class="muted" x-bind:hidden="exercises.length > 0">Dieser Plan enthält keine Übungen. Du kannst die Einheit ohne Satzwerte speichern oder unter „Plan“ Übungen hinzufügen.</p>
+        <div id="session-exercises">
+          <template x-for="(exercise, exerciseIndex) in exercises" x-bind:key="exercise.id">
+            <article class="session-exercise" x-bind:data-exercise="exercise.id" x-bind:hidden="exerciseIndex !== activeExerciseIndex">
+              <h4 class="visually-hidden" x-text="exercise.name"></h4>
+              <p class="small muted prescription" x-text="exercise.advice.plan"></p>
+              <template x-if="exercise.id === 'decline'"><label class="alternative-select">Variante<select data-variant x-bind:value="exercise.variant" x-on:change="updateVariant(exercise, $event)"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips (5–7 Wdh.)</option></select></label></template>
+              <p class="small muted first-entry" x-bind:hidden="exercise.advice.performances.length > 0">Noch keine früheren Satzwerte für diese Auswahl.</p>
+              <details class="coaching-disclosure" x-bind:hidden="!exercise.advice.performances.length">
+                <summary>
+                  <span class="performance-preview">
+                    <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
+                      <span><span class="muted" x-text="entry.shortLabel"></span><strong x-text="entry.value"></strong></span>
+                    </template>
+                  </span>
+                  <span class="coaching-label">Satzdetails &amp; Empfehlung</span>
+                </summary>
+                <div class="session-coaching" data-session-coaching>
+                  <template x-for="entry in exercise.advice.performances" x-bind:key="entry.label">
+                    <details class="session-performance">
+                      <summary>
+                        <span class="performance-heading"><strong x-text="entry.label"></strong><span class="muted" x-text="entry.date"></span></span>
+                        <span class="performance-values"><strong x-text="entry.summary"></strong><span x-text="entry.sequence"></span></span>
+                        <template x-if="entry.extra"><span class="performance-values muted" x-text="entry.extra"></span></template>
+                      </summary>
+                      <template x-for="detail in entry.details" x-bind:key="detail">
+                        <div class="performance-detail muted" x-text="detail"></div>
+                      </template>
+                    </details>
+                  </template>
+                  <div class="session-recommendation">
+                    <template x-if="exercise.advice.record"><strong x-text="exercise.advice.record"></strong></template>
+                    <template x-if="exercise.advice.comparison"><span class="muted" x-text="exercise.advice.comparison"></span></template>
+                    <strong>Empfehlung für heute</strong>
+                    <span x-text="exercise.advice.message"></span>
+                    <template x-if="exercise.advice.target"><span class="muted" x-text="exercise.advice.target"></span></template>
+                  </div>
                 </div>
-              </div>
-              <div class="set-list">
+              </details>
+              <div class="set-list" x-bind:class="{measured: exercise.unit !== 'Wdh.'}">
+                <div class="set-columns" aria-hidden="true">
+                  <span>Satz</span><span x-text="exercise.measurementLabel"></span><span>Last (kg)</span><span x-bind:hidden="exercise.unit !== 'Wdh.'">RIR</span>
+                </div>
                 <template x-for="(set, setIndex) in exercise.setRecords" x-bind:key="set.id">
-                  <div class="set-row" data-set-row x-bind:data-set-type="set.type" x-bind:data-set-id="set.id">
-                    <div class="set-row-heading"><span data-set-label x-text="setLabel(exercise, setIndex)"></span><button type="button" class="remove-set" data-remove-set x-bind:aria-label="removeLabel(exercise, setIndex)" x-on:click="removeSet(exercise, setIndex)">Entfernen</button></div>
-                    <div class="set-fields">
-                      <label><span x-text="exercise.measurementLabel"></span><input class="set-input" data-set type="number" inputmode="numeric" min="0" max="99999" step="1" x-model="set.repetitions" placeholder="–"></label>
-                      <label>Last (kg)<input class="set-input" data-weight type="number" inputmode="decimal" min="0" max="9999" step="0.01" x-model="set.weight" x-on:input="markWeightEdited(set)" placeholder="–"></label>
-                      <template x-if="set.type === 'work' && exercise.unit === 'Wdh.'"><label>RIR (optional)<input class="set-input" data-rir type="number" inputmode="numeric" min="0" max="10" step="1" x-model="set.rir" placeholder="–"></label></template>
-                    </div>
+                  <div class="set-row" data-set-row x-bind:data-set-type="set.type" x-bind:data-set-id="set.id" role="group" x-bind:aria-label="setLabel(exercise, setIndex)">
+                    <span data-set-label x-bind:title="setLabel(exercise, setIndex)" x-text="setLabel(exercise, setIndex, true)"></span>
+                    <label><span class="visually-hidden" x-text="exercise.measurementLabel"></span><input class="set-input" data-set type="number" inputmode="numeric" min="0" max="99999" step="1" x-model="set.repetitions" placeholder="–"></label>
+                    <label><span class="visually-hidden">Last (kg)</span><input class="set-input" data-weight type="number" inputmode="decimal" min="0" max="9999" step="0.01" x-model="set.weight" x-on:input="markWeightEdited(set)" placeholder="–"></label>
+                    <template x-if="set.type === 'work' && exercise.unit === 'Wdh.'"><label><span class="visually-hidden">RIR (optional)</span><input class="set-input" data-rir type="number" inputmode="numeric" min="0" max="10" step="1" x-model="set.rir" placeholder="–"></label></template>
+                    <button type="button" class="remove-set" data-remove-set x-bind:aria-label="removeLabel(exercise, setIndex)" x-on:click="removeSet(exercise, setIndex)" title="Satz entfernen">−</button>
                   </div>
                 </template>
               </div>
@@ -497,10 +702,12 @@
             </article>
           </template>
         </div>
-        <label class="notes-label">Notizen (optional)<textarea id="session-notes" rows="3" placeholder="Energie, Technik, Beschwerden …" x-model="notes"></textarea></label>
-        <p class="small muted">Du kannst die Einheit auch ohne Leistungswerte abhaken. Leere Felder bleiben leer.</p>
+        <button id="delete-session" type="button" class="text-button" x-bind:hidden="!hasExisting" x-on:click="deleteSession">Eintrag löschen</button>
       </div>
-      <div class="dialog-footer"><button id="delete-session" type="button" class="text-button" x-bind:hidden="!hasExisting" x-on:click="deleteSession">Eintrag löschen</button><div class="button-row"><button type="button" id="save-planned" class="secondary-button" x-bind:hidden="isCompleted" x-on:click="savePlanned">Planen</button><button type="submit" class="primary-button">Als erledigt speichern</button></div></div>
+      <div class="dialog-footer">
+        <button type="button" id="save-planned" class="secondary-button" x-bind:hidden="isCompleted" x-on:click="savePlanned">Planen</button>
+        <button type="submit" class="primary-button" x-bind:hidden="isFuture" x-text="saveLabel"></button>
+      </div>
     </form>
   </dialog>
   <dialog id="plan-editor-dialog" aria-labelledby="plan-editor-title" x-data="planEditor" x-on:training-plan-open="open" x-on:close="clear">
@@ -512,9 +719,17 @@
       <div class="dialog-body">
         <p class="small muted">Änderungen gelten für neue Einheiten. Gespeicherte Einheiten behalten ihre damaligen Vorgaben.</p>
         <p class="small muted">Übungsnamen und Muskelgruppen bearbeitest du zentral im Übungskatalog. Hier änderst du nur die Trainingsvorgaben.</p>
+        <label class="editor-jump" x-bind:hidden="!exercises.length">
+          <select id="editor-jump" aria-label="Zur Übung springen" x-on:change="jumpToExercise">
+            <option value="">Zur Übung springen …</option>
+            <template x-for="exercise in exercises" x-bind:key="exercise.id">
+              <option x-bind:value="exercise.id" x-text="exercise.name"></option>
+            </template>
+          </select>
+        </label>
         <div id="editor-rows">
           <template x-for="(exercise, exerciseIndex) in exercises" x-bind:key="exercise.id">
-            <fieldset class="editor-row" x-bind:data-editor-id="exercise.id">
+            <fieldset class="editor-row" tabindex="-1" x-bind:data-editor-id="exercise.id">
               <legend><strong x-text="exercise.name"></strong></legend>
               <div class="editor-fields">
                 <label>Sätze<input data-field="sets" type="number" min="1" max="30" step="1" required x-model.number="exercise.sets"></label>
@@ -568,16 +783,17 @@
                 <label>Übungsname<input id="catalog-name" maxlength="150" required x-model="name"></label>
                 <p id="catalog-similar" class="small muted" x-text="similarMessage"></p>
                 <label>Standard-Messgröße<select id="catalog-unit" x-model="unit"><option>Wdh.</option><option>m</option><option>s</option></select></label>
-                <p class="small muted">Messgröße gilt für neue Planzuordnungen; bestehende Vorgaben bleiben unverändert.</p>
+                <p class="small muted">Die Messgröße gilt nur für neue Zuordnungen.</p>
                 <div id="catalog-variant-container">
                   <template x-if="hasVariants"><label>Muskelzuordnung für Variante<select id="catalog-variant" x-bind:value="activeVariant" x-on:change="switchVariant"><option value="decline">Erhöhte Liegestütze</option><option value="dips">Dips</option></select></label></template>
                 </div>
-                <div id="catalog-muscle-fields">
-                  <h3>Muskelgruppen</h3><p class="small muted">Mehrfachauswahl möglich; pro Muskel nur eine Zuordnung. Keine Auswahl lässt eine Übung unzugeordnet.</p>
+                <details id="catalog-muscle-fields">
+                  <summary>Muskelgruppen zuordnen</summary>
+                  <p class="small muted">Du kannst mehrere Muskeln wählen. Pro Muskel ist eine Zuordnung möglich.</p>
                   <template x-for="muscle in muscles" x-bind:key="muscle.name">
                     <label class="muscle-editor-row"><span x-text="muscle.name"></span><select x-bind:data-catalog-muscle="muscle.name" x-model="muscle.role" x-on:change="markMusclesDirty"><option value="none">–</option><option value="primary">Hauptmuskel</option><option value="secondary">Nebenmuskel</option></select></label>
                   </template>
-                </div>
+                </details>
               </div>
               <div id="catalog-targets">
                 <p x-show="archived">Archiviert – zur Verwendung zuerst reaktivieren.</p>

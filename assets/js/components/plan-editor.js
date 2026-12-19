@@ -43,6 +43,14 @@ document.addEventListener('alpine:init', () => {
       this.selectedExerciseId = '';
       this.errorMessage = '';
     },
+    jumpToExercise(event) {
+      const exerciseId = event.target.value;
+      if (!exerciseId) return;
+      const target = Array.from(byId('editor-rows').children).find(row => row.dataset.editorId === exerciseId);
+      event.target.value = '';
+      target?.scrollIntoView({block:'start'});
+      target?.focus({preventScroll:true});
+    },
     addExercise() {
       if (this.exercises.length >= 50) return;
       const entry = this.availableExercises.find(exercise => exercise.id === this.selectedExerciseId);

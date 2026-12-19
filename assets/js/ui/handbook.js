@@ -58,7 +58,11 @@ function initializeHandbook() {
     filterHandbook();
     search.focus();
   });
-  document.getElementById('open-handbook').addEventListener('click', () => {
+  document.addEventListener('click', event => {
+    const button = event.target.closest('#open-handbook, [data-help]');
+    if (!button) return;
+    search.value = button.dataset.help ?? '';
+    chapters.value = '';
     openManagedDialog(dialog);
     filterHandbook();
   });
