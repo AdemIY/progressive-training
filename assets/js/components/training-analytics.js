@@ -64,6 +64,9 @@ document.addEventListener('alpine:init', () => {
       this.refreshMuscles();
       this.refreshProgress(history);
     },
+    previousMonth() { selectMonth(-1); },
+    nextMonth() { selectMonth(1); },
+    currentMonth() { showCurrentMonth(); },
     changeExercise(event) { this.exerciseKey = event.target.value; this.protocolKey = ''; this.refreshPerformance(); },
     changePhase(event) { this.phaseId = event.target.value; this.protocolKey = ''; this.refreshPerformance(); },
     changeRange(event) { this.range = event.target.value; this.protocolKey = ''; this.refreshPerformance(); },

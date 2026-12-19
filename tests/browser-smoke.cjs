@@ -5,7 +5,7 @@ const fs=require('node:fs/promises');
 const http=require('node:http');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const mediaTypes={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+const mediaTypes={'.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 const server=http.createServer(async(request,response)=>{
   try{
     const pathname=new URL(request.url,'http://localhost').pathname;
@@ -26,8 +26,31 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.addInitScript(initial=>{if(localStorage.getItem('progressive-training')===null)localStorage.setItem('progressive-training',JSON.stringify(initial));},initialState);
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.waitForFunction(()=>window.Alpine?.version==='3.17.5');
-    await page.locator('#add-catalog-exercise').waitFor();
-    await page.locator('#calendar button[data-date]').first().waitFor();
+    const navigate = async route => {
+      const navigation = ['log','muscles','tests'].includes(route) ? '.view-switch' : '.site-header';
+      const link = page.locator(navigation + ' a[href="#' + route + '"]:not(.wordmark)');
+      await link.click();
+      await page.locator('[data-view="' + route + '"], [data-analysis="' + route + '"]').first().waitFor();
+      assert.equal(await page.locator('[data-view]:visible').count(), 1);
+      assert.equal(await link.getAttribute('aria-current'), 'page');
+    };
+    const closeModal = async () => {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.body.classList.contains('dialog-open'));
+    };
+    const start = page.locator('[data-recommended-split]');
+    await start.waitFor();
+    await page.locator('#calendar button[data-date]').first().waitFor({state:'attached'});
+    assert.equal(await page.locator('[data-view]:visible').getAttribute('data-view'), 'overview');
+    assert.ok((await start.boundingBox()).y < 400);
+    await start.click();
+    await page.locator('#session-dialog').waitFor();
+    const firstFields = page.locator('.session-exercise:visible [data-set]');
+    assert.equal(await firstFields.count(), 4);
+    assert.ok((await firstFields.last().boundingBox()).y < (await page.locator('#session-form .dialog-footer').boundingBox()).y);
+    await page.locator('[aria-controls="set-help"]').click();
+    assert.match(await page.locator('#set-help').innerText(), /ohne Zusatzgewicht/);
+    await closeModal();
     const handbook = page.locator('#handbook');
     const search = handbook.locator('#handbook-search');
     const chapters = handbook.locator('#handbook-section');
@@ -71,6 +94,10 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
     assert.equal(await page.evaluate(() => localStorage.getItem('progressive-training')), stateBeforeHelp);
+    await page.locator('[data-help="BR-005"]').click();
+    await handbook.locator('#help-BR-005[open]').waitFor();
+    await closeModal();
+    await navigate('month');
     const initialMonth=await page.locator('#month-title').textContent();
     const initialDays=await page.locator('#calendar button[data-date]').count();
     assert.equal(await page.locator('#habit-tracker tbody tr').count(),9);
@@ -81,11 +108,24 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const nextDays=await page.locator('#calendar button[data-date]').count();
     assert.equal(await page.locator('#habit-tracker thead th').count(),nextDays+1);
     assert.equal(await page.locator('#test-month-label').textContent(),await page.locator('#month-title').textContent());
+    await navigate('progress');
+    assert.equal(await page.locator('#progress .month-heading h2').textContent(), await page.locator('#month-title').textContent());
+    await page.locator('#progress [aria-label="Vorheriger Monat"]').click();
+    assert.equal(await page.locator('#month-title').textContent(), initialMonth);
+    await page.goBack();
+    await page.locator('#month').waitFor();
+    await page.locator('#next-month').click();
     await page.locator('#previous-month').click();
     assert.equal(await page.locator('#month-title').textContent(),initialMonth);
     await page.locator('#current-month').click();
     const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('progressive-training')));
     assert.equal((await storage()).version,5);
+    assert.ok(await page.locator('#tracker').isHidden());
+    await page.emulateMedia({media:'print'});
+    assert.ok(await page.locator('#tracker').isVisible());
+    assert.equal(await page.locator('.print-plan table:visible').count(), 9);
+    await page.emulateMedia({media:'screen'});
+    await navigate('plan');
     await page.locator('[data-plan-split="pull"]').click();
     await page.locator('[data-plan-phase="KA"]').click();
     await page.locator('#add-catalog-exercise').scrollIntoViewIfNeeded();
@@ -97,6 +137,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await page.evaluate(()=>document.body.style.position),'fixed');
     await dialog.locator('[data-catalog-action="new"]').click();
     await dialog.locator('#catalog-name').fill('Test Wrist Curls');
+    await dialog.locator('#catalog-muscle-fields summary').click();
     await dialog.locator('[data-catalog-muscle="Unterarme"]').selectOption('primary');
     await dialog.locator('[data-split="pull"][data-phase="MK"] [data-catalog-target]').check();
     await dialog.locator('[data-split="pull"][data-phase="MK"] [data-target-field="sets"]').fill('2');
@@ -121,7 +162,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     state=await storage();
     assert.equal(state.exerciseCatalog[exercise.id].name,'Test Handgelenkcurls');
-    await page.locator('#plan-detail').getByText('Test Handgelenkcurls',{exact:true}).waitFor();
+    await page.locator('#plan-detail table').getByText('Test Handgelenkcurls',{exact:true}).waitFor();
     await page.locator('#edit-plan').click();
     const editor=page.locator('#plan-editor-dialog');
     await editor.waitFor({state:'visible'});
@@ -130,6 +171,8 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await editedExercise.locator('legend').textContent(),'Test Handgelenkcurls');
     assert.equal(await editor.locator('[data-field="name"]').count(),0);
     assert.ok(await editor.getByText('Übungsnamen und Muskelgruppen bearbeitest du zentral im Übungskatalog.',{exact:false}).isVisible());
+    await editor.locator('#editor-jump').selectOption(exercise.id);
+    assert.ok(await editedExercise.evaluate(element => element === document.activeElement));
     await editedExercise.locator('[data-field="sets"]').fill('4');
     await editor.locator('button[type="submit"]').click();
     await editor.waitFor({state:'hidden'});
@@ -160,6 +203,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.locator('#manage-exercise-catalog').click();
     await dialog.waitFor({state:'visible'});
     await dialog.locator('[data-catalog-action="select"][data-id="decline"]').click();
+    await dialog.locator('#catalog-muscle-fields summary').click();
     const forearmAssignment=dialog.locator('[data-catalog-muscle="Unterarme"]');
     await forearmAssignment.selectOption('secondary');
     await dialog.locator('#catalog-variant').selectOption('dips');
@@ -172,11 +216,14 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     state=await storage();
     assert.ok(state.settings.muscleAssignments[JSON.stringify(['decline',''])].secondary.includes('Unterarme'));
     assert.ok(state.settings.muscleAssignments[JSON.stringify(['decline','dips'])].primary.includes('Unterarme'));
+    await navigate('progress');
+    await navigate('muscles');
     await page.locator('#analytics-muscle-open').click();
     await page.locator('#analytics-muscle-editor').waitFor({state:'visible'});
     assert.equal(await page.locator('#analytics-muscle-editor').evaluate(element=>element.open),true);
     await page.locator('#analytics-muscle-close').click();
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    await navigate('overview');
     await page.locator('#rotation-cards [data-start="push"]').click();
     const session=page.locator('#session-dialog');
     await session.waitFor({state:'visible'});
@@ -186,8 +233,25 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await pushup.locator('[data-weight]').first().inputValue(),'');
     assert.equal(await session.locator('[data-exercise="lateral"] [data-weight]').first().inputValue(),'');
     assert.equal(await pikeWeights.first().inputValue(),'0');
+    const picker = session.locator('#session-exercise-picker');
+    assert.equal(await session.locator('.session-exercise:visible').count(), 1);
+    assert.ok(await session.locator('#previous-exercise').isDisabled());
+    await picker.selectOption('4');
+    assert.ok(await session.locator('#next-exercise').isDisabled());
+    assert.ok(await session.locator('[data-exercise="triceps"]').isVisible());
+    await picker.selectOption('2');
+    assert.ok(await session.locator('[data-exercise="pike"]').isVisible());
     await pikeWeights.first().fill('');
     await pikeWeights.last().fill('2.5');
+    await picker.selectOption('0');
+    // A hidden invalid input must return to the correct exercise and prevent a partial save.
+    await pushup.locator('[data-rir]').first().fill('11');
+    await session.locator('#next-exercise').click();
+    assert.equal(await picker.inputValue(), '1');
+    await session.locator('button[type="submit"]').click();
+    await pushup.locator('input:invalid').waitFor();
+    assert.equal(await picker.inputValue(), '0');
+    assert.deepEqual((await storage()).sessions, {});
     await pushup.locator('[data-set]').first().fill('5e0');
     await pushup.locator('[data-weight]').first().fill('0');
     await pushup.locator('[data-rir]').first().fill('2');
@@ -196,6 +260,8 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const warmup=pushup.locator('[data-set-type="warmup"]');
     assert.equal(await warmup.locator('[data-weight]').inputValue(),'0');
     await warmup.locator('[data-set]').fill('8');
+    assert.equal(await session.locator('#session-progress').textContent(), '1/13 Plansätze');
+    assert.equal(await warmup.locator('[data-set-label]').textContent(), 'A1');
     assert.equal(await pushup.locator('[data-set-row]').first().getAttribute('data-set-type'),'warmup');
     assert.equal(await warmup.locator('[data-rir]').count(),0);
     await pushup.locator('[data-add-set="work"]').click();
@@ -212,7 +278,11 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await pikeWeights.last().inputValue(),'2.5');
     assert.equal(await pushup.locator('[data-set-type="work"] [data-set]').first().inputValue(),'5');
     assert.equal(await warmup.locator('[data-set]').inputValue(),'8');
+    await session.locator('#next-exercise').click();
     await session.locator('[data-exercise="decline"] [data-variant]').selectOption('dips');
+    await session.locator('#previous-exercise').click();
+    assert.equal(await pushup.locator('[data-set-type="work"] [data-set]').first().inputValue(),'5');
+    await session.locator('#toggle-notes').click();
     await session.locator('#session-notes').fill('Alpine smoke test');
     await session.locator('button[type="submit"]').click();
     await session.waitFor({state:'hidden'});
@@ -230,6 +300,9 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(savedSession.planSnapshot.find(item=>item.id==='pushup').sets,4);
     assert.equal(await page.locator('#total-completed').textContent(),'1');
     assert.equal(await page.locator('#goal-progress').getAttribute('aria-valuenow'),'1');
+    assert.equal(await start.innerText(), 'Eintrag ansehen');
+    assert.equal(await page.locator('.goal-ring strong').textContent(), '1');
+    await navigate('progress');
     const analytics=page.locator('#analytics');
     const pushupKey=JSON.stringify(['push','pushup','Liegestütze','']);
     await analytics.locator('#analytics-exercise').selectOption(pushupKey);
@@ -243,6 +316,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await analytics.locator('#analytics-phase').selectOption('MK');
     await analytics.locator('#analytics-range').selectOption('1');
     assert.equal(await analytics.locator('.analytics-chart circle').count(),1);
+    await navigate('muscles');
     const chestRow=analytics.locator('.muscle-row').filter({has:page.getByText('Brust',{exact:true})});
     assert.equal(await chestRow.locator('.muscle-count').textContent(),'1 / 0');
     await analytics.locator('#analytics-muscle-open').click();
@@ -262,15 +336,18 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await muscleDialog.locator('#analytics-muscle-close').click();
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     assert.equal(await chestRow.locator('.muscle-count').textContent(),'1 / 0');
+    await navigate('tests');
     const monthTest=page.locator('#baseline-table [data-test]').first();
     const testId=await monthTest.getAttribute('data-test');
     await monthTest.fill('2.5e1');
     await monthTest.blur();
     assert.equal((await storage()).tests[sessionDate.slice(0,7)][testId],'25');
-    assert.equal(await page.locator('#session-log .log-item').count(),1);
+    await navigate('log');
+    assert.equal(await page.locator('#session-log .log-item:visible').count(),1);
+    await navigate('month');
     assert.ok(await page.locator('#calendar [data-date="'+sessionDate+'"]').evaluate(element=>element.classList.contains('done')));
     assert.equal(await page.locator('#habit-tracker [data-date="'+sessionDate+'"][data-split="push"][data-phase="MK"]').textContent(),'✓');
-    assert.equal(await page.locator('#rotation-cards article').filter({has:page.locator('[data-start="push"]')}).locator('.rotation-step.active').textContent(),'KA');
+    assert.equal(await page.locator('[data-start="push"] .rotation-phase').textContent(),'Kraftausdauer');
     await page.locator('#calendar [data-date="'+sessionDate+'"]').click();
     await session.waitFor({state:'visible'});
     assert.match(await session.locator('#session-snapshot-note').textContent(),/Gespeicherte Trainingsvorgabe/);
@@ -281,18 +358,22 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     assert.equal((await storage()).sessions[sessionDate].exercises.pushup.sets[1].repetitions,'5');
     await page.locator('#next-month').click();
+    await page.locator('#show-tracker').click();
+    await page.locator('#tracker').waitFor();
     const futureDay=page.locator('#habit-tracker tbody button[data-split="legs"][data-phase="EK"]').first();
     const futureDate=await futureDay.getAttribute('data-date');
     await futureDay.click();
     await session.waitFor({state:'visible'});
     assert.equal(await session.locator('#session-split').inputValue(),'legs');
     assert.equal(await session.locator('#session-phase').inputValue(),'EK');
+    assert.ok(await session.locator('button[type="submit"]').isHidden());
     await session.locator('#save-planned').click();
     await session.waitFor({state:'hidden'});
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     assert.equal((await storage()).sessions[futureDate].status,'planned');
     assert.equal(await futureDay.textContent(),'○');
     assert.equal(await page.locator('#total-completed').textContent(),'0');
+    assert.equal(await page.locator('.goal-ring strong').textContent(), '1');
     assert.equal(await page.locator('#analytics-performance .analytics-empty').count(),1);
     assert.equal(await page.locator('#baseline-table [data-test]').first().inputValue(),'');
     page.once('dialog',dialog=>dialog.accept());
@@ -304,6 +385,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await page.locator('#total-completed').textContent(),'1');
     assert.equal(await page.locator('#baseline-table [data-test]').first().inputValue(),'25');
     assert.equal(await page.locator('#analytics-performance .analytics-chart circle').count(),1);
+    await navigate('plan');
     await page.reload();
     await page.locator('#add-catalog-exercise').waitFor();
     assert.equal((await storage()).exerciseCatalog[exercise.id].name,'Test Handgelenkcurls');
@@ -326,11 +408,14 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
     assert.deepEqual((await storage()).sessions[sessionDate],savedSession);
     // Keep the simple Vanilla settings and recommendation UI covered too.
+    await navigate('settings');
     await page.locator('#theme-setting').selectOption('light');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     assert.equal((await storage()).settings.theme,'light');
+    await navigate('overview');
     await page.locator('#training-readiness').selectOption('tired');
     assert.equal((await storage()).readiness[sessionDate],'tired');
+    await navigate('month');
     await page.reload();
     await page.locator('#calendar [data-date="'+sessionDate+'"]').waitFor();
     assert.equal(await page.locator('#theme-setting').inputValue(),'light');
@@ -343,6 +428,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.equal(await pikeWeights.last().inputValue(),'2.5');
     await session.locator('#close-dialog').click();
     await page.waitForFunction(()=>!document.body.classList.contains('dialog-open'));
+    await navigate('progress');
     // Synthetic entries are held in memory only. Check both the log and strict comparison.
     const enduranceKey = await page.evaluate(() => {
       selectedMonth = new Date(2025, 0, 1);
@@ -400,6 +486,10 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
       openSession('2026-01-15','pull','MK');
     });
     const comparison = session.locator('[data-exercise="pullup"] .session-coaching');
+    const highlights = session.locator('[data-exercise="pullup"] .coaching-disclosure > summary');
+    await highlights.waitFor();
+    assert.match(await highlights.innerText(), /Bestwert[\s\S]*20 Wdh[\s\S]*Zuletzt[\s\S]*18 Wdh/);
+    await highlights.click();
     await comparison.waitFor({state:'visible'});
     const rows = comparison.locator('summary');
     assert.equal(await rows.count(),2);
@@ -416,6 +506,7 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     assert.match(await comparison.innerText(),/RIR 1/);
     assert.ok(await comparison.evaluate(element => element.scrollWidth <= element.clientWidth));
     await session.locator('#session-phase').selectOption('KA');
+    if (await comparison.isHidden()) await highlights.click();
     await rows.last().waitFor();
     assert.equal(await rows.count(),1);
     assert.match(await rows.last().innerText(),/Plan · 21 Wdh\. · 0 kg/);
@@ -431,6 +522,20 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     for (const [index, count] of [6,5,5,5,4].entries()) await workInputs.nth(index).fill(String(count));
     assert.match(await pullup.locator('[data-set-summary]').innerText(),/4\/4 Plansätze · 21 Wdh\. · 1 Zusatzsatz · \+4 Wdh\. · 25 Wdh\. gesamt/);
     assert.ok(await comparison.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await closeModal();
+    // Narrow screens and desktop: no sideways page scroll or overlapping navigation.
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({width,height:760});
+      for (const route of ['overview','month','plan','progress','log','muscles','tests','settings']) {
+        await navigate(route);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          'Page overflow at ' + width + 'px on ' + route);
+        assert.ok(await page.locator('.main-nav').evaluate(nav => {
+          const bounds = nav.getBoundingClientRect();
+          return bounds.top >= 0 && bounds.bottom <= innerHeight && nav.scrollWidth <= nav.clientWidth;
+        }));
+      }
+    }
     assert.deepEqual(errors,[]);
     console.log('Browser smoke passed: startup, storage persistence, catalog, rename, plan, statistics and session dialogs.');
   }finally{await browser.close();server.close();}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 300" fill="none">
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#54575a"/><stop offset=".18" stop-color="#c5c6c6"/>
+      <stop offset=".38" stop-color="#56575c"/><stop offset=".76" stop-color="#191a1c"/><stop offset="1" stop-color="#86888a"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".12" y2="1">
+      <stop stop-color="#8f9193"/><stop offset=".07" stop-color="#64666a"/>
+      <stop offset=".24" stop-color="#34363a"/><stop offset=".65" stop-color="#191a1d"/><stop offset="1" stop-color="#090a0d"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#525459"/><stop offset=".53" stop-color="#27282c"/><stop offset="1" stop-color="#121316"/>
+    </linearGradient>
+    <pattern id="grip" width="4" height="4" patternUnits="userSpaceOnUse"><path d="m0 0 4 4m0-4L0 4" stroke="#101214" stroke-width=".8"/></pattern>
+    <g id="disc">
+      <path d="M0-72h30a38 72 0 0 1 0 144H0Z" fill="url(#edge)" stroke="#0f1012" stroke-width="1.5"/>
+      <ellipse rx="38" ry="72" fill="url(#face)" stroke="url(#metal)" stroke-width="1.3"/>
+      <ellipse rx="33" ry="65" stroke="#101114" stroke-width="2"/>
+      <ellipse rx="30" ry="60" stroke="#85878a" stroke-opacity=".35"/>
+    </g>
+  </defs>
+  <g transform="translate(178 150) rotate(-32) skewY(10)">
+    <use xlink:href="#disc" transform="translate(115) scale(.8)"/>
+    <use xlink:href="#disc" x="85"/>
+    <use xlink:href="#disc" x="55"/>
+    <path d="M-65-15H60a8 15 0 0 1 0 30H-65Z" fill="url(#metal)"/>
+    <path d="M-51-15h96v30h-96z" fill="url(#grip)"/>
+    <use xlink:href="#disc" x="-85"/>
+    <use xlink:href="#disc" x="-115"/>
+    <use xlink:href="#disc" transform="translate(-140) scale(.8)"/>
+    <ellipse cx="-140" rx="19" ry="38" fill="#141518" stroke="#c2fb78" stroke-width="2.5"/>
+    <ellipse cx="-140" rx="14" ry="28" fill="url(#face)" stroke="#090a0c"/>
+    <ellipse cx="-140" rx="6" ry="12" fill="#08090c" stroke="url(#metal)"/>
+  </g>
+</svg>

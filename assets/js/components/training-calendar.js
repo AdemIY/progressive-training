@@ -1,8 +1,27 @@
 'use strict';
 
+function summarizeMonth(completed) {
+  return TRAINING_PLAN.splits.map(split => {
+    const count = completed.filter(([, session]) => session.split === split.id).length;
+    return {
+      id: split.id, name: split.name, countLabel: count + '/' + split.goal,
+      boxes: Array.from({length: split.goal}, (_, index) => ({index, done: index < count}))
+    };
+  });
+}
+
 document.addEventListener('alpine:init', () => {
   Alpine.data('trainingCalendar', () => ({
     monthTitle: '',
+    todayLabel: '',
+    currentMonthName: '',
+    todaySummaries: [],
+    todayCount: 0,
+    hasTodayEntry: false,
+    showTracker: false,
+    get todayGoalStyle() { return {'--completion': Math.min(100, this.todayCount / this.monthlyGoal * 100) + '%'}; },
+    get rotationTitle() { return this.hasTodayEntry ? 'Nächste Pläne' : 'Split wählen'; },
+    get trackerButton() { return this.showTracker ? 'Tracker ausblenden' : 'Monatstracker'; },
     calendarCells: [],
     monthDays: [],
     trackerRows: [],
@@ -18,7 +37,11 @@ document.addEventListener('alpine:init', () => {
     init() { this.refresh(); },
     refresh() {
       this.monthTitle = MONTH_FORMATTER.format(selectedMonth);
-      const today = dateKey(new Date());
+      const now = new Date();
+      const today = dateKey(now);
+      this.todayLabel = new Intl.DateTimeFormat('de-DE', {weekday:'long', day:'numeric', month:'long'}).format(now);
+      this.currentMonthName = new Intl.DateTimeFormat('de-DE', {month:'long'}).format(now);
+      this.hasTodayEntry = Boolean(state.sessions[today]);
       const startingOffset = (selectedMonth.getDay() + 6) % 7;
       const numberOfDays = daysInMonth(selectedMonth);
       const days = Array.from({length: numberOfDays}, (_, index) => {
@@ -48,45 +71,48 @@ document.addEventListener('alpine:init', () => {
       ];
       const completed = monthEntries().filter(([, session]) => session.status === 'done');
       this.completedCount = completed.length;
-      this.splitSummaries = TRAINING_PLAN.splits.map(split => {
-        const count = completed.filter(([, session]) => session.split === split.id).length;
-        return {id: split.id, name: split.name, countLabel: count + '/' + split.goal,
-          boxes: Array.from({length: split.goal}, (_, index) => ({index, done: index < count}))};
-      });
-      this.trackerRows = TRAINING_PLAN.splits.flatMap(split => TRAINING_PLAN.phases.map((phase, index) => ({
-        key: PLAN_KEY(split.id, phase.id), splitId: split.id, phaseId: phase.id,
-        label: split.name + ' · ' + phase.id, groupStart: index === 0,
-        cells: days.map(day => {
-          const status = day.splitId === split.id && day.phaseId === phase.id ? day.status : '';
-          return {
-            key: day.key, weekend: day.weekend, status,
-            symbol: status === 'done' ? '✓' : status === 'planned' ? '○' : '',
-            label: day.day + '. ' + this.monthTitle + ', ' + split.name + ' ' + phase.name + (status ? ', ' + (status === 'done' ? 'erledigt' : 'geplant') : '')
-          };
-        })
-      })));
+      this.splitSummaries = summarizeMonth(completed);
+      const current = monthEntries(now).filter(([, session]) => session.status === 'done');
+      this.todayCount = current.length;
+      this.todaySummaries = summarizeMonth(current);
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const beforeDate = dateKey(tomorrow);
       this.rotationCards = TRAINING_PLAN.splits.map(split => {
         const phaseId = nextPhase(split.id, beforeDate);
-        return {id: split.id, name: split.name, muscles: split.muscles, phaseName: getPhase(phaseId).name,
-          phases: TRAINING_PLAN.phases.map(phase => ({id: phase.id, name: phase.name, active: phase.id === phaseId}))};
+        const phaseName = getPhase(phaseId).name;
+        const action = this.hasTodayEntry ? 'Plan ansehen' : 'Heute eintragen';
+        return {
+          id: split.id, name: split.name, muscles: split.muscles, phaseId, phaseName,
+          symbol: {push:'↗', pull:'↙', legs:'↓'}[split.id],
+          actionLabel: split.name + ' · ' + phaseName + ' · ' + action
+        };
       });
     },
     previousMonth() { selectMonth(-1); },
     nextMonth() { selectMonth(1); },
-    currentMonth() {
-      const now = new Date();
-      selectedMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      renderAll();
+    currentMonth() { showCurrentMonth(); },
+    toggleTracker() {
+      this.showTracker = !this.showTracker;
+      if (this.showTracker) this.$nextTick(() => {
+        const heading = byId('tracker').querySelector('h3');
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'start'});
+      });
     },
     planMonth() { suggestMonth(); },
     openDay(key) { openSession(key); },
     openTrackerDay(key, splitId, phaseId) { openSession(key, splitId, phaseId); },
-    startToday(splitId) {
-      this.currentMonth();
-      openSession(dateKey(new Date()), splitId);
+    chooseRotation(rotation) {
+      if (this.hasTodayEntry) {
+        selectedSplitId = rotation.id;
+        selectedPhaseId = rotation.phaseId;
+        renderPlan();
+        location.hash = 'plan';
+        return;
+      }
+      showCurrentMonth();
+      openSession(dateKey(new Date()), rotation.id);
     }
   }));
 });
