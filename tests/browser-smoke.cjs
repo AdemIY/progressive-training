@@ -55,8 +55,11 @@ const initialState={version:5,sessions:{},tests:{},planOverrides:{},settings:{th
     const search = handbook.locator('#handbook-search');
     const chapters = handbook.locator('#handbook-section');
     const stateBeforeHelp = await page.evaluate(() => localStorage.getItem('progressive-training'));
+    // At 844px high the compact home screen fits without scrolling. Exercise a real scroll lock.
+    await page.setViewportSize({width:390,height:600});
     await page.evaluate(() => window.scrollTo({top:300, behavior:'instant'}));
     const priorPosition = await page.evaluate(() => window.scrollY);
+    assert.ok(priorPosition > 0);
     // Tap the already visible sticky header without Playwright scrolling it into view.
     const trigger = await page.locator('#open-handbook').boundingBox();
     await page.touchscreen.tap(trigger.x + trigger.width / 2, trigger.y + trigger.height / 2);
